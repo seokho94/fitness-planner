@@ -3,13 +3,25 @@
 - 작업: FP-20 (상위: FP-11 헬스 플래너 MVP 기능 상세 명세)
 - 작성일: 2026-10-01
 - 상태: 초안
+- 개정 이력
+  - 2026-10-01 (FP-28): [명세 인덱스 6장](./README.md#6-문서-간-불일치-점검-결과)의 불일치 항목과 데이터 모델 v1.1·IA 개정 반영
+    - I-05 — 3.3절 Zod `WorkoutSetSchema`: 미완료 세트의 `reps`·`durationSec`는 `null` 또는 1 이상(0 거부)
+    - I-06·I-20 — 5.1절·5.2절 휴식 타이머 기본값 입력을 IA 3.1.1절 `DurationInput`(휴식 시간, `snap`) 참조로 바꿈
+    - I-08 — 3.3절 Zod `BodyMeasurementSchema`에 측정일 하한과 V-10(체지방량 + 골격근량 ≤ 체중) refine 추가
+    - I-09 — 6.2절 병합 후 보정에 삭제된 부모를 참조하는 RoutineExercise·WeeklyPlan 연쇄 soft delete 절차 추가
+    - I-10 — 3.4절 파일 내부 규칙에 "같은 루틴 안 `exerciseId` 중복 금지" 추가
+    - I-11 — 6.2절 이름 충돌 접미사(` (2)`)를 붙일 때 50자 자르기 규칙 추가
+    - I-15 — 6.1절 CSV 숫자 값 규칙(원시값 출력 근거, 계산 열 `volume_kg`·`body_fat_kg` 자릿수)
+    - I-34 — 머리말에 약칭 정의 추가
+    - I-39 — 2.3절 예시 파일의 생략한 세트 주석
 - 대상 화면: S-16 설정·데이터 관리 (`/settings`)
 - 기준 문서
   - [기능 정의서 및 MVP 범위](../feature-definition.md) 2.6절(F-IO), 5장(S-16), 7장(확장 대비 원칙)
-  - [데이터 모델·도메인 규칙 v1](../../1.architectur/mvp-design/data-model-v1.md) 1~3장(엔티티·스키마), 7.2절(가져오기와 진행 중 세션), 8장(검증 위치)
-  - [공통 UI·IA·내비게이션 명세](../../1.architectur/mvp-design/ia-navigation.md) 3장(공통 컴포넌트), 4장(와이어프레임 표기), 5장(공통 UX 규칙)
+  - [데이터 모델·도메인 규칙 v1.1](../../1.architectur/mvp-design/data-model-v1.md) 1~3장(엔티티·스키마), 7.2절(가져오기와 진행 중 세션), 8장(검증 위치)
+  - [공통 UI·IA·내비게이션 명세](../../1.architectur/mvp-design/ia-navigation.md) 3장(공통 컴포넌트, 3.1.1절 `DurationInput`), 4장(와이어프레임 표기), 5장(공통 UX 규칙)
   - [사전조사 종합 요약 및 의사결정](../../1.architectur/pre-research-summary.md) ADR-001(Capacitor), ADR-002(Dexie, `storage.persist`), ADR-005(Zod), C-7(휴식 시간), C-9(LWW 시각), R-1·R-7
   - [기본 운동 시드 목록](../../1.architectur/mvp-design/exercise-seed.md) 4.1절(고정 UUID)
+- 약칭: [명세 인덱스](./README.md) 1장의 문서 구분(T1~T9)을 따른다. 이 문서의 **데이터 모델**은 T1, **ia-navigation**은 T2(IA)다. **T5**는 [루틴·주간 계획(F-RT)과 홈 명세](./routine-plan-home.md), **T6**은 [운동 세션 기록(F-WS) 명세](./workout-session.md), **T8**은 [체중·체성분(F-BM) 명세](./body-measurement.md)다.
 
 ## 0. 범위
 
@@ -288,6 +300,7 @@ type TableName =
 ```
 
 - 세 번째 세트는 세션 종료 때 미완료로 soft delete된 세트다(데이터 모델 7.1절). 내보내기에 그대로 들어간다.
+- **나머지 세트는 생략했다.** 루틴의 바벨 벤치프레스는 `targetSets=3`이므로 실제 파일에는 이 세션에서 만든 벤치프레스 세트 3개(완료 세트와, 종료 때 미완료로 soft delete된 세트 모두)가 들어간다. 예시는 길이를 줄이려고 벤치프레스 세트 1개만 적었고, `counts.workoutSets`도 예시 배열 길이(3)에 맞췄다. 링 서포트 홀드는 `targetSets=2`와 같은 2개(완료 1, soft delete 1)를 모두 적었다.
 - Settings의 `id`는 예시 값이다. 실제 값은 코드 상수 `SETTINGS_ID`를 따른다(데이터 모델 2.8절).
 
 ### 2.4 파일명 규칙
@@ -400,17 +413,34 @@ export const BackupTablesV1 = {
   routineExercises: RoutineExerciseSchema,   // trackingType별 target 필드 규칙은 6-2단계(참조 필요)
   weeklyPlans: WeeklyPlanSchema,
   workoutSessions: WorkoutSessionSchema,     // status별 endedAt·restTimerEndsAt 규칙(refine)
-  workoutSets: WorkoutSetSchema,             // isCompleted별 completedAt 규칙(refine). trackingType 규칙은 6-2단계
-  bodyMeasurements: BodyMeasurementSchema,   // skeletalMuscleKg <= weightKg (refine)
+  workoutSets: WorkoutSetSchema,             // isCompleted별 completedAt 규칙(refine), 값 범위는 아래. trackingType 규칙은 6-2단계
+  bodyMeasurements: BodyMeasurementSchema,   // measuredOn >= '2000-01-01', skeletalMuscleKg <= weightKg, V-10 (refine)
   settings: SettingsSchema,
 } as const;
+
+// BodyMeasurementSchema의 refine (데이터 모델 2.7절 v1.1, T8 2.3절 V-3·V-9·V-10)
+export const BodyMeasurementSchema = BodyMeasurementBaseSchema
+  .refine((m) => m.measuredOn >= '2000-01-01', {
+    path: ['measuredOn'], message: '측정일은 2000년 1월 1일 이후여야 해요',            // V-3
+  })
+  .refine((m) => m.skeletalMuscleKg === null || m.skeletalMuscleKg <= m.weightKg, {
+    path: ['skeletalMuscleKg'], message: '골격근량은 체중보다 클 수 없어요',          // V-9
+  })
+  .refine(
+    (m) => m.bodyFatPercent === null || m.skeletalMuscleKg === null
+      || (m.weightKg * m.bodyFatPercent) / 100 + m.skeletalMuscleKg <= m.weightKg,   // 계산 중 반올림 없음
+    { path: ['skeletalMuscleKg'], message: '체지방량과 골격근량의 합이 체중보다 커요' }, // V-10
+  );
 ```
+
+- **WorkoutSet 값 범위(데이터 모델 2.6·4.4절 v1.1, I-05)**: `weight`는 `null` 또는 0~1000(소수 둘째 자리), `reps`는 `null` 또는 1~1000 정수, `durationSec`는 `null` 또는 1~86400 정수다. 미완료 세트라도 `reps`·`durationSec`의 **0은 거부**한다(앱은 0을 `null`로 저장하므로 0이 든 파일은 손으로 고친 파일이다. 데이터 모델 8.1절). 완료 세트의 유형별 필수 값은 소속 운동의 `trackingType`이 필요해 6-2단계에서 검사한다.
+- **BodyMeasurement 교차 규칙(I-08)**: 위 세 refine은 폼(S-15)과 같은 스키마다. V-10 위반 레코드를 가져오기에서 통과시키면 수정 화면에서 저장할 수 없게 되므로 가져오기도 같은 규칙으로 거부한다. 오류 문구는 3.8절 `custom`(refine) 형식으로 보인다(예: `- 7번째: 체지방량과 골격근량의 합이 체중보다 커요`).
 
 - 모든 테이블 키가 `data`에 있어야 한다. 키가 없으면 `RECORD_INVALID`(`"{테이블} 목록이 없어요"`)로 본다. 단, `settings`가 빈 배열이면 기본값으로 만든다(3.6절).
 - 레코드의 **알 수 없는 필드는 제거**(Zod 기본 strip)하고 오류로 보지 않는다.
 - 레코드를 배열 전체 한 번이 아니라 **레코드마다** `safeParse`한다. 그래야 오류에 "몇 번째 레코드, 어떤 `id`"를 붙일 수 있다.
 - `WorkoutSet`의 `weight`/`reps`/`durationSec` 규칙(데이터 모델 4.1절)과 `RoutineExercise`의 목표 필드 규칙은 소속 운동의 `trackingType`이 필요하므로 6-2단계에서 검사한다. 오류 형식은 6-1단계와 같다.
-- `measuredOn`이 "오늘(로컬) 이하"라는 규칙과 `startedAt`이 "현재 시각 이하"라는 규칙은 가져오기에서는 **검사하지 않는다**(기기 시계 차이로 정상 백업이 거부되는 것을 막기 위해).
+- `measuredOn`이 "오늘(로컬) 이하"라는 규칙과 `startedAt`이 "현재 시각 이하"라는 규칙은 가져오기에서는 **검사하지 않는다**(기기 시계 차이로 정상 백업이 거부되는 것을 막기 위해). 측정일 하한(`>= 2000-01-01`)은 기기 시계와 무관하므로 검사한다.
 
 ### 3.4 파일 내부 규칙 (6-2단계)
 
@@ -422,6 +452,7 @@ export const BackupTablesV1 = {
 | 참조 무결성: `routineExercises.routineId/exerciseId`, `weeklyPlans.routineId`, `workoutSessions.routineId`(null 제외), `workoutSets.sessionId/exerciseId`가 파일 안(또는 앱 기본 운동 시드)에 있음 | 전체 | `연결된 운동(…)을 찾을 수 없어요` |
 | `trackingType`별 필드 규칙(데이터 모델 4.1절, 2.3절) | 전체 | `시간 기록 운동에는 중량을 넣을 수 없어요` |
 | `IN_PROGRESS` 세션 최대 1개(데이터 모델 7.2절) | 살아 있는 것 | `진행 중 세션이 2개 이상이에요` |
+| 같은 루틴 안 `routineExercises.exerciseId` 중복 없음(데이터 모델 2.3절) | 살아 있는 것 | `같은 루틴에 같은 운동이 2번 들어 있어요` |
 | `weeklyPlans.dayOfWeek` 중복 없음 | 살아 있는 것 | `같은 요일에 루틴이 2개 배정돼 있어요` |
 | `bodyMeasurements.measuredOn` 중복 없음 | 살아 있는 것 | `같은 날짜 측정 기록이 2개예요` |
 | `exercises.name` 중복 없음(대소문자·공백 무시) | 살아 있는 것 | `같은 이름의 운동이 2개예요` |
@@ -709,7 +740,7 @@ export interface FilePort {
 | # | 요소 | 동작·규칙 |
 | --- | --- | --- |
 | 1 | 헤더 | 탭 루트라 뒤로 버튼 없음 |
-| 2 | 휴식 타이머 기본값 | `NumberStepper`(mm:ss 표시)와 프리셋 칩(`FilterChipGroup`, `single`). 값·범위는 5.2절. 칩은 현재 값과 같을 때만 선택 표시 |
+| 2 | 휴식 타이머 기본값 | `DurationInput`(IA 3.1.1절 "휴식 시간" 행, `snap=true`)과 프리셋 칩(`FilterChipGroup`, `single`). 값·범위는 5.2절. 칩은 현재 값과 같을 때만 선택 표시 |
 | 3 | 무게 단위 | 읽기 전용 텍스트 `kg`. 누르지 않는다(Q-5) |
 | 4 | 주 시작 요일 | 읽기 전용 텍스트 `월요일`(Q-3) |
 | 5 | 마지막 백업 | `lastBackupAt`을 로컬 날짜·시각으로. 없으면 `아직 백업하지 않았어요`. 경고 줄은 5.3절 조건일 때만 보인다 |
@@ -726,7 +757,7 @@ export interface FilePort {
 
 | 항목 | 저장 위치 | 기본값 | 범위·허용값 | 변경 방법 | 비고 |
 | --- | --- | --- | --- | --- | --- |
-| 휴식 타이머 기본값 | `Settings.defaultRestSec` (DB, 내보내기 포함) | `90`초 (`01:30`) | 정수 **10~600초** | 스테퍼 `-`/`+`는 15초 단위, 프리셋 칩 `60`/`90`/`120`/`180`초, 입력칸 직접 입력(초 단위 정수 또는 `m:ss`) | 스테퍼는 15의 배수로 맞춘다(예: `10`에서 `+` → `15`, `600`에서 `+` 비활성, `15`에서 `-` → `10`). 범위 밖 직접 입력은 10/600으로 자른다 |
+| 휴식 타이머 기본값 | `Settings.defaultRestSec` (DB, 내보내기 포함) | `90`초 (`01:30`) | 정수 **10~600초** | `DurationInput`(IA 3.1.1절 "휴식 시간") `-`/`+`는 15초 단위, 프리셋 칩 `60`/`90`/`120`/`180`초, 입력칸 직접 입력(초 단위 정수 또는 `m:ss`) | `snap=true`로 15의 배수로 맞춘다(IA 3.1절 `snap`. 예: `10`에서 `+` → `15`, `600`에서 `+` 비활성, `15`에서 `-` → `10`). 범위 밖 직접 입력은 10/600으로 자른다(`clamp=true`) |
 | 무게 단위 | `Settings.weightUnit` | `KG` | `KG`만 | 없음(읽기 전용) | lb는 MVP 이후(Q-5) |
 | 주 시작 요일 | `Settings.weekStartsOn` | `1`(월요일) | `1` 고정 | 없음(읽기 전용) | Q-3 |
 | 마지막 백업 시각 | `localStorage['fp.lastBackupAt']` (기기 로컬, 내보내기 제외) | 없음(`null`) | UTC ISO 문자열 | JSON 내보내기 성공 시 자동 갱신 | CSV 내보내기·가져오기는 갱신하지 않는다 |
@@ -742,7 +773,7 @@ export interface FilePort {
 
 - 값을 바꾸면 **1초 디바운스 후 자동 저장**한다(별도 저장 버튼 없음). 저장 성공 시 `<< 휴식 시간을 01:30으로 바꿨어요 >>`(같은 화면 저장이므로 성공 토스트, ia-navigation 5.5절). 실패 시 이전 값으로 되돌리고 오류 토스트 `<< 저장하지 못했어요   [다시 시도] >>`.
 - 바뀐 값은 **다음에 시작하는 휴식 타이머부터** 쓴다. 이미 돌고 있는 타이머(`restTimerEndsAt`)는 바꾸지 않는다.
-- `RoutineExercise.restSec`(F-RT-06, C)가 있으면 그 값이 우선한다. MVP UI에서는 입력하지 않으므로 항상 이 기본값을 쓴다.
+- `RoutineExercise.restSec`(F-RT-06, C)가 있으면 그 값이 우선한다. MVP UI에서는 입력하지 않으므로 항상 이 기본값을 쓴다. 가져오기 등으로 들어온 `restSec`가 10~600초 밖이면 이 기본값으로 대신한다(T6 4.4.5절).
 
 ### 5.3 백업 권장 경고
 
@@ -791,16 +822,24 @@ export interface FilePort {
 | 헤더 | 영문 snake_case(스프레드시트·스크립트에서 안정적으로 쓰도록). 값은 사람이 읽는 값(운동 이름은 한국어) |
 | 대상 | 살아 있는 레코드만. 운동 기록은 살아 있는 `COMPLETED` 세션의 완료 세트만(워밍업 포함, `set_type`으로 구분) |
 | 시각 | 로컬 시간대 `YYYY-MM-DD HH:mm`. 날짜는 세션 날짜 규칙(데이터 모델 1.2절) |
+| 숫자 값 | **저장 필드는 원시값**을 그대로 쓴다(운동 기록 `weight_kg`·`reps`·`duration_sec`·`rpe`, 체성분 `weight_kg`·`body_fat_percent`·`skeletal_muscle_kg`). 반올림·천 단위 쉼표·단위 글자를 붙이지 않고, 소수점은 `.`, 끝의 0은 쓰지 않는다(`61.25`, `72.35`, `60`). **계산 열**(`volume_kg`, `body_fat_kg`)은 소수 둘째 자리로 반올림하고 끝의 0을 지운다. 아래 근거 참고 |
 | 저장·공유 | JSON과 같은 `FilePort.exportFile`(4장), `mimeType: 'text/csv'`, 파일명 2.4절 |
 | 가져오기 | CSV 가져오기(F-IO-04)는 C. CSV는 백업 수단이 아니며 복원에는 JSON을 쓴다고 시트에 적는다 |
 
 운동 기록 CSV 열: `date, session_started_at, routine_name, exercise_name, primary_muscle, tracking_type, exercise_order, set_order, set_type, weight_kg, reps, duration_sec, rpe, volume_kg`
 
 - `exercise_order`, `set_order`는 1부터. `volume_kg`는 집계 대상 세트(데이터 모델 5장)일 때만 값, 아니면 빈 칸. 값 없음은 빈 칸.
+- `volume_kg` = `weight × reps`(세트 1개, 데이터 모델 5.1절), 소수 둘째 자리 반올림, 끝의 0 제거. 예: `60 × 10` → `600`, `61.25 × 3` → `183.75`, `72.35 × 3` → `217.05`(부동소수점 계산값 `217.04999…`를 정리). `weight`가 소수 둘째 자리까지이고 `reps`가 정수라 반올림해도 정확한 값과 같다. 화면처럼 정수로 반올림(IA 5.1절)하지 않는다.
 
 체성분 CSV 열: `measured_on, weight_kg, body_fat_percent, skeletal_muscle_kg, body_fat_kg, note`
 
-- `body_fat_kg`는 계산값(데이터 모델 5.4절, 소수 둘째 자리).
+- `body_fat_kg`는 계산값(데이터 모델 5.4절)이며 소수 둘째 자리로 반올림한다. 예: `72.4 × 18.5 / 100 = 13.394` → `13.39`(화면 표시는 `13.4 kg`, IA 5.1절).
+
+**CSV 숫자 형식의 근거 (화면 표시와 다른 이유)**
+
+- CSV는 사람이 보는 화면이 아니라 스프레드시트·스크립트에서 **다시 계산하는 용도**다. 저장 필드를 화면처럼 반올림하면(예: 체중 `72.35` → `72.4`, 중량 `61.25`를 볼륨에서 정수로) 원래 값이 사라지고, CSV로 다시 더한 합계가 앱 화면 값과 어긋난다. 그래서 저장 필드는 DB 값(원시값)을 그대로 쓴다. 데이터 모델 1.2절의 "저장·계산은 반올림하지 않고 표시만 IA 5.1절"과 같은 원칙이다.
+- 계산 열은 DB에 원시값이 없으므로 자릿수를 정해야 한다. 입력 필드의 최대 저장 자릿수(중량·체중 소수 둘째 자리)에 맞춰 **소수 둘째 자리**로 정한다. 화면(체지방량 소수 첫째 자리, 볼륨 정수)보다 한 자리 이상 넓게 두어 스프레드시트에서 다시 합칠 때 반올림 오차가 쌓이지 않게 한다. `volume_kg`는 이 자릿수에서 반올림해도 값이 바뀌지 않는다.
+- 천 단위 쉼표·단위 글자를 넣지 않는 것은 스프레드시트가 숫자로 읽게 하기 위해서다(쉼표는 CSV 구분자와도 겹친다).
 
 ### 6.2 F-IO-05 가져오기 충돌 처리 — 병합 (S)
 
@@ -818,18 +857,36 @@ export interface FilePort {
 
 - 같은 시각이면 기기 쪽을 남긴다(불필요한 쓰기 방지).
 - 삭제 전파: 파일에서 soft delete된 레코드가 더 최근이면 기기 레코드도 삭제 상태가 된다. 반대로 기기에서 지운 뒤 파일의 오래된 살아 있는 레코드는 무시된다.
-- 레코드 단위로만 비교한다. 부모·자식을 묶어서 판단하지 않는다(예: 세션은 기기 쪽, 세트 일부는 파일 쪽이 남을 수 있다). 연쇄 soft delete는 같은 `deletedAt`·`updatedAt`으로 기록되므로 대부분 함께 따라간다.
+- 레코드 단위로만 비교한다. 부모·자식을 묶어서 판단하지 않는다(예: 세션은 기기 쪽, 세트 일부는 파일 쪽이 남을 수 있다). 연쇄 soft delete는 같은 `deletedAt`·`updatedAt`으로 기록되므로 대부분 함께 따라간다. 따라가지 않아 살아 있는 RoutineExercise·WeeklyPlan이 삭제된 부모를 가리키게 되면 아래 보정 1단계로 맞춘다.
 - `updatedAt`은 바꾸지 않고 이긴 쪽 값을 그대로 쓴다. 그래야 같은 파일을 다시 병합해도 결과가 같다(멱등).
 
 **병합 후 규칙 보정 (같은 트랜잭션 안)**
 
-| 충돌 | 보정 |
-| --- | --- |
-| 살아 있는 WeeklyPlan이 같은 `dayOfWeek`에 2개 이상 | `updatedAt`이 가장 늦은 1개만 남기고 나머지 soft delete |
-| 살아 있는 BodyMeasurement가 같은 `measuredOn`에 2개 이상 | 같은 방식 |
-| 살아 있는 사용자 정의 운동 이름이 겹침 | `updatedAt`이 이른 쪽 이름 끝에 ` (2)`, ` (3)`…을 붙이고 `updatedAt` 갱신 |
-| 살아 있는 `IN_PROGRESS` 세션 2개 이상 | 발생하지 않는다. 기기에 진행 중 세션이 있으면 병합을 시작하지 않는다(`SESSION_IN_PROGRESS`, 데이터 모델 7.2절). 파일 안은 6-2단계에서 1개 이하로 검증됨 |
-| 참조 대상이 삭제 상태 | 허용한다(soft delete된 운동·루틴을 참조하는 기록은 원래도 있다) |
+레코드 단위 LWW가 끝난 뒤 아래 순서로 보정한다. 앞 단계의 결과(연쇄 삭제)가 뒤 단계의 중복 판단에 들어가야 하므로 순서를 지킨다. 보정 시각 `now`는 한 번 정해 모든 보정에 같은 값을 쓴다.
+
+| 순서 | 충돌 | 보정 |
+| --- | --- | --- |
+| 1 | **삭제된 부모를 참조하는 살아 있는 RoutineExercise·WeeklyPlan** (I-09). 데이터 모델 2.3·2.4절은 RoutineExercise·WeeklyPlan이 살아 있는 Routine·Exercise만 참조하도록 한다. 레코드 단위 병합이라 예를 들어 루틴은 파일 쪽 삭제 상태가, 그 운동 항목은 기기 쪽 살아 있는 상태가 남을 수 있다 | 아래 1-1~1-3 절차로 연쇄 soft delete한다 |
+| 2 | 살아 있는 RoutineExercise가 같은 루틴 안 같은 `exerciseId`로 2개 이상(기기와 파일이 서로 다른 `id`로 같은 운동을 넣은 경우) | `updatedAt`이 가장 늦은 1개만 남기고 나머지 soft delete. 남은 항목의 `orderIndex`가 비면 0부터 연속으로 다시 매기고 `updatedAt=now` |
+| 3 | 살아 있는 WeeklyPlan이 같은 `dayOfWeek`에 2개 이상 | `updatedAt`이 가장 늦은 1개만 남기고 나머지 soft delete |
+| 4 | 살아 있는 BodyMeasurement가 같은 `measuredOn`에 2개 이상 | 같은 방식 |
+| 5 | 살아 있는 사용자 정의 운동 이름이 겹침 | `updatedAt`이 이른 쪽 이름 끝에 ` (2)`, ` (3)`…을 붙이고 `updatedAt` 갱신. 50자 제한은 아래 "이름 충돌 접미사" 규칙 |
+| — | 살아 있는 `IN_PROGRESS` 세션 2개 이상 | 발생하지 않는다. 기기에 진행 중 세션이 있으면 병합을 시작하지 않는다(`SESSION_IN_PROGRESS`, 데이터 모델 7.2절). 파일 안은 6-2단계에서 1개 이하로 검증됨 |
+| — | WorkoutSession·WorkoutSet의 참조 대상(Routine·Exercise)이 삭제 상태 | **허용한다.** 지난 기록은 삭제된 운동·루틴을 원래도 참조한다(데이터 모델 1.3절 "유지" 열). 보정하지 않는다 |
+
+**1단계: 삭제된 부모를 참조하는 RoutineExercise·WeeklyPlan 보정 절차 (I-09)**
+
+- 1-1. 대상 찾기: 살아 있는 RoutineExercise 중 `routineId`의 Routine 또는 `exerciseId`의 Exercise가 삭제 상태(`deletedAt != null`)이거나 없는 것, 살아 있는 WeeklyPlan 중 `routineId`의 Routine이 삭제 상태이거나 없는 것. 기본 운동은 삭제할 수 없으므로 `exerciseId`가 기본 운동이면 대상이 아니다.
+- 1-2. 연쇄 soft delete: 대상 레코드의 `deletedAt`은 **삭제된 부모의 `deletedAt` 값**으로 둔다(데이터 모델 1.3절 연쇄 규칙과 같은 값. 부모가 둘 다 삭제 상태면 늦은 값, 부모 레코드가 아예 없으면 `now`). `updatedAt`은 `now`로 갱신한다. 그래야 같은 파일을 다시 병합해도 기기 쪽(삭제 상태, 더 늦은 `updatedAt`)이 이겨 결과가 같다(멱등).
+- 1-3. 부모는 바꾸지 않는다: 삭제된 Routine·Exercise를 자식이 살아 있다는 이유로 되살리지 않는다. 삭제는 사용자가 한 동작이고 LWW로 더 최근 값이 이긴 결과이기 때문이다.
+- 1단계로 루틴의 살아 있는 운동이 0개가 되면 루틴은 그대로 둔다. 홈·S-06은 운동 0개 루틴을 이미 처리한다(T5 6.3.1절 "운동 0개 루틴", 4.7절).
+
+**이름 충돌 접미사 (I-11)**
+
+- 운동 이름은 1~50자다(데이터 모델 2.1절). 접미사 ` (N)`을 붙여 50자를 넘으면 **원래 이름의 뒤쪽을 잘라** `잘린 이름 + 접미사`가 50자가 되게 한다. 자른 이름 끝의 공백은 지운다. T5 7.1절 복제 이름(`{원본 이름} (사본)`, 넘으면 원본 이름 쪽을 잘라 맞춤)과 같은 방식이다.
+- 예: 50자 이름 A가 겹치면 A의 앞 46자 + ` (2)` (4자) = 50자.
+- 자른 결과가 다시 다른 살아 있는 운동과 겹치면(대소문자·공백 무시) 다음 번호(` (3)`, ` (4)` …)로 같은 계산을 반복한다.
+- 글자 수는 폼의 이름 50자 검사(Zod 스키마, 데이터 모델 2.1절)와 같은 방법으로 센다.
 
 - 보정으로 바뀐 레코드는 결과 집계의 "갱신"에 넣는다.
 - 결과 토스트: `<< 가져오기를 마쳤어요. 추가 N건, 갱신 M건 >>`.
@@ -873,6 +930,9 @@ export interface FilePort {
 | AC-IO02-16 | `settings`가 빈 배열인 파일 | 가져온다 | Settings가 기본값(`defaultRestSec=90`)으로 생성된다 |
 | AC-IO02-17 | 51 MB 파일 | 선택한다 | "파일이 너무 커요(최대 50 MB)"가 표시되고 파싱하지 않는다 |
 | AC-IO02-18 | 파일에 진행 중 세션이 있다 | 덮어쓰기로 가져온다 | 홈에 이어하기 배너가 보이고, `restTimerEndsAt`이 지났으면 `null`로 지워져 있다 |
+| AC-IO02-19 | 체성분 레코드 `weightKg: 60, bodyFatPercent: 50, skeletalMuscleKg: 35`(체지방량 30 + 골격근량 35 > 체중 60)가 있는 파일 | 선택한다 | `RECORD_INVALID` 오류로 "체지방량과 골격근량의 합이 체중보다 커요"가 표시되고 DB는 바뀌지 않는다 |
+| AC-IO02-20 | 같은 루틴에 같은 `exerciseId`의 살아 있는 RoutineExercise가 2개 있는 파일 | 선택한다 | `INTEGRITY` 오류로 "같은 루틴에 같은 운동이 2번 들어 있어요"가 표시되고 DB는 바뀌지 않는다 |
+| AC-IO02-21 | 미완료 세트에 `reps: 0`이 있는 파일 | 선택한다 | `RECORD_INVALID` 오류(횟수 `too_small`, 3.8절 문구 형식)가 표시되고 DB는 바뀌지 않는다 |
 
 ### 7.3 설정 화면
 
@@ -895,11 +955,14 @@ export interface FilePort {
 | --- | --- | --- | --- |
 | AC-IO03-1 | 완료 세션 1개(세트 3개 중 1개 워밍업) | 운동 기록 CSV를 내보낸다 | BOM 포함 UTF-8 파일에 헤더 + 3행이 있고 워밍업 행의 `volume_kg`는 빈 칸이다 |
 | AC-IO03-2 | 체성분 기록(체중 72.4, 체지방률 18.5) | 체성분 CSV를 내보낸다 | `body_fat_kg`가 `13.39`(72.4 × 18.5 / 100 = 13.394)이다 |
+| AC-IO03-3 | 완료 세트 `weight=72.35, reps=3`, 가져온 체성분 `weightKg=72.35` | CSV를 내보낸다 | 운동 기록의 `weight_kg`는 `72.35`, `volume_kg`는 `217.05`이고, 체성분의 `weight_kg`는 `72.35`다(화면 표시 `72.4`로 반올림하지 않음) |
 | AC-IO05-1 | 같은 `id` 루틴이 기기(`updatedAt` 9/20)와 파일(9/22)에 있다 | 병합한다 | 파일 쪽 루틴이 남고 "갱신 1건"으로 집계된다 |
 | AC-IO05-2 | 기기에서 9/23에 삭제한 체성분 기록이 파일에는 9/10 살아 있는 상태로 있다 | 병합한다 | 기기의 삭제 상태가 유지된다 |
 | AC-IO05-3 | 기기와 파일에 서로 다른 `id`의 월요일 WeeklyPlan이 살아 있다 | 병합한다 | `updatedAt`이 늦은 1개만 살아 있고 나머지는 soft delete된다 |
 | AC-IO05-4 | 기기에 진행 중 세션이 있다 | 병합으로 가져오려 한다 | `SESSION_IN_PROGRESS` 시트가 뜨고 `세션으로 이동`을 누르면 S-08로 간다. DB는 바뀌지 않는다 |
 | AC-IO05-5 | 같은 파일로 이미 병합했다 | 한 번 더 병합한다 | 추가 0건, 갱신 0건이다(멱등) |
+| AC-IO05-6 | 파일에는 루틴 R이 9/22에 삭제된 상태로 있고, 기기에는 R(9/20 수정, 살아 있음)과 R의 운동 항목 E1(9/25 수정, 살아 있음), R을 가리키는 월요일 WeeklyPlan W(9/25, 살아 있음)가 있다 | 병합한다 | R은 파일 쪽(삭제)으로 갱신되고, 보정 1단계로 E1·W도 R과 같은 `deletedAt`으로 soft delete되며 `updatedAt`은 병합 시각이다. 홈의 월요일은 휴식일이 된다. 같은 파일로 다시 병합하면 추가 0건, 갱신 0건이다 |
+| AC-IO05-7 | 기기에 50자 사용자 정의 운동 이름 A(`updatedAt` 9/20)가 있고, 파일에 같은 이름의 다른 `id` 운동(9/22)이 있다 | 병합한다 | 기기의 운동 이름이 A의 앞 46자 + ` (2)`(총 50자)로 바뀌고 파일 쪽 운동은 A 그대로 남는다 |
 
 ---
 
