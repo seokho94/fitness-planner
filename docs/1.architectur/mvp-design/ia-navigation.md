@@ -225,6 +225,8 @@ flowchart TD
 | 홈이 아닌 탭 루트에서 Android 뒤로 | 홈으로 이동한다 |
 | 홈에서 Android 뒤로 | 앱을 종료한다(Capacitor `App.exitApp`). 웹에서는 브라우저 기본 동작 |
 
+- Android 뒤로 버튼 구독(오버레이 핸들러 스택)과 `exitApp` 호출은 [Platform 인터페이스 4.1절](./platform-interface.md#41-backbutton--뒤로-가기-ia-24절) `backButton` 포트를 쓴다. 화면 코드는 Capacitor `App`을 직접 부르지 않는다.
+
 ### 2.5 화면 상태를 어디에 두는가
 
 | 종류 | 저장 위치 | 예 |

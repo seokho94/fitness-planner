@@ -245,7 +245,7 @@ stateDiagram-v2
 
 | # | 요소 | 동작·규칙 |
 | --- | --- | --- |
-| 1 | 종료 안내 | 0초 도달 시 소리·진동(Platform 인터페이스)과 함께 표시. 스크린리더에 "휴식이 끝났어요"를 한 번 알린다(`aria-live="assertive"`) |
+| 1 | 종료 안내 | 0초 도달 시 소리·진동([Platform 인터페이스](../../1.architectur/mvp-design/platform-interface.md#44-hapticssound--진동알림음-t6-an-9))과 함께 표시. 스크린리더에 "휴식이 끝났어요"를 한 번 알린다(`aria-live="assertive"`) |
 | 2 | 다음 세트로 | 시트를 닫고 다음 미완료 세트 행으로 스크롤·포커스. 5초 동안 아무 동작이 없으면 시트가 저절로 닫힌다 |
 
 - 시트가 닫힌 상태에서 0초가 되면 시트를 다시 열지 않고, S-08 헤더 #2 자리에 "휴식 끝"을 3초 보여 준 뒤 지운다. 소리·진동은 같다.
@@ -599,7 +599,7 @@ stateDiagram-v2
 
 #### 4.4.4 플랫폼별 종료 알림 (C-6)
 
-휴식 타이머 알림은 F-WS-06(M)의 일부다(C-6). 운동일·측정일 예약 알림(X-05)과는 다른 기능이다. 화면 코드는 `src/platform`의 `RestTimerNotifier` 인터페이스만 부른다.
+휴식 타이머 알림은 F-WS-06(M)의 일부다(C-6). 운동일·측정일 예약 알림(X-05)과는 다른 기능이다. 화면 코드는 `src/platform`의 `RestTimerNotifier` 인터페이스만 부른다. 이 인터페이스를 이루는 플랫폼 포트(`notifications`·`haptics`·`sound`)의 웹·Android 구현, 미지원 시 대체 동작, 구현 단계는 [Platform 인터페이스](../../1.architectur/mvp-design/platform-interface.md) 3.9절·4.3절·4.4절을 따른다.
 
 ```ts
 // src/platform/restTimerNotifier.ts (초안)
@@ -626,7 +626,7 @@ interface RestTimerNotifier {
 | AN-5 | 알림 채널 `rest-timer`(이름 "휴식 타이머", 중요도 HIGH, 소리·진동 켬)를 앱 시작 시 만든다. 시작 순서상 6단계(플랫폼 초기화)이고 첫 화면 렌더를 기다리게 하지 않는다([앱 시작 순서](../../1.architectur/mvp-design/app-lifecycle.md#2-시작-순서)). |
 | AN-6 | 내용: 제목 "휴식이 끝났어요", 본문 "다음 세트: {운동 이름} {세트 번호}세트"(다음 세트가 없으면 "운동을 이어가세요"). 알림을 누르면 앱을 열고 `/workout`으로 이동한다(진행 중 세션이 없으면 IA 규칙대로 홈). |
 | AN-7 | 정시성: 도즈(Doze) 중에도 울리도록 `allowWhileIdle: true`로 예약한다. Android 12 이상에서 정확한 알람(`SCHEDULE_EXACT_ALARM`)이 허용되면 종료 예정 시각 ±1초 이내, 허용되지 않으면 OS가 늦출 수 있다(허용 범위: 앱 안 표시 기준이 맞으면 알림 지연은 결함으로 보지 않음). 정확한 알람 권한 요청 화면으로 사용자를 보내지는 않는다(MVP). **(확인 필요: 플러그인 버전별 정확 알람 처리 방식)** |
-| AN-8 | 권한: Android 13 이상은 `POST_NOTIFICATIONS` 런타임 권한이 필요하다. 처음으로 휴식 타이머가 시작될 때 한 번만 `requestPermission()`을 부른다. 거부되면 다시 묻지 않고, 정보 토스트 "알림이 꺼져 있어 앱 밖에서는 휴식 종료를 알려 드릴 수 없어요"를 한 번 띄운다. 타이머 자체는 앱 안에서 그대로 동작한다. |
+| AN-8 | 권한: Android 13 이상은 `POST_NOTIFICATIONS` 런타임 권한이 필요하다. 처음으로 휴식 타이머가 시작될 때 한 번만 `requestPermission()`을 부른다. 거부되면 다시 묻지 않고, 정보 토스트 "알림이 꺼져 있어 앱 밖에서는 휴식 종료를 알려 드릴 수 없어요"를 한 번 띄운다. 타이머 자체는 앱 안에서 그대로 동작한다. 권한 요청 순서·거부 시 화면 안 표시 대체(S-09 안내 줄)·저장 키는 [Platform 인터페이스 5장](../../1.architectur/mvp-design/platform-interface.md#5-알림-권한-요청-흐름-t6-an-8-상세)을 따른다. |
 | AN-9 | 앱 안 종료 알림(`alertInApp`): 짧은 진동(`Haptics.vibrate`, 약 500ms)과 짧은 알림음. 기기가 무음·진동 모드면 OS 설정을 따른다. |
 
 **웹(PWA)** — R-6 대응
@@ -1163,5 +1163,5 @@ MVP 일정이 부족하면 출시 직후로 미룰 수 있다. 미루더라도 �
 | 오래된 진행 중 세션의 종료 시각 | 12시간 이상 지난 세션을 종료할 때 `endedAt`을 "지금 / 마지막 세트 완료 시각" 중에서 고르게 할지. 채택하면 T1 7.1절 종료 규칙을 고친다 |
 | Android 정확 알람 | AN-7 플러그인 동작 확인 후 `SCHEDULE_EXACT_ALARM` 안내 여부 결정 |
 | 웹 백그라운드 알림 | Notification API·Service Worker로 웹 휴식 종료 알림을 줄지(R-6) |
-| 화면 꺼짐 방지 | 세션 중 화면 꺼짐 방지(Platform 인터페이스)를 기본으로 켤지 설정으로 둘지 |
+| 화면 꺼짐 방지 | 세션 중 화면 꺼짐 방지([Platform 인터페이스 4.5절](../../1.architectur/mvp-design/platform-interface.md#45-wakelock--화면-꺼짐-방지-e-15) `wakeLock`)를 기본으로 켤지 설정으로 둘지 |
 | 운동별 휴식 시간 | F-RT-06(C) 도입 시 S-06 입력 UI와 4.4.3절 휴식 시간 결정 순서 확인 |
