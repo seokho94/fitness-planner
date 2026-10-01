@@ -658,7 +658,7 @@ bodyMeasurements[11] id=01997f31-... measuredOn: Invalid date
 
 ### 4.1 플랫폼 포트
 
-화면·서비스 코드는 Capacitor 플러그인을 직접 부르지 않는다(사전조사 4장). `src/platform`에 포트를 두고 웹·Android 구현을 나눈다.
+화면·서비스 코드는 Capacitor 플러그인을 직접 부르지 않는다(사전조사 4장). `src/platform`에 포트를 두고 웹·Android 구현을 나눈다. 아래 `FilePort`는 [Platform 인터페이스](../../1.architectur/mvp-design/platform-interface.md)의 `files` 포트이며, 미지원 시 대체 동작과 구현 단계는 그 문서 4.6절을 따른다.
 
 ```ts
 // src/platform/files.ts (초안)
@@ -788,6 +788,8 @@ export interface FilePort {
 | 7일 이상 지남 | `! 마지막 백업 후 N일이 지났어요` |
 
 ### 5.4 저장소 보존(`storage.persist`) 안내
+
+- `navigator.storage` 호출은 [Platform 인터페이스 4.7절](../../1.architectur/mvp-design/platform-interface.md#47-storage--저장소-보존-t9-54절) `storage` 포트(`status()`·`requestPersist()`·`estimate()`)로 감싼다. Android 앱은 `status()`가 `'app-storage'`를 돌려주고 아래 "Android 앱" 행 문구를 쓴다.
 
 **자동 요청 (앱 시작 시)**
 
