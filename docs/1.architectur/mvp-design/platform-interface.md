@@ -225,12 +225,12 @@ export interface StoragePersistencePort {
   status(): Promise<PersistenceStatus>;
   /** navigator.storage.persist() 1회. 허용되면 true. 지원하지 않으면 false. */
   requestPersist(): Promise<boolean>;
-  /** 사용량. 지원하지 않으면 null(T9 5.1절 #10 줄 숨김). */
+  /** 사용량. 지원하지 않으면 null(T9 5.1절 #11 줄 숨김). */
   estimate(): Promise<{ usageBytes: number; quotaBytes: number } | null>;
 }
 
 // ---------------------------------------------------------------------------
-// 3.7 앱 정보 (T9 5.1절 #11)
+// 3.7 앱 정보 (T9 5.1절 #12)
 
 export interface AppInfo {
   version: string;   // 예: '0.1.0'
@@ -354,11 +354,11 @@ export function createRestTimerNotifier(p: Platform, prefs: NoticePrefs): RestTi
 | --- | --- | --- | --- | --- |
 | `status()` | `navigator.storage.persisted()` → `'persisted'` / `'not-persisted'` | 항상 `'app-storage'`(T9 5.4절 "Android 앱" 행) | API 없으면 `'unsupported'` | 웹 1단계 / Android 2단계 |
 | `requestPersist()` | `navigator.storage.persist()` †(브라우저별로 묻거나 자동 판단) | 웹과 같은 호출을 한 번 한다(WebView에서 효과는 확인 안 됨, R-1 †). 화면 문구에는 쓰지 않는다 | `false` | 1단계 |
-| `estimate()` | `navigator.storage.estimate()`의 `usage`·`quota` | 웹과 같음 † | `null`(T9 5.1절 #10 줄 숨김) | 1단계 |
+| `estimate()` | `navigator.storage.estimate()`의 `usage`·`quota` | 웹과 같음 † | `null`(T9 5.1절 #11 줄 숨김) | 1단계 |
 
 - "설치당 1회 자동 요청"(`fp.persistRequestedAt`)은 도메인 함수 `requestPersistOnce()`(T9 5.4절, LC 2장 5단계)가 맡고, 포트는 1회성 여부를 모른다.
 
-### 4.8 `appInfo` — 앱 버전 (T9 5.1절 #11)
+### 4.8 `appInfo` — 앱 버전 (T9 5.1절 #12)
 
 | 메서드 | 웹 구현 | Capacitor 구현 (플러그인) | 미지원 시 대체 동작 | 단계 |
 | --- | --- | --- | --- | --- |
@@ -374,6 +374,7 @@ export function createRestTimerNotifier(p: Platform, prefs: NoticePrefs): RestTi
 | `getSafeAreaInsets()` | CSS `env(safe-area-inset-*)`를 숨은 요소의 계산된 스타일로 읽는다. `index.html` `viewport`에 `viewport-fit=cover` | 기본은 웹과 같다. Android 15(targetSdk 35) 이상 edge-to-edge 강제 환경에서 WebView의 `env()` 값이 0으로 나오는 사례가 있어, 그 경우 커뮤니티 안전 영역 플러그인 또는 Capacitor 설정(`StatusBar.setOverlaysWebView` 등)으로 보완한다 † | 모두 0 | 웹 1단계 / Android 2단계 |
 | `hideSplash()` | no-op(웹 스플래시는 `BootGate`가 그림, LC 3장) | `@capacitor/splash-screen` `SplashScreen.hide()` †. `capacitor.config`에서 `launchAutoHide: false` † | no-op | 2단계 |
 
+- `setStatusBarStyle(style)`의 인자는 T9 5.5절 **적용 테마**다. 부르는 곳은 T9 `themeController` 한 곳(첫 렌더 후, 테마 선택 변경, 시스템 테마 변경)이다. 웹은 `<meta name="theme-color">`를 `--background` HEX(`#FFFFFF` / `#09090B`)로 바꾸고, Capacitor는 상태 바 스타일·배경색과 내비게이션 바 아이콘 색을 함께 맞춘다. 색 표와 스플래시 규칙은 T9 5.5.5절 †.
 - 레이아웃은 `getSafeAreaInsets()`보다 **CSS 변수 우선**이다. `PlatformProvider`가 시작 때와 화면 회전 때 값을 `--fp-safe-top/right/bottom/left`로 `:root`에 넣고, 헤더·하단 탭 바·`ActiveSessionBar`·바텀시트는 이 변수로 여백을 준다. 기본값은 `env(safe-area-inset-*, 0px)`라 웹은 추가 작업이 거의 없다.
 
 ### 4.10 단계별 요약
