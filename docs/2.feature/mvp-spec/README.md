@@ -18,7 +18,7 @@ FP-11에서 작성한 MVP 상세 명세 9개(T1~T9)의 목록, 읽는 순서, �
 | T3 | [운동 라이브러리(F-EX)](./exercise-library.md) | FP-14 | F-EX-01~07, 시드 넣기 규칙, 기록 유형 잠금 | S-02, S-03(정보·편집·삭제), S-04 |
 | T4 | [기본 운동 시드 목록 v1](../../1.architectur/mvp-design/exercise-seed.md) | FP-15 | 기본 운동 138개, 분류 규칙, 고정 UUID | — (S-02 데이터) |
 | T5 | [루틴·주간 계획(F-RT)과 홈](./routine-plan-home.md) | FP-16 | F-RT-01~05, 홈 상태 판정 | S-01, S-05, S-06, S-07 |
-| T6 | [운동 세션 기록(F-WS)](./workout-session.md) | FP-17 | F-WS-01~12, 휴식 타이머, 세션 요약 지표, 진행 중 세션 복구 | S-08, S-09, S-10, S-12(규칙) |
+| T6 | [운동 세션 기록(F-WS)](./workout-session.md) | FP-17 | F-WS-01~12, 휴식 타이머, 세션 요약 지표, 진행 중 세션 복구 | S-08, S-09, S-10, S-12 |
 | T7 | [히스토리·통계(F-ST)](./history-stats.md) | FP-18 | F-ST-01~06, 기간·버킷, 차트 사양 | S-03(추이·기록), S-11, S-13 |
 | T8 | [체중·체성분(F-BM)](./body-measurement.md) | FP-19 | F-BM-01~05, 같은 날짜 규칙, 체지방량 계산 표시 | S-14, S-15 |
 | T9 | [데이터 내보내기·가져오기(F-IO)와 설정](./data-io-settings.md) | FP-20 | F-IO-01~05, 백업 파일 구조, 가져오기 검증·롤백, 설정 항목 | S-16 |
@@ -128,7 +128,7 @@ M 기능 외에 화면 단위로 M인 항목
 | F-WS-05 | C | — | T6 1.1절 | 범위 밖. `setType`은 `NORMAL` |
 | F-WS-07 | S | S-09 | T6 5.2절 | 요약 |
 | F-WS-09 | C | — | T6 1.1절 | 범위 밖. `note`는 `''` |
-| F-WS-12 | S | S-12 | T6 5.3절 | 규칙만 있음. S-12 와이어프레임 없음(6.4절 I-25) |
+| F-WS-12 | S | S-11 → S-12 | [T6 3.4절](./workout-session.md#34-s-12-세션-상세)(화면), [5.3절](./workout-session.md#53-f-ws-12-지난-세션-수정삭제)(규칙·인수 조건) | 상세. I-25를 FP-29에서 반영 |
 | F-ST-02 | S | S-11 | T7 5.1절 | 요약 |
 | F-ST-06 | S | S-13 | T7 5.2절 | 요약 |
 | F-ST-07 | C | S-10 | T6 1.1절, T7 1.1절 | 범위 밖 |
@@ -152,7 +152,7 @@ M 기능 외에 화면 단위로 M인 항목
 | S-09 휴식 타이머 | 경로 없음(S-08 위 시트) | T6 3.2절, 4.4절 |
 | S-10 세션 요약 | `/workout/summary/:sessionId` | T6 3.3절, 4.6절 |
 | S-11 히스토리 | `/history` | T7 4.1절, 5.1절 |
-| S-12 세션 상세 | `/history/sessions/:sessionId` | T6 5.3절(규칙만, 화면 명세 없음 — I-25) |
+| S-12 세션 상세 | `/history/sessions/:sessionId` | [T6 3.4절](./workout-session.md#34-s-12-세션-상세)(화면), [5.3절](./workout-session.md#53-f-ws-12-지난-세션-수정삭제)(수정·삭제 규칙) |
 | S-13 통계 | `/history/stats` | T7 4.3절, 4.4절, 5.2절 |
 | S-14 체성분 | `/body` | T8 5.1절 |
 | S-15 체성분 입력 | `/body/new`, `/body/:measurementId/edit` | T8 5.2절, 5.3절 |
