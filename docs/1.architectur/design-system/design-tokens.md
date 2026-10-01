@@ -39,7 +39,7 @@
 | 확장 의미 토큰(이 프로젝트) | `--success`, `--plan-missed`, `--chart-weight`, `--muscle-chest` | `globals.css` (3.3~3.5절) | `text-success`, `bg-set-done`, `fill-chart-weight` |
 
 - 화면 코드는 의미 토큰만 쓴다. Tailwind 기본 팔레트 클래스(`text-red-600`, `bg-zinc-100`)를 화면에 직접 쓰지 않는다. 다크 모드에서 값이 바뀌지 않기 때문이다.
-- 다크 모드는 `<html>`에 `.dark` 클래스를 붙여 바꾼다. MVP는 시스템 설정(`prefers-color-scheme`)을 따르고, 앱 안 테마 선택(라이트/다크/시스템)은 후속 작업으로 둔다(10장).
+- 다크 모드는 `<html>`에 `.dark` 클래스를 붙여 바꾼다. 기본값은 시스템 설정(`prefers-color-scheme`)을 따르는 것이고, S-16 설정에서 시스템/라이트/다크를 고를 수 있다(F-SE-01, FP-34). 선택값 저장·적용 시점·깜빡임 방지는 [T9 5.5절](../../2.feature/mvp-spec/data-io-settings.md)을 따른다.
 
 ---
 
@@ -879,8 +879,8 @@ export const bodyChartConfig = {
 
 ## 9. 다크 모드·플랫폼 부가 규칙
 
-- 상태 표시줄·브라우저 UI 색: `<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">`, 다크는 `#09090B`. Capacitor `StatusBar` 스타일도 테마에 맞춘다. **(기준 시점 2026-10, 확인 필요)**
-- 첫 화면 깜빡임(FOUC) 방지: `index.html` `<head>`의 인라인 스크립트에서 `matchMedia('(prefers-color-scheme: dark)')`를 읽어 `.dark`를 먼저 붙인다.
+- 상태 표시줄·브라우저 UI 색: `<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">`, 다크는 `#09090B`. 이 두 `<meta>`는 JS가 꺼진 환경의 기본값이고, 테마 선택값이 있으면 인라인 스크립트가 덮어쓴다. Capacitor `StatusBar` 스타일·내비게이션 바·스플래시 규칙은 T9 5.5.5절. **(기준 시점 2026-10, 확인 필요)**
+- 첫 화면 깜빡임(FOUC) 방지: `index.html` `<head>`의 인라인 스크립트에서 `localStorage['fp.theme']`과 `matchMedia('(prefers-color-scheme: dark)')`를 읽어 `.dark`를 먼저 붙인다(스크립트 전문은 T9 5.5.3절).
 - 이미지·일러스트를 쓰지 않으므로(P-3) 다크 모드 전용 자산은 없다. 빈 상태 아이콘은 `muted-foreground`.
 
 ---
@@ -891,4 +891,4 @@ export const bodyChartConfig = {
 - IA 3장 공통 컴포넌트 크기(일반 버튼 44px, 세션 스테퍼 48px, 칩 히트 영역)를 6.4절과 맞춰 IA에 참조를 추가한다.
 - Claude Design 시안(FP-23 하위)에서 이 토큰으로 S-01·S-08·S-14 시안을 만들고, 실제 화면에서 색각 이상 에뮬레이션으로 8.4절 결과를 다시 확인한다.
 - 구현 착수 시 "기준 시점 2026-10, 확인 필요" 항목(shadcn 변수 형식, Tailwind v4 설정, Pretendard 라이선스·크기, lucide·vaul 기본값)을 공식 문서로 확인하고 다른 점을 이 문서에 반영한다.
-- 앱 안 테마 선택(라이트/다크/시스템)을 S-16 설정에 넣을지 결정한다(2장).
+- ~~앱 안 테마 선택(라이트/다크/시스템)을 S-16 설정에 넣을지 결정한다(2장).~~ → FP-34에서 넣기로 결정(F-SE-01, T9 5.5절).

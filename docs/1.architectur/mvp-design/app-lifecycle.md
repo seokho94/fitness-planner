@@ -195,6 +195,7 @@ export async function bootstrap(emit: (e: BootEvent) => void): Promise<void>;
 - 스플래시는 경로가 없고 탭 바·헤더도 없다. 화면 ID를 따로 두지 않는다.
 - 접근성: 문구 영역은 `role="status"`, `aria-live="polite"`. 로고는 장식이므로 `alt=""`. 움직이는 진행 표시는 `prefers-reduced-motion`이면 멈춘다(IA 5.6절).
 - 네이티브 스플래시·정적 스플래시·`BootGate` 스플래시는 배경색·로고 위치를 같게 해서 바뀌는 순간이 보이지 않게 한다.
+  - 배경색은 테마를 따른다. 정적 스플래시와 `BootGate` 스플래시는 `index.html` 인라인 스크립트가 붙인 `dark` 클래스(화면 테마 선택값 반영)를, Android 네이티브 스플래시는 시스템 테마(`values-night`)를 따른다. 두 값이 다를 때 바탕색이 한 번 바뀌는 것은 받아들인다(T9 5.5.5절, 명세 인덱스 E-17).
 
 ### 3.2 와이어프레임
 
