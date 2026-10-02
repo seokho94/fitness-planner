@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- JS가 꺼진 환경의 기본값(디자인 토큰 9장). 아래 스크립트가 선택값으로 덮어쓴다 -->
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
+    <!-- 첫 화면 깜빡임 방지(T9 5.5.3절). CSS보다 앞에 두고 외부 파일로 빼지 않는다. ES5만 쓴다 -->
+    <script>
+      (function () {
+        var pref = 'system';
+        try {
+          pref = localStorage.getItem('fp.theme') || 'system';
+        } catch (e) {}
+        if (pref !== 'light' && pref !== 'dark') pref = 'system';
+        var dark =
+          pref === 'dark' ||
+          (pref === 'system' &&
+            !!window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < metas.length; i++) {
+          metas[i].removeAttribute('media');
+          metas[i].setAttribute('content', dark ? '#09090B' : '#FFFFFF');
+        }
+      })();
+    </script>
     <title>헬스 플래너</title>
   </head>
   <body>
