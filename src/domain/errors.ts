@@ -1,0 +1,65 @@
+// 도메인 오류 클래스 (T1 데이터 모델 8.2절). 화면은 instanceof로 구분해 처리한다.
+
+/** 도메인 규칙 위반 오류의 공통 부모 */
+export abstract class DomainError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+/** 참조가 있는 운동의 trackingType 변경 (T1 4.3절) */
+export class TrackingTypeLockedError extends DomainError {
+  constructor(message = '기록이 있는 운동은 기록 유형을 바꿀 수 없습니다.') {
+    super(message);
+  }
+}
+
+/** 살아 있는 IN_PROGRESS 세션이 이미 있음 (T1 7.1절, 7.2절) */
+export class SessionAlreadyInProgressError extends DomainError {
+  constructor(message = '진행 중인 운동이 있어요.') {
+    super(message);
+  }
+}
+
+/** 살아 있는 운동끼리 이름 중복, 대소문자·공백 무시 (T1 2.1절) */
+export class DuplicateExerciseNameError extends DomainError {
+  constructor(message = '같은 이름의 운동이 이미 있어요.') {
+    super(message);
+  }
+}
+
+/** 진행 중 세션에서 쓰고 있는 운동 삭제 (T1 1.3절) */
+export class ExerciseInUseError extends DomainError {
+  constructor(message = '진행 중인 운동에서 쓰고 있어 삭제할 수 없어요.') {
+    super(message);
+  }
+}
+
+/** 기본 운동(isCustom=false) 수정·삭제 (T1 1.3절, 4.3절) */
+export class BuiltInExerciseReadOnlyError extends DomainError {
+  constructor(message = '기본 운동은 수정하거나 삭제할 수 없어요.') {
+    super(message);
+  }
+}
+
+/** 대상 세션이 살아 있는 IN_PROGRESS가 아님 (T1 7.1절) */
+export class SessionNotInProgressError extends DomainError {
+  constructor(message = '진행 중인 세션이 아니에요.') {
+    super(message);
+  }
+}
+
+/** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절) */
+export class SetValidationError extends DomainError {
+  constructor(message = '세트 값이 올바르지 않아요.') {
+    super(message);
+  }
+}
+
+/** 살아 있는 체성분 기록끼리 measuredOn 중복 (T1 2.7절) */
+export class DuplicateMeasuredOnError extends DomainError {
+  constructor(message = '같은 날짜의 측정 기록이 이미 있어요.') {
+    super(message);
+  }
+}
