@@ -101,7 +101,26 @@
 
 `dev`, `build`(`tsc -b && vite build`), `preview`, `test`(`vitest run`), `test:watch`, `lint`(`eslint .`), `typecheck`(`tsc -b`), `format`(`prettier --write .`), `format:check`.
 
-## 8. 남은 확인 사항
+## 8. CI (GitHub Actions)
+
+- 작업: FP-47. 파일: `.github/workflows/ci.yml`
+- 트리거: `main`, `dev` 브랜치로 `push`, `main`, `dev`를 대상으로 하는 `pull_request`. 같은 ref에서 새 실행이 시작되면 이전 실행을 취소한다.
+- 잡 `check`(ubuntu-latest)는 아래 순서로 실행하고, 한 단계라도 실패하면 잡이 실패한다.
+
+| 순서 | 단계 | 내용 |
+| --- | --- | --- |
+| 1 | Setup pnpm | `pnpm/action-setup@v4`. 버전은 `packageManager`(pnpm 12.8.1)를 따른다 |
+| 2 | Setup Node.js | `actions/setup-node@v5`, `node-version-file: .nvmrc`, `cache: pnpm` |
+| 3 | Install | `pnpm install --frozen-lockfile` (lockfile과 `package.json`이 어긋나면 실패) |
+| 4 | Lint | `pnpm lint` |
+| 5 | Typecheck | `pnpm typecheck` |
+| 6 | Test | `pnpm test` |
+| 7 | Build | `pnpm build` |
+
+- E2E(Playwright) 잡은 T11에서 추가한다.
+- `--frozen-lockfile`이라 `pnpm-lock.yaml`이 커밋되어 있어야 CI가 통과한다(9장 첫 항목).
+
+## 9. 남은 확인 사항
 
 - FP-46 작업 환경에서는 `pnpm install`을 실행할 수 없어 `pnpm-lock.yaml`을 만들지 못했고, dev·build·lint·typecheck·test도 직접 돌려 보지 못했다. 처음 `pnpm install`을 실행할 때 lockfile을 만들어 커밋하고 각 스크립트를 확인한다.
 - `@types/node`는 24.x 최신 패치를 확인하지 못해 `^24.0.0` 범위로 적었다. lockfile을 만들 때 설치된 버전을 이 문서에 적는다.
