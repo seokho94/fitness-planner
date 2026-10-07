@@ -80,7 +80,7 @@
 | 테스트 셋업 | `src/test/setup.ts` | jest-dom 매처, `fake-indexeddb/auto`, 테스트마다 `cleanup()` |
 | ESLint | `eslint.config.js` | `@eslint/js` recommended + typescript-eslint recommended + react-hooks + react-refresh(vite) + prettier. `dist`, `coverage`, `docs` 제외 |
 | Prettier | `.prettierrc.json`, `.prettierignore` | 작은따옴표, trailing comma all, 폭 100, Tailwind 클래스 정렬. `docs` 제외 |
-| Tailwind | `src/index.css` | `@import 'tailwindcss'`, shadcn/ui neutral 테마 CSS 변수, `.dark` 변형 |
+| Tailwind | `src/styles/globals.css` | `@import 'tailwindcss'`, 디자인 토큰(shadcn/ui 변수 + 확장 토큰) 라이트/다크, `.dark` 변형. 상세는 [design-tokens-theme.md](./design-tokens-theme.md) |
 | shadcn/ui | `components.json` | style `new-york`, baseColor `neutral`, 아이콘 `lucide`, 별칭: components `@/ui/components`, ui `@/ui/components/ui`, utils `@/ui/lib/utils`, hooks `@/state/hooks` |
 
 ## 6. 폴더 구조 (사전조사 4.2절)
@@ -105,4 +105,4 @@
 
 - FP-46 작업 환경에서는 `pnpm install`을 실행할 수 없어 `pnpm-lock.yaml`을 만들지 못했고, dev·build·lint·typecheck·test도 직접 돌려 보지 못했다. 처음 `pnpm install`을 실행할 때 lockfile을 만들어 커밋하고 각 스크립트를 확인한다.
 - `@types/node`는 24.x 최신 패치를 확인하지 못해 `^24.0.0` 범위로 적었다. lockfile을 만들 때 설치된 버전을 이 문서에 적는다.
-- 디자인 토큰(design-tokens.md)을 `src/index.css`에 반영하는 일은 별도 작업으로 한다.
+- ~~디자인 토큰(design-tokens.md)을 `src/index.css`에 반영하는 일은 별도 작업으로 한다.~~ → FP-50에서 `src/styles/globals.css`로 반영했다.
