@@ -63,3 +63,10 @@ export class DuplicateMeasuredOnError extends DomainError {
     super(message);
   }
 }
+
+/** Settings 값이 범위 밖 (T1 2.8절). T1 8.2절 목록 밖이며 `SettingsRepository.update()`가 던진다. */
+export class SettingsValidationError extends DomainError {
+  constructor(message = '설정 값이 올바르지 않아요.') {
+    super(message);
+  }
+}
