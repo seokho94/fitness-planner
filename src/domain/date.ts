@@ -1,6 +1,6 @@
 // 로컬 날짜와 요일 변환 (T1 1.2절, 6장)
-import { format, getDay, isValid, parse } from 'date-fns';
-import type { DayOfWeek, LocalDate } from './types';
+import { addDays, endOfWeek, format, getDay, isValid, parse, startOfWeek } from 'date-fns';
+import type { DayOfWeek, IsoDateTime, LocalDate, WorkoutSession } from './types';
 
 const LOCAL_DATE_FORMAT = 'yyyy-MM-dd';
 const LOCAL_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -43,3 +43,35 @@ export function fromDisplayPosition(position: number): DayOfWeek {
 
 /** 표시 순서 (월 화 수 목 금 토 일) */
 export const DISPLAY_DAY_ORDER: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 0];
+
+/** 주의 시작 요일. 항상 월요일이다(Q-3 확정, T1 6장). */
+export const WEEK_STARTS_ON = 1;
+
+/**
+ * 세션의 날짜 = `startedAt`을 로컬 시간대로 바꾼 날짜 (C-3, T1 1.2절).
+ * 히스토리·캘린더·주간 집계·통계 기간 귀속은 모두 이 값을 쓴다.
+ */
+export function sessionLocalDate(
+  session: Pick<WorkoutSession, 'startedAt'> | IsoDateTime,
+): LocalDate {
+  const startedAt = typeof session === 'string' ? session : session.startedAt;
+  return toLocalDate(new Date(startedAt));
+}
+
+/** 그 날짜가 속한 주의 월요일(로컬 날짜) */
+export function weekStartOf(date: Date | LocalDate): LocalDate {
+  const d = typeof date === 'string' ? parseLocalDate(date) : date;
+  return toLocalDate(startOfWeek(d, { weekStartsOn: WEEK_STARTS_ON }));
+}
+
+/** 그 날짜가 속한 주의 일요일(로컬 날짜) */
+export function weekEndOf(date: Date | LocalDate): LocalDate {
+  const d = typeof date === 'string' ? parseLocalDate(date) : date;
+  return toLocalDate(endOfWeek(d, { weekStartsOn: WEEK_STARTS_ON }));
+}
+
+/** 그 날짜가 속한 월~일 7일(로컬 날짜, 월요일부터) */
+export function weekDatesOf(date: Date | LocalDate): LocalDate[] {
+  const monday = parseLocalDate(weekStartOf(date));
+  return Array.from({ length: 7 }, (_, i) => toLocalDate(addDays(monday, i)));
+}
