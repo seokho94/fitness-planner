@@ -28,5 +28,23 @@ export default defineConfig([
       'react-refresh/only-export-components': 'off',
     },
   },
+  {
+    // 차트 색은 CSS 변수 문자열로만 넘긴다 (T9 5.5.6절)
+    files: ['src/ui/charts/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b|hsl\\(var\\(|rgba?\\(|oklch\\(/]',
+          message: '차트 색은 var(--chart-1)처럼 CSS 변수로만 쓴다 (T9 5.5.6절).',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b|hsl\\(var\\(|rgba?\\(|oklch\\(/]',
+          message: '차트 색은 var(--chart-1)처럼 CSS 변수로만 쓴다 (T9 5.5.6절).',
+        },
+      ],
+    },
+  },
   prettier,
 ]);
