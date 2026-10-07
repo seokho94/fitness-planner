@@ -292,6 +292,13 @@
   --duration-exit: 150ms;
   --duration-sheet: 300ms;
 
+  /* 안전 영역 (PI 4.9절). 헤더·탭 바·사이드 내비·진행 중 세션 바·시트는 이 변수로 여백을 준다.
+   * index.html viewport에 viewport-fit=cover가 있어야 env() 값이 나온다. */
+  --fp-safe-top: env(safe-area-inset-top, 0px);
+  --fp-safe-right: env(safe-area-inset-right, 0px);
+  --fp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --fp-safe-left: env(safe-area-inset-left, 0px);
+
   /* 터치 대상 (6.4절) */
   --touch-target: 2.75rem; /* 44px, 모든 터치 대상 최소 */
   --touch-target-lg: 3rem; /* 48px, Primary 버튼·세션 스테퍼 */
