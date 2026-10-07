@@ -1,58 +1,23 @@
-import type { SafeAreaInsets, StatusBarStyle, SystemUiPort } from '../types';
+// Platform systemUi 웹 구현 중 상태 바 부분 (platform-interface.md 4.9절, T9 5.5.5절).
+// SystemUiPort 전체는 Platform 인터페이스 작업에서 이 함수를 묶어 만든다.
 
-/** 적용 테마별 --background HEX (T9 5.5.5절) */
+export type StatusBarStyle = 'light' | 'dark';
+
+/** `--background` HEX (디자인 토큰 3.2절). index.html 인라인 스크립트와 같은 값이어야 한다. */
 export const THEME_COLOR: Record<StatusBarStyle, string> = {
   light: '#FFFFFF',
   dark: '#09090B',
 };
 
-const SIDES = ['top', 'right', 'bottom', 'left'] as const;
-
 /**
- * 웹은 <meta name="theme-color">만 바꿀 수 있다(아이콘 색은 바꿀 수 없음, PI 4.9절).
- * 안전 영역은 env(safe-area-inset-*)를 숨은 요소의 계산된 스타일로 읽는다.
+ * `<meta name="theme-color">`를 적용 테마의 바탕색으로 바꾼다.
+ * index.html의 media 속성 2개짜리 기본값은 media를 지워 선택값을 따르게 한다.
  */
-export function createWebSystemUi(win: Window = window): SystemUiPort {
-  const doc = win.document;
-
-  return {
-    async setStatusBarStyle(style) {
-      try {
-        let meta = doc.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-        if (!meta) {
-          meta = doc.createElement('meta');
-          meta.name = 'theme-color';
-          doc.head.appendChild(meta);
-        }
-        meta.content = THEME_COLOR[style];
-      } catch (error) {
-        console.error('[platform] theme-color 변경 실패', error);
-      }
-    },
-
-    async getSafeAreaInsets() {
-      const insets: SafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-      try {
-        const probe = doc.createElement('div');
-        probe.style.position = 'fixed';
-        probe.style.visibility = 'hidden';
-        probe.style.pointerEvents = 'none';
-        for (const side of SIDES) {
-          probe.style.setProperty(`padding-${side}`, `env(safe-area-inset-${side}, 0px)`);
-        }
-        doc.body.appendChild(probe);
-        const computed = win.getComputedStyle(probe);
-        for (const side of SIDES) {
-          insets[side] = Number.parseFloat(computed.getPropertyValue(`padding-${side}`)) || 0;
-        }
-        probe.remove();
-      } catch (error) {
-        console.error('[platform] 안전 영역 확인 실패', error);
-      }
-      return insets;
-    },
-
-    // 웹 스플래시는 BootGate가 그린다(LC 3장).
-    hideSplash: async () => {},
-  };
+export function setStatusBarStyle(style: StatusBarStyle, doc: Document = document): Promise<void> {
+  const metas = doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  metas.forEach((meta) => {
+    meta.removeAttribute('media');
+    meta.setAttribute('content', THEME_COLOR[style]);
+  });
+  return Promise.resolve();
 }

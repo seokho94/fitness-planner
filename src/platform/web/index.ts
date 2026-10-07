@@ -7,7 +7,7 @@ import { createWebHaptics } from './haptics';
 import { createWebNotifications } from './notifications';
 import { createWebSound } from './sound';
 import { createWebStorage } from './storage';
-import { createWebSystemUi } from './systemUi';
+import { createWebSystemUi } from './systemUiPort';
 import { createWebWakeLock } from './wakeLock';
 
 /** 1단계(웹 MVP) 구현. 포트별 동작은 PI 4.10절 1단계 열을 따른다. */

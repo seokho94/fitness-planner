@@ -6,7 +6,8 @@ import { createWebFiles } from './files';
 import { createWebHaptics } from './haptics';
 import { createWebNotifications } from './notifications';
 import { createWebStorage } from './storage';
-import { createWebSystemUi, THEME_COLOR } from './systemUi';
+import { THEME_COLOR } from './systemUi';
+import { createWebSystemUi } from './systemUiPort';
 
 afterEach(() => {
   vi.restoreAllMocks();

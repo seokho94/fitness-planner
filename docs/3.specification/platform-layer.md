@@ -31,7 +31,7 @@
 | `files` | `exportFile`: Blob → `<a download>` 클릭 → 다음 틱 `revokeObjectURL`, `'saved'`. `pickImportFile`: `<input type="file">`, `cancel` 또는 포커스 복귀 후 파일 없음 → `null` |
 | `storage` | `navigator.storage`의 `persisted/persist/estimate`. 없으면 `'unsupported'`/`false`/`null` |
 | `appInfo` | 빌드 상수 |
-| `systemUi` | `<meta name="theme-color">`를 `#FFFFFF`/`#09090B`로 바꾼다. 안전 영역은 `env(safe-area-inset-*)` 계산값. `hideSplash` no-op |
+| `systemUi` | `systemUiPort.ts`가 포트를 만든다. 상태 바는 FP-50의 `systemUi.ts` `setStatusBarStyle()`(theme-color meta의 `media`를 지우고 `#FFFFFF`/`#09090B`로 바꿈)을 그대로 쓰고, meta가 없으면 하나 만든다. 안전 영역은 `env(safe-area-inset-*)` 계산값. `hideSplash` no-op |
 
 모든 메서드는 예외를 던지지 않고 콘솔 기록 후 대체 동작을 한다(PI P-3).
 
