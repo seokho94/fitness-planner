@@ -118,7 +118,7 @@
 | 7 | Build | `pnpm build` |
 
 - E2E(Playwright) 잡은 T11에서 추가한다.
-- `--frozen-lockfile`이라 `pnpm-lock.yaml`이 커밋되어 있어야 CI가 통과한다(9장 첫 항목).
+- `--frozen-lockfile`이라 `pnpm-lock.yaml`이 커밋되어 있어야 CI가 통과한다(9장 첫 항목, 이슈 [ci-missing-pnpm-lockfile](../4.issue/ci-missing-pnpm-lockfile.md)).
 
 ## 9. 남은 확인 사항
 
