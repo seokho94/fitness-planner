@@ -52,7 +52,7 @@
 
 ## 5. 남은 일
 
-- **Pretendard 글꼴 파일(self-host)**: 이 작업 환경에서 글꼴 파일·패키지를 받을 수 없어 넣지 않았다. 지금은 `--font-sans` 대체 글꼴 순서대로 보인다. S2 5.1절대로 동적 서브셋 CSS + woff2와 라이선스 파일을 넣고 `globals.css` 앞부분에서 import한다.
+- **Pretendard 글꼴 파일(self-host)**: 이 작업 환경에서 글꼴 파일·패키지를 받을 수 없어 넣지 않았다. 지금은 `--font-sans` 대체 글꼴 순서대로 보인다. S2 5.1절대로 동적 서브셋 CSS + woff2와 라이선스 파일을 넣고 `globals.css` 앞부분에서 import한다. 이슈로 남겼다: `docs/4.issue/pretendard-font-self-host.md`(FP-91).
 - **앱 복귀 시 시스템 테마 다시 읽기(T9 5.5.4절)**: `themeController.refreshSystemTheme()`을 만들어 두었다. Platform `appState.onForeground`가 생기면 연결한다.
 - **Platform `systemUi` 연결**: `SystemUiPort`가 아직 없어 `themeController`는 웹 `setStatusBarStyle`을 기본으로 쓴다. Platform 작업에서 `createThemeController({ setStatusBarStyle: platform.systemUi.setStatusBarStyle })`로 바꾼다. 웹 구현은 `src/platform/web/systemUi.ts`의 함수를 그대로 쓴다.
 - ~~**차트 색 lint 규칙(T9 5.5.6절)**~~: FP-72에서 추가했다([공통 차트 컴포넌트](chart-components.md) 3장).
