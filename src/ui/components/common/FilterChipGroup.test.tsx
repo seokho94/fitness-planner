@@ -32,7 +32,8 @@ describe('FilterChipGroup', () => {
     const onChange = vi.fn();
     render(<MultipleHarness onChange={onChange} />);
 
-    expect(screen.getByRole('group', { name: '부위 필터' })).toBeInTheDocument();
+    // Radix ToggleGroup은 복수 선택을 화살표 키로 이동하는 toolbar로 그린다.
+    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toBeInTheDocument();
     expect(chip('전체')).toHaveAttribute('aria-pressed', 'true');
     expect(chip('가슴')).toHaveAttribute('aria-pressed', 'false');
 
@@ -105,7 +106,7 @@ describe('FilterChipGroup', () => {
       />,
     );
 
-    const group = screen.getByRole('group', { name: '주 부위' });
+    const group = screen.getByRole('toolbar', { name: '주 부위' });
     expect(group).toHaveAttribute('aria-invalid', 'true');
     expect(group).toHaveAccessibleDescription('주 부위를 하나 선택해 주세요');
     expect(screen.getByRole('alert')).toHaveTextContent('주 부위를 하나 선택해 주세요');

@@ -157,30 +157,27 @@ export function StepperField({
     }
   };
 
-  const buttonHandlers = (direction: 1 | -1) => ({
-    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-      if (event.button !== 0) return;
-      const timers = hold.current;
-      clearHoldTimers(timers);
-      timers.repeated = false;
-      timers.delay = setTimeout(() => {
-        timers.repeated = true;
-        step(direction);
-        timers.repeat = setInterval(() => step(direction), HOLD_INTERVAL_MS);
-      }, HOLD_DELAY_MS);
-    },
-    onPointerUp: stopHold,
-    onPointerLeave: stopHold,
-    onPointerCancel: stopHold,
-    onClick: () => {
-      // 길게 눌러 반복한 뒤 손을 뗄 때 생기는 click은 한 번 더 세지 않는다.
-      if (hold.current.repeated) {
-        hold.current.repeated = false;
-        return;
-      }
+  // 핸들러를 만드는 함수를 렌더 중에 부르면 react-hooks/refs가 ref 읽기로 본다. JSX에서 직접 연결한다.
+  const startHold = (direction: 1 | -1, event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const timers = hold.current;
+    clearHoldTimers(timers);
+    timers.repeated = false;
+    timers.delay = setTimeout(() => {
+      timers.repeated = true;
       step(direction);
-    },
-  });
+      timers.repeat = setInterval(() => step(direction), HOLD_INTERVAL_MS);
+    }, HOLD_DELAY_MS);
+  };
+
+  const clickStep = (direction: 1 | -1) => {
+    // 길게 눌러 반복한 뒤 손을 뗄 때 생기는 click은 한 번 더 세지 않는다.
+    if (hold.current.repeated) {
+      hold.current.repeated = false;
+      return;
+    }
+    step(direction);
+  };
 
   const shownError = error ?? inputError ?? undefined;
   const buttonSize = size === 'lg' ? 'icon-lg' : 'icon';
@@ -195,7 +192,11 @@ export function StepperField({
           size={buttonSize}
           aria-label={`${label} ${stepLabel} 줄이기`}
           disabled={disabled || !canStep(value, -1, range)}
-          {...buttonHandlers(-1)}
+          onPointerDown={(event) => startHold(-1, event)}
+          onPointerUp={stopHold}
+          onPointerLeave={stopHold}
+          onPointerCancel={stopHold}
+          onClick={() => clickStep(-1)}
         >
           <MinusIcon className={iconClass} strokeWidth={2.5} />
         </Button>
@@ -247,7 +248,11 @@ export function StepperField({
           size={buttonSize}
           aria-label={`${label} ${stepLabel} 늘리기`}
           disabled={disabled || !canStep(value, 1, range)}
-          {...buttonHandlers(1)}
+          onPointerDown={(event) => startHold(1, event)}
+          onPointerUp={stopHold}
+          onPointerLeave={stopHold}
+          onPointerCancel={stopHold}
+          onClick={() => clickStep(1)}
         >
           <PlusIcon className={iconClass} strokeWidth={2.5} />
         </Button>
