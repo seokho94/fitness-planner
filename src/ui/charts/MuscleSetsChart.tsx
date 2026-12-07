@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { usePrefersReducedMotion } from '@/ui/theme/usePrefersReducedMotion';
-import { ChartEmptyState, ChartFrame, ChartTooltipBox, type ChartSize } from './ChartFrame';
+import { ChartEmptyState, ChartFrame, ChartTooltipBox } from './ChartFrame';
 import { MUSCLE_LABELS, formatInteger, formatMuscleSets } from './format';
 import { AXIS_TICK, CHART_COLORS, CHART_MARGIN } from './palette';
 import { buildChartSummary, findPeak } from './summary';
