@@ -6,7 +6,7 @@ import { PERSIST_REQUESTED_AT_KEY, requestPersistOnce } from './requestPersistOn
 const NOW = new Date('2026-10-02T01:02:03.000Z');
 
 describe('requestPersistOnce', () => {
-  it('두 번 불러도 storage.requestPersist(navigator.storage.persist)는 1번만 호출된다', async () => {
+  it('두 번 불러도 storage.requestPersist는 1번만 호출된다', async () => {
     const fake = createFakePlatform({ persistence: 'not-persisted', persistResult: false });
     const prefs = createMemoryPrefs();
 

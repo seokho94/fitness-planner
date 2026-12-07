@@ -5,7 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 글꼴 파일(Pretendard self-host, S2 5.1절)은 아직 넣지 않았다. 넣기 전까지는 대체 글꼴 순서대로 보인다. */
+/* 글꼴 파일(Pretendard self-host, S2 5.1절)은 아직 넣지 않았다. 넣기 전까지는 대체 글꼴 순서대로 보인다.
+ * 넣는 방법: docs/4.issue/pretendard-font-self-host.md (FP-91) */
 
 /* ---------- 라이트 (S2 3.2~3.5절, 8.2절) ---------- */
 :root {
