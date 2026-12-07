@@ -1,0 +1,90 @@
+import type { MouseEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { cn } from '@/ui/lib/utils';
+import { activeNavItem, NAV_ITEMS, type NavItem } from './navItems';
+
+/** 탭을 누르면 탭 루트로, 이미 루트면 맨 위로 스크롤한다 (IA 1.1절) */
+function useNavItemClick() {
+  const { pathname } = useLocation();
+  return (item: NavItem) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === item.to) {
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+    }
+  };
+}
+
+/** 모바일·태블릿 하단 탭 바. 높이 56px + 안전 영역 (IA 1.3절) */
+export function BottomTabBar() {
+  const { pathname } = useLocation();
+  const active = activeNavItem(pathname);
+  const onItemClick = useNavItemClick();
+
+  return (
+    <nav
+      aria-label="하단 탭"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-(--fp-safe-bottom) pl-(--fp-safe-left) pr-(--fp-safe-right)"
+    >
+      <ul className="flex h-14">
+        {NAV_ITEMS.map((item) => {
+          const isActive = item === active;
+          return (
+            <li key={item.to} className="flex-1">
+              <Link
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={onItemClick(item)}
+                className={cn(
+                  'flex h-full flex-col items-center justify-center gap-0.5 text-xs',
+                  isActive ? 'text-primary' : 'text-muted-foreground',
+                )}
+              >
+                <item.Icon aria-hidden="true" className="size-6" />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** PC(lg 이상) 왼쪽 사이드 내비게이션. 폭 240px, 같은 5개 항목 (IA 1.3절) */
+export function SideNav() {
+  const { pathname } = useLocation();
+  const active = activeNavItem(pathname);
+  const onItemClick = useNavItemClick();
+
+  return (
+    <nav
+      aria-label="사이드 내비게이션"
+      className="fixed inset-y-0 left-0 z-30 w-60 border-r bg-sidebar pt-[calc(var(--fp-safe-top)+1rem)] pb-(--fp-safe-bottom) pl-(--fp-safe-left) text-sidebar-foreground"
+    >
+      <p className="px-6 pb-4 text-lg font-semibold">헬스 플래너</p>
+      <ul className="flex flex-col gap-1 px-3">
+        {NAV_ITEMS.map((item) => {
+          const isActive = item === active;
+          return (
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={onItemClick(item)}
+                className={cn(
+                  'touch-target flex items-center gap-3 rounded-md px-3 text-sm',
+                  isActive
+                    ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
+                    : 'hover:bg-sidebar-accent/60',
+                )}
+              >
+                <item.Icon aria-hidden="true" className="size-5" />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
