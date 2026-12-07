@@ -64,6 +64,20 @@ export class DuplicateMeasuredOnError extends DomainError {
   }
 }
 
+/** 운동 필드가 규칙 밖 (T1 2.1절, T3 2.2절). T1 8.2절 목록 밖이며 `ExerciseRepository.save()`가 던진다. */
+export class ExerciseValidationError extends DomainError {
+  constructor(message = '운동 정보가 올바르지 않아요.') {
+    super(message);
+  }
+}
+
+/** 수정·삭제할 운동이 없거나 이미 삭제됨 (T3 7.6절). T1 8.2절 목록 밖이며 `ExerciseRepository`가 던진다. */
+export class ExerciseNotFoundError extends DomainError {
+  constructor(message = '운동을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
 /** Settings 값이 범위 밖 (T1 2.8절). T1 8.2절 목록 밖이며 `SettingsRepository.update()`가 던진다. */
 export class SettingsValidationError extends DomainError {
   constructor(message = '설정 값이 올바르지 않아요.') {
