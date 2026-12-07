@@ -20,6 +20,8 @@ function DirtyForm() {
 
 function renderForm() {
   const [root] = routes;
+  // index 라우트는 children을 가질 수 없어 타입을 좁힌다.
+  if (root.index) throw new Error('루트 라우트가 index 라우트다.');
   const withForm: RouteObject[] = [
     {
       ...root,

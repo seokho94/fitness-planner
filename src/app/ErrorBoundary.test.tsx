@@ -22,6 +22,8 @@ afterEach(() => {
 describe('최상위 ErrorBoundary (LC 2.3절 7단계)', () => {
   it('화면 렌더 오류가 나면 "문제가 생겼어요" 화면이 보인다', async () => {
     const [root] = routes;
+    // index 라우트는 children을 가질 수 없어 타입을 좁힌다.
+    if (root.index) throw new Error('루트 라우트가 index 라우트다.');
     const withBoom: RouteObject[] = [
       { ...root, children: [...(root.children ?? []), { path: 'boom', element: <Boom /> }] },
     ];

@@ -194,6 +194,8 @@ describe('오버레이 스택과 Android 뒤로 (IA 2.4절)', () => {
 
     platform.backButton.press();
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    // 라우터 상태는 바로 바뀌지만 뒤로 핸들러는 홈을 다시 그린 뒤에야 새 경로로 다시 등록된다.
+    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
 
     platform.backButton.press();
     await waitFor(() => expect(platform.backButton.exited).toBe(true));
