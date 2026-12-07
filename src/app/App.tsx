@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { AppToaster } from '@/ui/components/common/AppToaster';
 import { AppErrorBoundary } from './ErrorBoundary';
 import { createAppRouter } from './routes';
 
@@ -9,6 +10,7 @@ export function App() {
   return (
     <AppErrorBoundary>
       <RouterProvider router={router} />
+      <AppToaster />
     </AppErrorBoundary>
   );
 }

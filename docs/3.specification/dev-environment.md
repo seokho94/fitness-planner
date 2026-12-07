@@ -31,6 +31,11 @@
 | class-variance-authority | 0.7.1 | shadcn/ui 변형 클래스 |
 | clsx | 2.1.1 | shadcn/ui `cn()` |
 | tailwind-merge | 3.7.0 | shadcn/ui `cn()` |
+| radix-ui | ^1.4.3 | shadcn/ui 프리미티브(Dialog, AlertDialog, ToggleGroup, Slot). FP-54에서 추가 |
+| vaul | ^1.1.2 | shadcn/ui `Drawer`(바텀시트). FP-54에서 추가 |
+| sonner | ^2.0.7 | shadcn/ui `Sonner`(토스트). FP-54에서 추가 |
+
+- FP-54 추가분 3개는 설치할 수 없는 환경에서 알려진 최신 안정 버전 계열을 `^` 범위로 적었다. 첫 `pnpm install` 때 설치된 버전을 이 표에 적는다.
 
 ## 3. 개발 의존성 (`devDependencies`)
 
