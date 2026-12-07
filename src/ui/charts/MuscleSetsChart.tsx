@@ -1,0 +1,82 @@
+// C-2 부위별 세트 수 가로 막대 차트 (T7 7.1~7.5절). 부위 색 대신 단일 색 + 축 라벨 (S2 8.3절)
+import type { ReactNode } from 'react';
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { usePrefersReducedMotion } from '@/ui/theme/usePrefersReducedMotion';
+import { ChartEmptyState, ChartFrame, ChartTooltipBox } from './ChartFrame';
+import { MUSCLE_LABELS, formatInteger, formatMuscleSets } from './format';
+import { AXIS_TICK, CHART_COLORS, CHART_MARGIN } from './palette';
+import { buildChartSummary, findPeak } from './summary';
+import type { MuscleDatum } from './types';
+
+/** 부위 1개당 높이 (T7 7.2절) */
+const ROW_HEIGHT = 32;
+
+type MusclePoint = MuscleDatum & { label: string };
+
+export type MuscleSetsChartProps = {
+  /** 요약 첫머리 차트 이름. 예: `부위별 세트 수` */
+  title: string;
+  data: readonly MuscleDatum[];
+  /** 예: `이번 주` */
+  periodLabel?: string;
+  emptyState?: ReactNode;
+  /** 고정 너비(테스트용). 높이는 부위 수로 정한다 */
+  width?: number;
+};
+
+export function MuscleSetsChart({ title, data, periodLabel, emptyState, width }: MuscleSetsChartProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
+  if (data.length === 0 || data.every((d) => d.sets === 0)) {
+    return <>{emptyState ?? <ChartEmptyState />}</>;
+  }
+
+  const points: MusclePoint[] = data.map((d) => ({ ...d, label: MUSCLE_LABELS[d.muscle] }));
+  const peak = findPeak(points, (p) => p.sets)!;
+  const ariaLabel = buildChartSummary({
+    title,
+    periodLabel,
+    extent: `${points.length}개 부위`,
+    peak: `최다 ${peak.label} ${formatMuscleSets(peak)}`,
+  });
+  const height = points.length * ROW_HEIGHT;
+
+  return (
+    <ChartFrame
+      ariaLabel={ariaLabel}
+      height={height}
+      size={width === undefined ? undefined : { width, height }}
+    >
+      <BarChart data={points} layout="vertical" margin={CHART_MARGIN}>
+        <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+        <XAxis
+          type="number"
+          allowDecimals={false}
+          domain={[0, 'auto']}
+          tickFormatter={(v: number) => formatInteger(v)}
+          tickLine={false}
+          tick={AXIS_TICK}
+          stroke={CHART_COLORS.grid}
+        />
+        <YAxis
+          type="category"
+          dataKey="label"
+          width={64}
+          tickLine={false}
+          axisLine={false}
+          tick={AXIS_TICK}
+        />
+        <Tooltip
+          cursor={{ fill: CHART_COLORS.cursor }}
+          isAnimationActive={!reducedMotion}
+          content={({ active, payload }) => {
+            const point = active ? (payload?.[0]?.payload as MusclePoint | undefined) : undefined;
+            if (!point) return null;
+            return <ChartTooltipBox title={point.label} lines={[formatMuscleSets(point)]} />;
+          }}
+        />
+        <Bar dataKey="sets" fill={CHART_COLORS.series1} isAnimationActive={!reducedMotion} />
+      </BarChart>
+    </ChartFrame>
+  );
+}
