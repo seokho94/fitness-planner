@@ -10,6 +10,8 @@ export default mergeConfig(
       env: { TZ: 'Asia/Seoul' },
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.{test,spec}.{ts,tsx}'],
+      // 토큰·차트 테스트가 globals.css?raw로 값을 읽는다. include에 없는 CSS는 Vitest가 빈 문자열로 바꾼다.
+      css: { include: [/globals\.css/] },
     },
   }),
 );

@@ -30,3 +30,14 @@
 4. `dev`로 push해 CI가 네 단계 모두 통과하는지 확인한다.
 5. lint 오류를 넣은 커밋(예: 쓰지 않는 변수)을 PR로 올려 CI가 Lint 단계에서 실패하는지 확인한 뒤 PR을 닫는다.
 6. 확인을 마치면 이 문서의 상태를 **해결**로 바꾸고 해결 날짜를 적는다.
+
+## 5. 진행 (2026-12-07)
+
+- 1번: Node 24.18.0, pnpm 12.8.1에서 `pnpm install`을 실행하고 `pnpm-lock.yaml`을 커밋했다.
+- 2번: `agile/integration`에서 처음 실행했을 때 lint·typecheck·build가 각 1건, test가 11건(파일 3개) 실패했다. 고친 뒤 네 단계 모두 통과한다(test 22개 파일, 411개).
+  - `MuscleSetsChart.tsx`가 쓰지 않는 `ChartSize`를 import했다. 지웠다.
+  - Vitest는 `test.css.include`에 없는 CSS를 빈 문자열로 바꾼다. 그래서 `globals.css?raw`를 읽는 `tokens.test.ts`(파일 로드 실패)와 `charts.test.tsx` 팔레트 테스트 10건이 실패했다. `vitest.config.ts`에 `css: { include: [/globals\.css/] }`를 넣었다.
+  - 플랫폼 경계 테스트(PI P-1)가 `requestPersistOnce.test.ts`의 테스트 이름 문자열 `navigator.storage.persist`를 위반으로 잡았다. 테스트 코드는 가짜 Platform만 쓰므로 이름에서 그 부분을 뺐다. 검사 범위는 줄이지 않았다.
+- 3번: `@types/node` 24.19.4가 설치됐다. 개발 환경 문서 3장에 적었다.
+- 4·5번은 남았다.
+- `pnpm format:check`은 24개 파일에서 실패한다. CI 단계에는 없어 이번에는 고치지 않았다. REVIEW 중인 브랜치(FP-52·54·58·76)와 충돌하지 않도록 그 브랜치들을 머지한 뒤 따로 적용한다.
