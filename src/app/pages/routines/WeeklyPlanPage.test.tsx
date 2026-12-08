@@ -298,12 +298,12 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
     await waitFor(async () => expect(await row('목')).toHaveTextContent('상체 A'));
 
     await choose('목', /^하체 A/);
+    await waitFor(async () => expect(await row('목')).toHaveTextContent('하체 A'));
     await undo('목요일에 하체 A를 배정했어요');
 
+    await waitFor(async () => expect((await alivePlans(db, 4))[0]?.routineId).toBe(upperA));
     await waitFor(async () => expect(await row('목')).toHaveTextContent('상체 A'));
-    const plans = await alivePlans(db, 4);
-    expect(plans).toHaveLength(1);
-    expect(plans[0].routineId).toBe(upperA);
+    expect(await alivePlans(db, 4)).toHaveLength(1);
   });
 
   it('새 배정을 실행 취소하면 휴식일로, 휴식 지정을 실행 취소하면 같은 레코드를 되살린다', async () => {
@@ -312,17 +312,20 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
     await waitFor(async () => expect(await row('월')).toHaveTextContent('상체 A'));
 
     await choose('월', /휴식/);
+    await waitFor(async () => expect(await row('월')).toHaveTextContent('휴식'));
     await undo('월요일을 휴식일로 바꿨어요');
+    await waitFor(async () => expect((await db.weeklyPlans.get(plan.id))?.deletedAt).toBeNull());
     await waitFor(async () => expect(await row('월')).toHaveTextContent('상체 A'));
-    expect((await db.weeklyPlans.get(plan.id))?.deletedAt).toBeNull();
 
     act(() => {
       notify.dismiss();
     });
     await choose('수', /^하체 A/);
+    // 배정이 보인 뒤에 되돌려야 '휴식' 확인이 배정 전 화면에 걸려 넘어가지 않는다
+    await waitFor(async () => expect(await row('수')).toHaveTextContent('하체 A'));
     await undo('수요일에 하체 A를 배정했어요');
+    await waitFor(async () => expect(await alivePlans(db, 3)).toHaveLength(0));
     await waitFor(async () => expect(await row('수')).toHaveTextContent('휴식'));
-    expect(await alivePlans(db, 3)).toHaveLength(0);
   });
 
   it('실행 취소 전에 그 요일이 다시 바뀌었으면 되돌리지 않고 알린다', async () => {
