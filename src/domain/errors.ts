@@ -101,6 +101,39 @@ export class BodyMeasurementNotFoundError extends DomainError {
   }
 }
 
+/**
+ * 루틴·루틴 항목이 T1 2.2·2.3절, T5 4.6절 규칙 위반. `issues`의 path는 `name`, `items.1.targetReps`처럼 쓴다.
+ * T1 8.2절 목록 밖이며 `RoutineRepository.save()`가 던진다.
+ */
+export class RoutineValidationError extends DomainError {
+  readonly issues: ReadonlyArray<{ path: string; message: string }>;
+
+  constructor(
+    message = '루틴 정보가 올바르지 않아요.',
+    issues: ReadonlyArray<{ path: string; message: string }> = [],
+  ) {
+    super(message);
+    this.issues = issues;
+  }
+}
+
+/** 루틴 항목이 없거나 삭제된 운동을 가리킴 (T5 4.6·4.7절). T1 8.2절 목록 밖이며 `RoutineRepository.save()`가 던진다. */
+export class RoutineExerciseUnavailableError extends DomainError {
+  readonly exerciseIds: readonly string[];
+
+  constructor(exerciseIds: readonly string[] = [], message = '삭제된 운동이 있어요. 빼고 저장해 주세요.') {
+    super(message);
+    this.exerciseIds = exerciseIds;
+  }
+}
+
+/** 수정·삭제·배정할 루틴이 없거나 이미 삭제됨 (T5 4.7·5.5절). T1 8.2절 목록 밖이며 `RoutineRepository`·`WeeklyPlanRepository`가 던진다. */
+export class RoutineNotFoundError extends DomainError {
+  constructor(message = '삭제된 루틴이에요.') {
+    super(message);
+  }
+}
+
 /** Settings 값이 범위 밖 (T1 2.8절). T1 8.2절 목록 밖이며 `SettingsRepository.update()`가 던진다. */
 export class SettingsValidationError extends DomainError {
   constructor(message = '설정 값이 올바르지 않아요.') {
