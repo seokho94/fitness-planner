@@ -147,6 +147,8 @@ export function chip(group: string, label: string): HTMLButtonElement {
 export const trackingGroup = () => screen.getByRole('radiogroup', { name: '기록 유형' });
 export const trackingRadio = (name: string) => within(trackingGroup()).getByRole('radio', { name });
 export const nameInput = () => screen.getByRole('textbox', { name: '운동 이름' });
+/** 편집 화면은 운동을 읽은 뒤에 폼을 그린다 */
+export const formReady = () => screen.findByRole('textbox', { name: '운동 이름' });
 
 export function typeName(value: string) {
   fireEvent.change(nameInput(), { target: { value } });

@@ -8,6 +8,7 @@ import {
   addSets,
   chip,
   dismissToasts,
+  formReady,
   nameInput,
   seed,
   setupScreen,
@@ -313,7 +314,7 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
     });
 
     expect(screen.getByRole('heading', { level: 1, name: '운동 편집' })).toBeInTheDocument();
-    expect(nameInput()).toHaveValue('케이블 Y 레이즈');
+    expect(await formReady()).toHaveValue('케이블 Y 레이즈');
     expect(chip('주 부위', '어깨')).toHaveAttribute('data-state', 'on');
     expect(chip('보조 부위', '등')).toHaveAttribute('data-state', 'on');
     expect(chip('장비', '케이블')).toHaveAttribute('data-state', 'on');
@@ -335,6 +336,7 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
       },
     });
     const setsBefore = await db.workoutSets.toArray();
+    await formReady();
 
     typeName('케이블 Y-레이즈');
     fireEvent.click(saveButton());
@@ -559,6 +561,7 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
     const { ctx, db, router } = await setupScreen(editEntries, {
       before: ({ exercises }) => exercises.save(Y_RAISE),
     });
+    await formReady();
     typeName('바꾸는 중');
 
     fireEvent.keyDown(screen.getByRole('button', { name: '더보기' }), { key: 'Enter' });

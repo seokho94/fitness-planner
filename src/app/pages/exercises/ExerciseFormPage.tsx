@@ -560,8 +560,8 @@ function TrackingTypeField({
           {lock === 'locked' ? (
             T.trackingLocked
           ) : (
-            <span>
-              {T.trackingLockUnknown}{' '}
+            <span className="flex flex-wrap gap-x-1">
+              <span>{T.trackingLockUnknown}</span>
               <button type="button" className="font-medium text-primary underline" onClick={onRetryLock}>
                 다시 시도
               </button>
