@@ -117,7 +117,7 @@ export function ExerciseLibrary(props: ExerciseLibraryProps) {
     );
   } else {
     body = (
-      <ul className="divide-y">
+      <ul aria-label="운동 목록" className="divide-y">
         {visible.map((exercise) =>
           mode === 'browse' ? (
             <BrowseRow key={exercise.id} exercise={exercise} />

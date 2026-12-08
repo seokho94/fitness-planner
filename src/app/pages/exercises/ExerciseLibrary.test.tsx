@@ -46,7 +46,8 @@ async function setup(entries: string[], options: SetupOptions = {}) {
   return { ...view, db, exercises, seedAgain };
 }
 
-const list = () => screen.getByRole('list');
+// 하단 탭 바도 목록(ul)이라 이름으로 찾는다.
+const list = () => screen.getByRole('list', { name: '운동 목록' });
 const rowNames = () =>
   within(list())
     .getAllByRole('listitem')
@@ -316,7 +317,8 @@ describe('S-02 장비 필터 (T3 5.6절)', () => {
   it('AC-EX03-04 유산소 기구는 머신에 든다', async () => {
     await setup(['/exercises?equipment=MACHINE']);
 
-    expect(await within(await screen.findByRole('list')).findByText('트레드밀 러닝')).toBeInTheDocument();
+    const exerciseList = await screen.findByRole('list', { name: '운동 목록' });
+    expect(within(exerciseList).getByText('트레드밀 러닝')).toBeInTheDocument();
   });
 
   it('AC-EX03-05 조건이 없으면 필터 초기화 버튼이 없고, 조건이 있으면 보인다', async () => {
