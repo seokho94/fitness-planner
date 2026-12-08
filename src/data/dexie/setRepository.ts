@@ -124,7 +124,7 @@ export class DexieSetRepository implements SetRepository {
       const set = await db.workoutSets.get(setId);
       if (!set) throw new SetNotFoundError();
       await requireInProgress(db, set.sessionId);
-      if (isAlive(set)) return set;
+      if (set.deletedAt === null) return set;
 
       // 블록이 남아 있으면 그 블록의 지금 자리로, 없으면 블록째 원래 자리로 넣는다.
       const block = (await aliveSets(db, set.sessionId)).find((s) => s.exerciseId === set.exerciseId);

@@ -204,7 +204,7 @@ export class DexieSessionRepository implements SessionRepository {
     return db.transaction('rw', [db.workoutSessions, db.workoutSets], async () => {
       const session = await db.workoutSessions.get(sessionId);
       if (!session) throw new SessionNotFoundError();
-      if (isAlive(session)) return session;
+      if (session.deletedAt === null) return session;
       // 직전 status가 IN_PROGRESS일 때만 진행 중 1개 검사를 한다(T1 7.1절).
       if (session.status === 'IN_PROGRESS' && (await this.listInProgress()).length > 0) {
         throw new SessionAlreadyInProgressError();
