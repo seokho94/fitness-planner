@@ -1,0 +1,57 @@
+// 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리 (LC 2장, 6장)
+import { createDb, type FitnessDb } from '@/data/dexie/db';
+import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
+import type { SettingsRepository } from '@/data/repositories/settingsRepository';
+import type { LocalPrefs } from '@/domain/platform/localPrefs';
+import type { Settings } from '@/domain/types';
+import type { Platform, Unsubscribe } from '@/platform/types';
+import { bootstrap, type BootDeps, type BootEmit, type BootEvent, type BootSteps } from './bootstrap';
+import { createForegroundLifecycle, type ForegroundLifecycle } from './lifecycle/foreground';
+
+export interface AppRuntime {
+  platform: Platform;
+  db: FitnessDb;
+  settings: SettingsRepository;
+  lifecycle: ForegroundLifecycle;
+  /** BootGate에 넘길 부트 1회 */
+  boot: (emit: BootEmit) => Promise<void>;
+  /** 부트 밖에서 생기는 부트 이벤트(복귀 때 DB 다시 열기 실패) 구독 */
+  subscribe: (listener: (event: BootEvent) => void) => Unsubscribe;
+}
+
+export interface AppRuntimeOptions
+  extends BootSteps, Pick<BootDeps, 'hasIndexedDB' | 'openTimeoutMs' | 'initTimeoutMs'> {
+  /** 기본값: 앱 DB(`createDb()`). 테스트는 fake-indexeddb DB를 넘긴다 */
+  db?: FitnessDb;
+  /** 기본값: localStorage */
+  prefs?: LocalPrefs;
+  onSettings?: (settings: Settings) => void;
+}
+
+export function createAppRuntime(platform: Platform, options: AppRuntimeOptions = {}): AppRuntime {
+  const { db = createDb(), ...bootOptions } = options;
+  const settings = new DexieSettingsRepository(db);
+  const listeners = new Set<(event: BootEvent) => void>();
+
+  const lifecycle = createForegroundLifecycle({
+    appState: platform.appState,
+    db,
+    onDbReopenFailed: () => {
+      for (const listener of [...listeners]) listener({ type: 'fatal', reason: 'OPEN_FAILED' });
+    },
+  });
+
+  return {
+    platform,
+    db,
+    settings,
+    lifecycle,
+    boot: (emit) => bootstrap(emit, { ...bootOptions, db, settings, platform, lifecycle }),
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
