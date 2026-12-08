@@ -1,5 +1,5 @@
 import type { Equipment, MuscleGroup } from '../../domain/enums';
-import type { Exercise, UUID } from '../../domain/types';
+import type { Exercise, IsoDateTime, UUID } from '../../domain/types';
 import type { QueryOptions } from './common';
 
 /** 목록 필터 (T3 2.3·2.4절). 그룹 안은 OR, 그룹 사이는 AND. 빈 배열·생략은 전체 */
@@ -43,6 +43,26 @@ export interface ExerciseRepository {
    * - 운동이 없음: `ExerciseNotFoundError`
    */
   remove(id: UUID): Promise<Exercise>;
+  /**
+   * `remove()`가 지운 운동과 같은 `deletedAt`의 RoutineExercise를 되살린다(T3 7.3절 실행 취소).
+   * 루틴 항목은 삭제 전 `orderIndex` 자리에 다시 끼우고 뒤 항목을 1씩 민다. 그 사이 지워진 루틴의 항목은 두고 간다.
+   * - 같은 이름의 살아 있는 운동이 생김: `DuplicateExerciseNameError`
+   * - 운동이 없음: `ExerciseNotFoundError`
+   */
+  restore(id: UUID, deletedAt: IsoDateTime): Promise<Exercise>;
   /** WorkoutSet·RoutineExercise 참조(soft delete 포함)가 있으면 `true` (T1 4.3절, T3 8.4절) */
   isTrackingTypeLocked(id: UUID): Promise<boolean>;
+  /** 삭제 확인 문구(T3 7.4.2절), 진행 중 세션 확인(7.4.3절), 편집 화면 주 부위 안내(7.2절)에 쓰는 사용 현황 */
+  getUsage(id: UUID): Promise<ExerciseUsage>;
+}
+
+export interface ExerciseUsage {
+  /** 이 운동이 살아 있는 항목으로 든 살아 있는 루틴 이름(가나다순) */
+  routineNames: string[];
+  /** 살아 있는 세트 수 */
+  setCount: number;
+  /** 살아 있는 완료 세트 수 */
+  completedSetCount: number;
+  /** 살아 있는 진행 중 세션에 살아 있는 세트가 있음(삭제 금지, T3 7.3절) */
+  inUse: boolean;
 }

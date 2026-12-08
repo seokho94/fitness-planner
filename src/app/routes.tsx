@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-do
 import { RouteErrorScreen } from './ErrorBoundary';
 import { AppLayout } from './layout/AppLayout';
 import type { ScreenHandle } from './navigation/screenHandle';
+import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
+import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
 import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -42,17 +44,17 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'exercises/new',
-        element: <PlaceholderPage />,
+        element: <ExerciseFormPage />,
         handle: screen({ screen: 'S-04', title: '운동 추가', tabBar: false, parent: toExercises }),
       },
       {
         path: 'exercises/:exerciseId',
-        element: <PlaceholderPage />,
+        element: <ExerciseDetailPage />,
         handle: screen({ screen: 'S-03', title: '운동 상세', tabBar: true, parent: toExercises }),
       },
       {
         path: 'exercises/:exerciseId/edit',
-        element: <PlaceholderPage />,
+        element: <ExerciseFormPage />,
         handle: screen({
           screen: 'S-04',
           title: '운동 편집',
