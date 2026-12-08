@@ -120,7 +120,8 @@ export class DexieExerciseRepository implements ExerciseRepository {
     return db.transaction('rw', [db.exercises, db.routines, db.routineExercises], async () => {
       const current = await db.exercises.get(id);
       if (!current) throw new ExerciseNotFoundError();
-      if (isAlive(current)) return current;
+      // isAlive는 타입 가드라 false 쪽에서 current가 never로 좁혀진다. 값으로 직접 비교한다.
+      if (current.deletedAt === null) return current;
       try {
         await this.assertNameAvailable(current.name, id);
       } catch (error) {
