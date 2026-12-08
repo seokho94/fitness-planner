@@ -73,7 +73,7 @@ describe('라우팅 (IA 2.1절)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '루틴 편집' })).toBeInTheDocument();
     expect(container.querySelector('[data-screen="S-06"]')).not.toBeNull();
-    expect(screen.getByText('S-02 선택 모드(루틴) 화면 자리')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '운동 선택' })).toBeInTheDocument();
   });
 
   it('없는 경로는 /로 보낸다', async () => {
@@ -179,7 +179,7 @@ describe('오버레이 스택과 Android 뒤로 (IA 2.4절)', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/routines/new'));
-    expect(screen.queryByText('S-02 선택 모드(루틴) 화면 자리')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: '운동 선택' })).not.toBeInTheDocument();
   });
 
   it('ESC는 오버레이가 없으면 화면을 옮기지 않는다', () => {

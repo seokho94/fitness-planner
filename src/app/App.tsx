@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { RepositoriesContext } from '@/state/repositoriesContext';
 import { AppToaster } from '@/ui/components/common/AppToaster';
 import { BootGate } from './boot/BootGate';
 import { AppErrorBoundary } from './ErrorBoundary';
@@ -26,7 +27,9 @@ export function App({ runtime }: { runtime: AppRuntime }) {
           platformKind={platform.kind}
           onSplashDone={hideSplash}
         >
-          <RouterProvider router={router} />
+          <RepositoriesContext value={runtime.repositories}>
+            <RouterProvider router={router} />
+          </RepositoriesContext>
         </BootGate>
       </ForegroundContext>
       <AppToaster />

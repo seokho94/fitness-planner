@@ -1,22 +1,37 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom';
+import type { FitnessDb } from '@/data/dexie/db';
+import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { PlatformProvider } from '@/platform';
 import { createFakePlatform } from '@/platform/fake';
+import { RepositoriesContext, type AppRepositories } from '@/state/repositoriesContext';
+import { createTestDb } from '@/test/db';
 import { routes } from './routes';
 
+/** 빈 테스트 DB 위의 Repository. 시드는 넣지 않는다 */
+export function createTestRepositories(db: FitnessDb = createTestDb()): AppRepositories {
+  return { exercises: new DexieExerciseRepository(db), ensureSeed: () => Promise.resolve(0) };
+}
+
 /** 앱 라우트를 메모리 라우터로 그린다. 마지막 항목에서 시작하므로 앞 항목은 앱 안 이동 기록이 된다 */
-export function renderAt(entries: string[], options: { routes?: RouteObject[] } = {}) {
+export function renderAt(
+  entries: string[],
+  options: { routes?: RouteObject[]; repositories?: AppRepositories } = {},
+) {
   const platform = createFakePlatform();
+  const repositories = options.repositories ?? createTestRepositories();
   const router = createMemoryRouter(options.routes ?? routes, {
     initialEntries: entries,
     initialIndex: entries.length - 1,
   });
   const result = render(
     <PlatformProvider value={platform}>
-      <RouterProvider router={router} />
+      <RepositoriesContext value={repositories}>
+        <RouterProvider router={router} />
+      </RepositoriesContext>
     </PlatformProvider>,
   );
-  return { ...result, router, platform };
+  return { ...result, router, platform, repositories };
 }
 
 /** matchMedia가 없는 jsdom에서 화면 폭을 흉내 낸다. min-width 쿼리만 계산한다 */

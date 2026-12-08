@@ -1,0 +1,487 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Outlet, type RouteObject } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ensureSeed } from '@/data/dexie/ensureSeed';
+import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
+import { seedExercises } from '@/data/seed/exerciseSeed';
+import type { Exercise } from '@/domain/types';
+import { createTestDb } from '@/test/db';
+import type { ScreenHandle } from '../../navigation/screenHandle';
+import { renderAt, resetViewport, setViewportWidth } from '../../testUtils';
+import type { ExercisePickerContext } from '../PlaceholderPage';
+import { ExercisePickerRoute } from './ExerciseLibraryPage';
+
+const SEED = seedExercises();
+const collator = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });
+const sortedNames = (exercises: readonly Exercise[]) =>
+  exercises.map((e) => e.name).sort(collator.compare);
+const seedId = (name: string) => {
+  const found = SEED.find((e) => e.name === name);
+  if (!found) throw new Error(`시드에 없는 운동: ${name}`);
+  return found.id;
+};
+
+afterEach(() => {
+  resetViewport();
+});
+
+interface SetupOptions {
+  /** 기본 운동 시드를 넣는다. 기본값 true */
+  seed?: boolean;
+  routes?: RouteObject[];
+  /** 그리기 전에 데이터를 준비한다 */
+  before?: (repo: DexieExerciseRepository) => Promise<void>;
+}
+
+async function setup(entries: string[], options: SetupOptions = {}) {
+  const db = createTestDb();
+  if (options.seed ?? true) await ensureSeed(db);
+  const exercises = new DexieExerciseRepository(db);
+  await options.before?.(exercises);
+  const seedAgain = vi.fn(() => ensureSeed(db));
+  const view = renderAt(entries, {
+    routes: options.routes,
+    repositories: { exercises, ensureSeed: seedAgain },
+  });
+  return { ...view, db, exercises, seedAgain };
+}
+
+const list = () => screen.getByRole('list');
+const rowNames = () =>
+  within(list())
+    .getAllByRole('listitem')
+    .map((li) => li.querySelector('p')?.textContent);
+const metaOf = (name: string) =>
+  within(list())
+    .getByText(name, { selector: 'p' })
+    .parentElement?.querySelector('[data-slot="exercise-meta"]')?.textContent;
+const chip = (group: '부위 필터' | '장비 필터', name: string) =>
+  within(screen.getByRole('toolbar', { name: group })).getByRole('button', { name });
+const search = (router: { state: { location: { search: string } } }) =>
+  router.state.location.search;
+
+describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
+  it('AC-EX01-01 시드 개수와 이름 가나다순 목록을 보여 준다', async () => {
+    await setup(['/exercises']);
+
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(SEED));
+  });
+
+  it('AC-EX01-04 보조 줄에 부위 / 장비 / 기록 유형 / 내 운동을 보이고 내 운동도 가나다순에 섞는다', async () => {
+    await setup(['/exercises'], {
+      before: async (repo) => {
+        await repo.save({
+          name: '케이블 Y 레이즈',
+          primaryMuscle: 'SHOULDERS',
+          secondaryMuscles: ['BACK'],
+          equipment: 'CABLE',
+          trackingType: 'WEIGHT_REPS',
+        });
+      },
+    });
+
+    expect(await screen.findByText(`운동 ${SEED.length + 1}개`)).toBeInTheDocument();
+    expect(metaOf('풀업')).toBe('등 / 맨몸 / 횟수만');
+    expect(metaOf('플랭크')).toBe('복근 / 맨몸 / 시간');
+    expect(metaOf('바벨 벤치프레스')).toBe('가슴 / 바벨');
+    expect(metaOf('케이블 Y 레이즈')).toBe('어깨 / 케이블 / 내 운동');
+    expect(rowNames()).toEqual([...SEED.map((e) => e.name), '케이블 Y 레이즈'].sort(collator.compare));
+  });
+
+  it('AC-EX01-05 삭제된 운동은 목록과 개수에 없다', async () => {
+    await setup(['/exercises'], {
+      before: async (repo) => {
+        const created = await repo.save({
+          name: '싱글 레그 힙 쓰러스트',
+          primaryMuscle: 'GLUTES',
+          secondaryMuscles: [],
+          equipment: 'BODYWEIGHT',
+          trackingType: 'REPS_ONLY',
+        });
+        await repo.remove(created.id);
+      },
+    });
+
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(screen.queryByText('싱글 레그 힙 쓰러스트')).not.toBeInTheDocument();
+  });
+
+  it('다른 화면에서 운동을 추가하면 useLiveQuery로 목록이 바로 바뀐다', async () => {
+    const { exercises } = await setup(['/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+
+    await exercises.save({
+      name: '케이블 Y 레이즈',
+      primaryMuscle: 'SHOULDERS',
+      secondaryMuscles: [],
+      equipment: 'CABLE',
+      trackingType: 'WEIGHT_REPS',
+    });
+
+    expect(await screen.findByText(`운동 ${SEED.length + 1}개`)).toBeInTheDocument();
+  });
+
+  it('운동을 누르면 S-03으로, [+]를 누르면 S-04로 간다', async () => {
+    const { router } = await setup(['/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+
+    fireEvent.click(screen.getByRole('link', { name: '운동 추가' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/exercises/new'));
+
+    await router.navigate(-1);
+    fireEvent.click(await screen.findByRole('link', { name: /^풀업/ }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/exercises/${seedId('풀업')}`),
+    );
+  });
+
+  it('T3 3.5절 기본 운동이 하나도 없으면 오류 상태와 다시 시도를 보이고, 다시 시도는 시드를 다시 넣는다', async () => {
+    const { seedAgain } = await setup(['/exercises'], { seed: false });
+
+    expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.getByText('운동 –개')).toBeInTheDocument();
+    // 오류 상태에서도 필터 칩은 그대로 보인다(3.2.3절).
+    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(seedAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('목록 조회가 실패하면 오류 상태를 보이고 다시 시도로 다시 조회한다', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await setup(['/exercises'], {
+      before: async (repo) => {
+        vi.spyOn(repo, 'list').mockRejectedValueOnce(new Error('boom'));
+      },
+    });
+
+    expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    consoleError.mockRestore();
+  });
+});
+
+describe('S-02 부위 필터 (T3 4.6절)', () => {
+  it('AC-EX02-01 가슴과 등을 고르면 주 부위가 가슴 또는 등인 운동만 보이고 URL이 replace된다', async () => {
+    const { router } = await setup(['/routines', '/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+
+    fireEvent.click(chip('부위 필터', '가슴'));
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
+    fireEvent.click(chip('부위 필터', '등'));
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST,BACK'));
+
+    const expected = SEED.filter((e) => e.primaryMuscle === 'CHEST' || e.primaryMuscle === 'BACK');
+    expect(screen.getByText(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(expected));
+    expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'false');
+    expect(router.state.historyAction).toBe('REPLACE');
+
+    // replace라서 뒤로 가면 필터 변경을 되돌리지 않고 이전 화면으로 간다.
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/routines'));
+  });
+
+  it('?muscle=CHEST,BACK으로 들어와도(새로고침) 같은 필터가 적용된다', async () => {
+    await setup(['/exercises?muscle=CHEST,BACK']);
+
+    const expected = SEED.filter((e) => e.primaryMuscle === 'CHEST' || e.primaryMuscle === 'BACK');
+    expect(await screen.findByText(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(expected));
+    expect(chip('부위 필터', '가슴')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('부위 필터', '등')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('부위 2')).toBeInTheDocument();
+  });
+
+  it('AC-EX02-02 보조 부위는 보지 않는다', async () => {
+    await setup(['/exercises?muscle=TRICEPS']);
+
+    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'TRICEPS').length}개`);
+    expect(within(list()).queryByText('바벨 벤치프레스')).not.toBeInTheDocument();
+  });
+
+  it('AC-EX02-03 마지막 칩을 해제하면 전체가 되고 URL에서 muscle이 빠진다', async () => {
+    const { router } = await setup(['/exercises?muscle=CHEST']);
+    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+
+    fireEvent.click(chip('부위 필터', '가슴'));
+
+    await waitFor(() => expect(search(router)).toBe(''));
+    expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+  });
+
+  it('AC-EX02-04 12개가 선택된 상태에서 남은 1개를 고르면 전체로 정규화한다', async () => {
+    const twelve =
+      'CHEST,BACK,SHOULDERS,BICEPS,TRICEPS,FOREARMS,ABS,QUADRICEPS,HAMSTRINGS,GLUTES,CALVES,FULL_BODY';
+    const { router } = await setup([`/exercises?muscle=${twelve}`]);
+    await screen.findByText('부위 12');
+
+    fireEvent.click(chip('부위 필터', '유산소'));
+
+    await waitFor(() => expect(search(router)).toBe(''));
+    expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('부위 필터', '유산소')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('AC-EX02-05 모르는 값과 중복을 지우고 순서를 맞춰 URL을 replace한다', async () => {
+    const { router } = await setup(['/exercises?muscle=BACK,LEGS,CHEST,BACK']);
+
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST,BACK'));
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('잘못된 muscle 값(?muscle=FOO)은 무시하고 전체 목록을 보인다', async () => {
+    const { router } = await setup(['/exercises?muscle=FOO']);
+
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(search(router)).toBe(''));
+  });
+
+  it('AC-EX02-06 S-03에 갔다가 뒤로 오면 필터가 그대로다', async () => {
+    const { router } = await setup(['/exercises?muscle=CHEST']);
+    fireEvent.click(await screen.findByRole('link', { name: /^바벨 벤치프레스/ }));
+    await screen.findByRole('heading', { level: 1, name: '운동 상세' });
+
+    fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
+
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
+    expect(
+      await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`),
+    ).toBeInTheDocument();
+    expect(chip('부위 필터', '가슴')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('부위 칩 그룹에 "주 부위 기준으로 걸러요" 도움말을 연결한다', async () => {
+    await setup(['/exercises']);
+    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toHaveAccessibleDescription(
+      '주 부위 기준으로 걸러요',
+    );
+    expect(screen.getByRole('toolbar', { name: '장비 필터' })).toHaveAccessibleDescription(
+      '유산소 기구는 머신에 있어요',
+    );
+  });
+});
+
+describe('S-02 장비 필터 (T3 5.6절)', () => {
+  it('AC-EX03-01 덤벨을 고르면 덤벨 운동만 보이고 URL이 ?equipment=DUMBBELL이 된다', async () => {
+    const { router } = await setup(['/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+
+    fireEvent.click(chip('장비 필터', '덤벨'));
+
+    await waitFor(() => expect(search(router)).toBe('?equipment=DUMBBELL'));
+    const expected = SEED.filter((e) => e.equipment === 'DUMBBELL');
+    expect(rowNames()).toEqual(sortedNames(expected));
+  });
+
+  it('AC-EX03-02 부위와 장비는 AND, 장비끼리는 OR', async () => {
+    const { router } = await setup(['/exercises?muscle=CHEST']);
+    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+
+    fireEvent.click(chip('장비 필터', '바벨'));
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST&equipment=BARBELL'));
+    fireEvent.click(chip('장비 필터', '덤벨'));
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST&equipment=BARBELL,DUMBBELL'));
+
+    const expected = SEED.filter(
+      (e) =>
+        e.primaryMuscle === 'CHEST' && (e.equipment === 'BARBELL' || e.equipment === 'DUMBBELL'),
+    );
+    expect(rowNames()).toEqual(sortedNames(expected));
+  });
+
+  it('AC-EX03-03 결과가 없으면 빈 상태를 보이고 필터 초기화로 muscle·equipment·q를 모두 지운다', async () => {
+    const { router } = await setup(['/exercises?muscle=CHEST&equipment=KETTLEBELL&q=abc']);
+
+    expect(await screen.findByText('조건에 맞는 운동이 없어요')).toBeInTheDocument();
+    expect(screen.getByText("가슴 / 케틀벨 / 'abc' 조건을 바꿔 보세요")).toBeInTheDocument();
+    expect(screen.getByText('운동 0개')).toBeInTheDocument();
+    // 결과 머리줄의 버튼은 빈 상태에서 숨긴다(버튼 중복 방지).
+    expect(screen.getAllByRole('button', { name: '필터 초기화' })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }));
+
+    await waitFor(() => expect(search(router)).toBe(''));
+    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+  });
+
+  it('AC-EX03-04 유산소 기구는 머신에 든다', async () => {
+    await setup(['/exercises?equipment=MACHINE']);
+
+    expect(await within(await screen.findByRole('list')).findByText('트레드밀 러닝')).toBeInTheDocument();
+  });
+
+  it('AC-EX03-05 조건이 없으면 필터 초기화 버튼이 없고, 조건이 있으면 보인다', async () => {
+    await setup(['/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+    expect(screen.queryByRole('button', { name: '필터 초기화' })).not.toBeInTheDocument();
+
+    fireEvent.click(chip('장비 필터', '바벨'));
+    expect(await screen.findByRole('button', { name: '필터 초기화' })).toBeInTheDocument();
+  });
+
+  it('잘못된 equipment 값은 버리고 유효한 값만 남긴다', async () => {
+    const { router } = await setup(['/exercises?equipment=CARDIO_MACHINE,dumbbell,CABLE']);
+
+    await waitFor(() => expect(search(router)).toBe('?equipment=CABLE'));
+    expect(chip('장비 필터', '케이블')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+/** 선택 모드를 품는 부모 화면. 부모가 넘기는 콜백과 excludedIds를 시험에서 정한다 */
+function pickerRoutes(context: ExercisePickerContext): RouteObject[] {
+  const parentHandle: ScreenHandle = {
+    screen: 'S-06',
+    title: '새 루틴',
+    tabBar: false,
+    parent: () => '/routines',
+  };
+  const pickerHandle: ScreenHandle = {
+    screen: 'S-02',
+    title: '운동 선택',
+    tabBar: false,
+    parent: () => '/routines/new',
+  };
+  return [
+    {
+      path: '/routines/new',
+      element: (
+        <>
+          <p>부모 화면</p>
+          <Outlet context={context} />
+        </>
+      ),
+      handle: parentHandle,
+      children: [{ path: 'exercises', element: <ExercisePickerRoute />, handle: pickerHandle }],
+    },
+  ];
+}
+
+describe('S-02 선택 모드 (T3 3.2.2절)', () => {
+  const checkbox = (name: string) => screen.getByRole('checkbox', { name: new RegExp(`^${name}`) });
+
+  it('3개를 고르면 "3개 추가"가 되고, 누르면 콜백이 고른 순서대로 id 3개를 받고 부모로 돌아간다', async () => {
+    const onPick = vi.fn();
+    const { router } = await setup(['/routines/new', '/routines/new/exercises'], {
+      routes: pickerRoutes({ target: 'routine', onPick }),
+    });
+    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+    expect(screen.getByRole('button', { name: '운동을 선택하세요' })).toBeDisabled();
+
+    fireEvent.click(checkbox('풀업'));
+    fireEvent.click(checkbox('컨벤셔널 데드리프트'));
+    fireEvent.click(checkbox('바벨 벤치프레스'));
+
+    expect(screen.getByText(`운동 ${SEED.length}개 / 3개 선택됨`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '3개 추가' }));
+
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenCalledWith([
+      seedId('풀업'),
+      seedId('컨벤셔널 데드리프트'),
+      seedId('바벨 벤치프레스'),
+    ]);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/routines/new'));
+  });
+
+  it('AC-EX01-06 excludedIds 운동은 비활성 + "추가됨"이고, 다시 누르면 체크가 풀린다', async () => {
+    const onPick = vi.fn();
+    await setup(['/routines/new', '/routines/new/exercises'], {
+      routes: pickerRoutes({ target: 'routine', onPick, excludedIds: [seedId('랫풀다운')] }),
+    });
+    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+
+    const excluded = checkbox('랫풀다운');
+    expect(excluded).toBeDisabled();
+    expect(excluded.closest('label')).toHaveTextContent('추가됨');
+
+    fireEvent.click(checkbox('풀업'));
+    fireEvent.click(checkbox('컨벤셔널 데드리프트'));
+    fireEvent.click(checkbox('바벨 로우'));
+    fireEvent.click(checkbox('바벨 로우'));
+
+    fireEvent.click(screen.getByRole('button', { name: '2개 추가' }));
+    expect(onPick).toHaveBeenCalledWith([seedId('풀업'), seedId('컨벤셔널 데드리프트')]);
+  });
+
+  it('필터를 바꿔도 선택은 유지되고 안 보이는 선택도 센다', async () => {
+    const { router } = await setup(['/routines/new', '/routines/new/exercises'], {
+      routes: pickerRoutes({ target: 'routine', onPick: vi.fn() }),
+    });
+    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+
+    fireEvent.click(checkbox('풀업'));
+    fireEvent.click(chip('부위 필터', '가슴'));
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
+
+    const chest = SEED.filter((e) => e.primaryMuscle === 'CHEST').length;
+    expect(screen.getByText(`운동 ${chest}개 / 1개 선택됨`)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/routines/new/exercises');
+  });
+
+  it('확정 전에 삭제된 운동은 선택에서 빠진다', async () => {
+    const onPick = vi.fn();
+    let customId = '';
+    const { exercises } = await setup(['/routines/new', '/routines/new/exercises'], {
+      routes: pickerRoutes({ target: 'routine', onPick }),
+      before: async (repo) => {
+        customId = (
+          await repo.save({
+            name: '케이블 Y 레이즈',
+            primaryMuscle: 'SHOULDERS',
+            secondaryMuscles: [],
+            equipment: 'CABLE',
+            trackingType: 'WEIGHT_REPS',
+          })
+        ).id;
+      },
+    });
+    await screen.findByText(`운동 ${SEED.length + 1}개 / 0개 선택됨`);
+
+    fireEvent.click(checkbox('케이블 Y 레이즈'));
+    fireEvent.click(checkbox('풀업'));
+    await exercises.remove(customId);
+
+    expect(await screen.findByText(`운동 ${SEED.length}개 / 1개 선택됨`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '1개 추가' }));
+    expect(onPick).toHaveBeenCalledWith([seedId('풀업')]);
+  });
+
+  it('앱 라우트의 선택 모드(루틴·세션)도 같은 목록을 그린다', async () => {
+    await setup(['/routines/r-1/edit', '/routines/r-1/edit/exercises']);
+    expect(await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`)).toBeInTheDocument();
+  });
+});
+
+describe('S-02 360px 레이아웃', () => {
+  it('목록과 필터가 화면 폭을 넘지 않게 줄어들고, 넘치는 칩과 이름은 가로 스크롤 없이 처리한다', async () => {
+    setViewportWidth(360);
+    const { container } = await setup(['/exercises']);
+    await screen.findByText(`운동 ${SEED.length}개`);
+
+    // 칩은 그룹 안에서만 가로 스크롤하고, 그룹은 남은 폭(minmax(0, 1fr))만 쓴다.
+    for (const name of ['부위 필터', '장비 필터'] as const) {
+      const toolbar = screen.getByRole('toolbar', { name });
+      expect(toolbar).toHaveClass('overflow-x-auto');
+      expect(toolbar.closest('.grid')).toHaveClass('grid-cols-[2.75rem_minmax(0,1fr)]');
+    }
+    // 긴 이름·보조 줄은 말줄임하고 행은 min-w-0으로 줄어든다.
+    const row = within(list()).getByRole('link', { name: /^바벨 벤치프레스/ });
+    expect(row).toHaveClass('min-w-0');
+    expect(within(row).getByText('바벨 벤치프레스')).toHaveClass('truncate');
+    expect(row.querySelector('[data-slot="exercise-meta"]')).toHaveClass('truncate');
+    // 고정 폭을 주는 인라인 스타일이 없다.
+    const fixedWidth = [...container.querySelectorAll<HTMLElement>('[data-screen="S-02"] *')].filter(
+      (el) => el.style.width !== '' || el.style.minWidth !== '',
+    );
+    expect(fixedWidth).toEqual([]);
+  });
+});

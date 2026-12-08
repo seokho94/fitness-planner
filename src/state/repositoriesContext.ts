@@ -1,0 +1,11 @@
+import { createContext } from 'react';
+import type { ExerciseRepository } from '@/data/repositories/exerciseRepository';
+
+/** 화면이 쓰는 Repository 묶음. 앱은 runtime에서, 테스트는 테스트 DB로 만든다 */
+export interface AppRepositories {
+  exercises: ExerciseRepository;
+  /** 빠진 기본 운동 다시 넣기(T3 3.5절 `다시 시도`) */
+  ensureSeed: () => Promise<unknown>;
+}
+
+export const RepositoriesContext = createContext<AppRepositories | null>(null);

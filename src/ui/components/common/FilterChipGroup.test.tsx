@@ -95,6 +95,22 @@ describe('FilterChipGroup', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('도움말을 그룹 아래에 보이고 aria-describedby로 연결한다', () => {
+    render(
+      <FilterChipGroup
+        label="부위 필터"
+        options={MUSCLES}
+        value={[]}
+        onChange={vi.fn()}
+        description="주 부위 기준으로 걸러요"
+      />,
+    );
+
+    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toHaveAccessibleDescription(
+      '주 부위 기준으로 걸러요',
+    );
+  });
+
   it('오류가 있으면 그룹에 aria-invalid와 문구를 연결한다', () => {
     render(
       <FilterChipGroup
