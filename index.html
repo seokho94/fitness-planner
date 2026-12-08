@@ -28,9 +28,57 @@
       })();
     </script>
     <title>헬스 플래너</title>
+    <!-- 정적 스플래시(LC 3.1절). JS 로드 전에 보이고, React가 #root를 그리면 BootGate 스플래시로 바뀐다 -->
+    <style>
+      .fp-static-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #ffffff;
+        color: #09090b;
+        font-family: system-ui, sans-serif;
+      }
+      .dark .fp-static-splash {
+        background: #09090b;
+        color: #fafafa;
+      }
+      .fp-static-splash p {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="fp-static-splash" aria-hidden="true">
+        <svg
+          width="64"
+          height="64"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m6.5 6.5 11 11" />
+          <path d="m21 21-1-1" />
+          <path d="m3 3 1 1" />
+          <path d="m18 22 4-4" />
+          <path d="m2 6 4-4" />
+          <path d="m3 10 7-7" />
+          <path d="m14 21 7-7" />
+        </svg>
+        <p>헬스 플래너</p>
+        <!-- BootGate 스플래시의 상태 문구 자리와 높이를 맞춰 로고 위치가 바뀌지 않게 한다 -->
+        <div style="height: 48px; margin-top: 32px"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -62,6 +62,8 @@ export interface DbLifecycleHandlers {
   onBlocked?: (event: IDBVersionChangeEvent) => void;
   /** 다른 탭이 새 버전으로 열려 함. 이 연결을 닫은 뒤 호출한다 (LC 4.6절, 5.4절) */
   onVersionChange?: (event: IDBVersionChangeEvent) => void;
+  /** 업그레이드 함수(`upgrade`)가 실행을 시작함. 부트 상태를 `Upgrading`으로 알리는 데 쓴다 (LC 2.4절, 5.2절 진행 표시) */
+  onUpgradeStart?: () => void;
 }
 
 export interface FitnessDbOptions extends Pick<DexieOptions, 'indexedDB' | 'IDBKeyRange'> {
@@ -85,6 +87,14 @@ export class FitnessDb extends Dexie {
   declare bodyMeasurements: Table<BodyMeasurement, UUID>;
   declare settings: Table<Settings, UUID>;
 
+  /**
+   * 이 인스턴스가 선언한 가장 높은 스키마 버전. 열린 뒤 `storedVersion()`이 이보다 크면 저장된 DB가 더 새 버전이다.
+   * Dexie 4는 `VersionError`가 나면 버전 없이 다시 열 수 있어 오류 이름만으로는 알 수 없다(LC 4.1절, 9장).
+   */
+  readonly declaredVersion: number;
+
+  private readonly lifecycleListeners = new Set<DbLifecycleHandlers>();
+
   constructor(options: FitnessDbOptions = {}) {
     super(options.name ?? DB_NAME, toDexieOptions(options));
 
@@ -93,12 +103,52 @@ export class FitnessDb extends Dexie {
     if (versions.length === 0) {
       throw new Error(`스키마 버전 ${target} 이하의 선언이 없습니다.`);
     }
+    this.declaredVersion = Math.max(...versions.map((v) => v.version));
     for (const def of versions) {
       const version = this.version(def.version).stores(def.stores);
-      if (def.upgrade) version.upgrade(def.upgrade);
+      const upgrade = def.upgrade;
+      if (upgrade) {
+        version.upgrade((tx) => {
+          this.forEachListener((h) => h.onUpgradeStart?.());
+          return upgrade(tx);
+        });
+      }
     }
 
-    if (options.handlers) registerLifecycleHandlers(this, options.handlers);
+    registerLifecycleHandlers(this, {
+      onBlocked: (event) => this.forEachListener((h) => h.onBlocked?.(event)),
+      onVersionChange: (event) => this.forEachListener((h) => h.onVersionChange?.(event)),
+    });
+    if (options.handlers) this.subscribeLifecycle(options.handlers);
+  }
+
+  /**
+   * 열린 IndexedDB의 스키마 버전. Dexie는 내부 버전으로 `스키마 버전 × 10`을 쓴다(LC 5.2절).
+   * 열려 있을 때만 부른다.
+   */
+  storedVersion(): number {
+    return Math.floor(this.backendDB().version / 10);
+  }
+
+  /**
+   * 수명주기 핸들러를 더한다. 열기 전에 불러야 `blocked`·업그레이드 시작을 받는다(LC 5.4절).
+   * `versionchange`가 오면 핸들러가 없어도 연결을 닫는다.
+   */
+  subscribeLifecycle(handlers: DbLifecycleHandlers): () => void {
+    this.lifecycleListeners.add(handlers);
+    return () => {
+      this.lifecycleListeners.delete(handlers);
+    };
+  }
+
+  private forEachListener(fn: (handlers: DbLifecycleHandlers) => void): void {
+    for (const handlers of [...this.lifecycleListeners]) {
+      try {
+        fn(handlers);
+      } catch (error) {
+        console.error('[db] 수명주기 핸들러 오류', error);
+      }
+    }
   }
 }
 
