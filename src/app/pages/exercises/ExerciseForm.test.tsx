@@ -84,7 +84,9 @@ describe('S-04 운동 추가 (T3 6.6절)', () => {
     expect(nameInput()).toHaveAttribute('aria-invalid', 'true');
 
     fireEvent.click(saveButton());
-    expect(await screen.findByText('이미 있는 운동이에요: 바벨 벤치프레스')).toBeInTheDocument();
+    // 저장을 누르면 blur 때 오류가 지워졌다가 Repository 오류로 다시 생긴다. 저장이 끝난 뒤 확인한다.
+    await waitFor(() => expect(saveButton()).not.toHaveAttribute('aria-busy'));
+    expect(screen.getByText('이미 있는 운동이에요: 바벨 벤치프레스')).toBeInTheDocument();
     expect(await customs(exercises)).toEqual([]);
   });
 
@@ -378,7 +380,13 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
   it('AC-EX06-02 기본 운동 랫풀다운이 없으면 자기 이름의 공백만 바꿔 저장된다', async () => {
     const { db, ctx, router } = await setupScreen(editEntries, {
       seeds: ['바벨 벤치프레스'],
-      before: ({ exercises }) => exercises.save({ ...Y_RAISE, name: '랫풀 다운', primaryMuscle: 'BACK' }),
+      before: ({ exercises }) =>
+        exercises.save({
+          ...Y_RAISE,
+          name: '랫풀 다운',
+          primaryMuscle: 'BACK',
+          secondaryMuscles: ['BICEPS'],
+        }),
     });
     await waitUnlocked();
 

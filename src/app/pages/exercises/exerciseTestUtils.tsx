@@ -139,7 +139,8 @@ export async function addSets(
 
 /** 칩 그룹(주 부위·보조 부위·장비) 안의 칩 */
 export function chip(group: string, label: string): HTMLButtonElement {
-  return within(screen.getByRole('group', { name: group })).getByText(label, {
+  // 단일 선택 칩 그룹은 role이 group이 아니라서 aria-label로 찾는다.
+  return within(screen.getByLabelText(group)).getByText(label, {
     selector: 'button',
   }) as HTMLButtonElement;
 }

@@ -81,6 +81,7 @@
 
 ## 5. 남은 확인 사항
 
-- 이 작업 환경(worktree)에는 `node_modules`가 없어 `npm test`·`npm run lint`·`npm run build`를 직접 돌리지 못했다. 앱의 검증 단계(`pnpm install` 후 lint·typecheck·test·build) 결과를 확인해야 한다.
+- `npm test`(58파일 851건), `npm run lint`, `npm run build`(tsc 포함)를 직접 돌려 통과를 확인했다.
+- 테스트에서 단일 선택 칩 그룹(`FilterChipGroup type='single'`)은 role이 `group`이 아니라서 `aria-label`로 찾는다. jsdom에 없는 `ResizeObserver`는 `src/test/setup.ts`에서 빈 구현으로 채운다.
 - S-03의 추이·기록 영역은 통계 작업(S12)에서 더한다.
 - 실제 브라우저에서 DropdownMenu·RadioGroup 카드의 360px 배치를 확인해야 한다.
