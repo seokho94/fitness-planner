@@ -43,12 +43,15 @@
 | --- | --- |
 | `src/app/pages/exercises/ExerciseLibrary.test.tsx` | AC-EX01-01·04·05·06, AC-EX02-01~06, AC-EX03-01~05. `?muscle=CHEST,BACK` 직접 진입(새로고침) 유지, `?muscle=FOO` 무시, 선택 3개 → `3개 추가` → 콜백이 고른 순서대로 id 3개, 확정 전 삭제된 선택 제외, 시드 없음·조회 실패 → 다시 시도, `useLiveQuery` 갱신, S-03·S-04 이동, 360px 클래스 확인 |
 | `src/app/pages/exercises/exerciseFilter.test.ts` | 파라미터 정규화·쓰기, 거르기, 빈 결과 문구 |
+| `src/state/useExerciseList.test.tsx` | 훅만 그려 다른 경로의 `save()`·`remove()`가 구독 결과에 반영되는지(빈 DB, 시드 DB) |
+
+- 141행 화면에서 `findByText`로 갱신을 기다리면, 실패할 때마다 문서 전체를 찍는 비용 때문에 이벤트 루프가 막혀 갱신이 화면에 닿지 못한다. 화면 테스트는 결과 머리줄 텍스트만 비교하는 `findCount`로 기다리고, DB 갱신을 기다리는 테스트는 `?muscle=SHOULDERS`처럼 결과가 작은 화면에서 확인한다.
 | `src/ui/components/common/FilterChipGroup.test.tsx` | `description` 연결 |
 
 - AC-EX01-01~03 중 시드 넣기(저장·멱등·빠진 것만)는 FP-57 `ensureSeed.test.ts`가 확인한다. 이 작업은 화면의 개수·정렬만 확인한다.
 
 ## 5. 남은 확인 사항
 
-- 작업 환경에 `node_modules`가 없어 테스트·타입 검사·lint를 직접 돌려 보지 못했다. 검증 단계에서 확인한다.
+- `npm test`(54파일 797건), `npm run lint`, `npm run build`(tsc 포함)를 직접 돌려 통과를 확인했다.
 - jsdom은 레이아웃을 계산하지 않아 360px 가로 스크롤 없음은 클래스·인라인 폭으로만 확인했다. 실제 브라우저 360px 확인이 필요하다.
 - 검색 입력칸(F-EX-04)은 S 항목 작업에서 넣는다.
