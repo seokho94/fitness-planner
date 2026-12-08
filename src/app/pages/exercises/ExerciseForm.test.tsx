@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Exercise } from '@/domain/types';
 import {
@@ -10,6 +10,7 @@ import {
   dismissToasts,
   formReady,
   nameInput,
+  SCREEN_TIMEOUT,
   seed,
   setupScreen,
   trackingGroup,
@@ -18,7 +19,8 @@ import {
   Y_RAISE,
 } from './exerciseTestUtils';
 
-vi.setConfig({ testTimeout: 15_000 });
+vi.setConfig({ testTimeout: 30_000 });
+configure({ asyncUtilTimeout: SCREEN_TIMEOUT });
 
 afterEach(() => {
   dismissToasts();

@@ -10,6 +10,12 @@ import { createTestDb } from '@/test/db';
 import { AppToaster, notify } from '@/ui/components/common';
 import { renderAt } from '../../testUtils';
 
+/**
+ * 여러 시험 파일이 함께 돌면 화면 이동 뒤 다시 그리는 데 findBy·waitFor 기본값(1초)을 넘길 때가 있다.
+ * 이 도우미를 쓰는 파일에서 `configure({ asyncUtilTimeout: SCREEN_TIMEOUT })`로 늘린다.
+ */
+export const SCREEN_TIMEOUT = 10_000;
+
 const SEED = seedExercises();
 const AT = '2026-10-01T00:00:00.000Z';
 export const DEFAULT_SEEDS = ['바벨 벤치프레스', '랫풀다운', '풀업', '덤벨 컬'];
