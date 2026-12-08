@@ -11,6 +11,11 @@ import { renderAt, resetViewport, setViewportWidth } from '../../testUtils';
 import type { ExercisePickerContext } from '../PlaceholderPage';
 import { ExercisePickerRoute } from './ExerciseLibraryPage';
 
+// 시드 141개를 fake-indexeddb에 넣고 전부 그리는 시험이라 기본 5초로는 부족하다.
+vi.setConfig({ testTimeout: 20_000 });
+/** 다른 경로의 DB 변경이 useLiveQuery를 거쳐 화면에 반영되기를 기다리는 시간 */
+const LIVE_TIMEOUT = 5_000;
+
 const SEED = seedExercises();
 const collator = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });
 const sortedNames = (exercises: readonly Exercise[]) =>
@@ -46,18 +51,29 @@ async function setup(entries: string[], options: SetupOptions = {}) {
   return { ...view, db, exercises, seedAgain };
 }
 
+// 행이 140개가 넘어 문서 전체에 getByRole을 쓰면 접근성 계산 때문에 시험이 시간 초과된다.
+// 목록·행은 aria-label과 텍스트로 찾고, getByRole은 칩 그룹처럼 작은 범위 안에서만 쓴다.
 // 하단 탭 바도 목록(ul)이라 이름으로 찾는다.
-const list = () => screen.getByRole('list', { name: '운동 목록' });
+const list = () => screen.getByLabelText('운동 목록');
 const rowNames = () =>
-  within(list())
-    .getAllByRole('listitem')
-    .map((li) => li.querySelector('p')?.textContent);
+  [...list().querySelectorAll(':scope > li')].map((li) => li.querySelector('p')?.textContent);
+/** 운동 행(둘러보기는 링크, 선택 모드는 라벨) */
+const row = (name: string): HTMLElement => {
+  const found = within(list()).getByText(name, { selector: 'p' }).closest<HTMLElement>('a, label');
+  if (!found) throw new Error(`행을 찾지 못함: ${name}`);
+  return found;
+};
 const metaOf = (name: string) =>
-  within(list())
-    .getByText(name, { selector: 'p' })
-    .parentElement?.querySelector('[data-slot="exercise-meta"]')?.textContent;
+  row(name).querySelector('[data-slot="exercise-meta"]')?.textContent;
+const toolbar = (group: '부위 필터' | '장비 필터') => screen.getByLabelText(group);
 const chip = (group: '부위 필터' | '장비 필터', name: string) =>
-  within(screen.getByRole('toolbar', { name: group })).getByRole('button', { name });
+  within(toolbar(group)).getByRole('button', { name });
+/** 행이 많을 때 버튼은 텍스트로 찾는다 */
+const button = (label: string) => {
+  const found = screen.getByText(label).closest('button');
+  if (!found) throw new Error(`버튼을 찾지 못함: ${label}`);
+  return found;
+};
 const search = (router: { state: { location: { search: string } } }) =>
   router.state.location.search;
 
@@ -120,18 +136,21 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
       trackingType: 'WEIGHT_REPS',
     });
 
-    expect(await screen.findByText(`운동 ${SEED.length + 1}개`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`운동 ${SEED.length + 1}개`, undefined, { timeout: LIVE_TIMEOUT }),
+    ).toBeInTheDocument();
   });
 
   it('운동을 누르면 S-03으로, [+]를 누르면 S-04로 간다', async () => {
     const { router } = await setup(['/exercises']);
     await screen.findByText(`운동 ${SEED.length}개`);
 
-    fireEvent.click(screen.getByRole('link', { name: '운동 추가' }));
+    fireEvent.click(screen.getByLabelText('운동 추가'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/exercises/new'));
 
     await router.navigate(-1);
-    fireEvent.click(await screen.findByRole('link', { name: /^풀업/ }));
+    await screen.findByText(`운동 ${SEED.length}개`);
+    fireEvent.click(row('풀업'));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/exercises/${seedId('풀업')}`),
     );
@@ -143,9 +162,9 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
     expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
     expect(screen.getByText('운동 –개')).toBeInTheDocument();
     // 오류 상태에서도 필터 칩은 그대로 보인다(3.2.3절).
-    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toBeInTheDocument();
+    expect(toolbar('부위 필터')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    fireEvent.click(button('다시 시도'));
 
     expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
     expect(seedAgain).toHaveBeenCalledTimes(1);
@@ -160,7 +179,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
     });
 
     expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    fireEvent.click(button('다시 시도'));
 
     expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
     consoleError.mockRestore();
@@ -235,7 +254,7 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
 
     await waitFor(() => expect(search(router)).toBe('?muscle=CHEST,BACK'));
     expect(router.state.historyAction).toBe('REPLACE');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(document.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('잘못된 muscle 값(?muscle=FOO)은 무시하고 전체 목록을 보인다', async () => {
@@ -248,7 +267,8 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
 
   it('AC-EX02-06 S-03에 갔다가 뒤로 오면 필터가 그대로다', async () => {
     const { router } = await setup(['/exercises?muscle=CHEST']);
-    fireEvent.click(await screen.findByRole('link', { name: /^바벨 벤치프레스/ }));
+    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+    fireEvent.click(row('바벨 벤치프레스'));
     await screen.findByRole('heading', { level: 1, name: '운동 상세' });
 
     fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
@@ -262,10 +282,8 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
 
   it('부위 칩 그룹에 "주 부위 기준으로 걸러요" 도움말을 연결한다', async () => {
     await setup(['/exercises']);
-    expect(screen.getByRole('toolbar', { name: '부위 필터' })).toHaveAccessibleDescription(
-      '주 부위 기준으로 걸러요',
-    );
-    expect(screen.getByRole('toolbar', { name: '장비 필터' })).toHaveAccessibleDescription(
+    expect(toolbar('부위 필터')).toHaveAccessibleDescription('주 부위 기준으로 걸러요');
+    expect(toolbar('장비 필터')).toHaveAccessibleDescription(
       '유산소 기구는 머신에 있어요',
     );
   });
@@ -306,9 +324,9 @@ describe('S-02 장비 필터 (T3 5.6절)', () => {
     expect(screen.getByText("가슴 / 케틀벨 / 'abc' 조건을 바꿔 보세요")).toBeInTheDocument();
     expect(screen.getByText('운동 0개')).toBeInTheDocument();
     // 결과 머리줄의 버튼은 빈 상태에서 숨긴다(버튼 중복 방지).
-    expect(screen.getAllByRole('button', { name: '필터 초기화' })).toHaveLength(1);
+    expect(screen.getAllByText('필터 초기화')).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }));
+    fireEvent.click(button('필터 초기화'));
 
     await waitFor(() => expect(search(router)).toBe(''));
     expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
@@ -317,17 +335,17 @@ describe('S-02 장비 필터 (T3 5.6절)', () => {
   it('AC-EX03-04 유산소 기구는 머신에 든다', async () => {
     await setup(['/exercises?equipment=MACHINE']);
 
-    const exerciseList = await screen.findByRole('list', { name: '운동 목록' });
-    expect(within(exerciseList).getByText('트레드밀 러닝')).toBeInTheDocument();
+    await screen.findByText(`운동 ${SEED.filter((e) => e.equipment === 'MACHINE').length}개`);
+    expect(within(list()).getByText('트레드밀 러닝')).toBeInTheDocument();
   });
 
   it('AC-EX03-05 조건이 없으면 필터 초기화 버튼이 없고, 조건이 있으면 보인다', async () => {
     await setup(['/exercises']);
     await screen.findByText(`운동 ${SEED.length}개`);
-    expect(screen.queryByRole('button', { name: '필터 초기화' })).not.toBeInTheDocument();
+    expect(screen.queryByText('필터 초기화')).not.toBeInTheDocument();
 
     fireEvent.click(chip('장비 필터', '바벨'));
-    expect(await screen.findByRole('button', { name: '필터 초기화' })).toBeInTheDocument();
+    expect(await screen.findByText('필터 초기화')).toBeInTheDocument();
   });
 
   it('잘못된 equipment 값은 버리고 유효한 값만 남긴다', async () => {
@@ -368,7 +386,11 @@ function pickerRoutes(context: ExercisePickerContext): RouteObject[] {
 }
 
 describe('S-02 선택 모드 (T3 3.2.2절)', () => {
-  const checkbox = (name: string) => screen.getByRole('checkbox', { name: new RegExp(`^${name}`) });
+  const checkbox = (name: string): HTMLInputElement => {
+    const input = row(name).querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (!input) throw new Error(`체크박스를 찾지 못함: ${name}`);
+    return input;
+  };
 
   it('3개를 고르면 "3개 추가"가 되고, 누르면 콜백이 고른 순서대로 id 3개를 받고 부모로 돌아간다', async () => {
     const onPick = vi.fn();
@@ -376,14 +398,14 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
       routes: pickerRoutes({ target: 'routine', onPick }),
     });
     await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
-    expect(screen.getByRole('button', { name: '운동을 선택하세요' })).toBeDisabled();
+    expect(button('운동을 선택하세요')).toBeDisabled();
 
     fireEvent.click(checkbox('풀업'));
     fireEvent.click(checkbox('컨벤셔널 데드리프트'));
     fireEvent.click(checkbox('바벨 벤치프레스'));
 
     expect(screen.getByText(`운동 ${SEED.length}개 / 3개 선택됨`)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '3개 추가' }));
+    fireEvent.click(button('3개 추가'));
 
     expect(onPick).toHaveBeenCalledTimes(1);
     expect(onPick).toHaveBeenCalledWith([
@@ -410,7 +432,7 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
     fireEvent.click(checkbox('바벨 로우'));
     fireEvent.click(checkbox('바벨 로우'));
 
-    fireEvent.click(screen.getByRole('button', { name: '2개 추가' }));
+    fireEvent.click(button('2개 추가'));
     expect(onPick).toHaveBeenCalledWith([seedId('풀업'), seedId('컨벤셔널 데드리프트')]);
   });
 
@@ -452,8 +474,12 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
     fireEvent.click(checkbox('풀업'));
     await exercises.remove(customId);
 
-    expect(await screen.findByText(`운동 ${SEED.length}개 / 1개 선택됨`)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '1개 추가' }));
+    expect(
+      await screen.findByText(`운동 ${SEED.length}개 / 1개 선택됨`, undefined, {
+        timeout: LIVE_TIMEOUT,
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('1개 추가'));
     expect(onPick).toHaveBeenCalledWith([seedId('풀업')]);
   });
 
@@ -471,15 +497,17 @@ describe('S-02 360px 레이아웃', () => {
 
     // 칩은 그룹 안에서만 가로 스크롤하고, 그룹은 남은 폭(minmax(0, 1fr))만 쓴다.
     for (const name of ['부위 필터', '장비 필터'] as const) {
-      const toolbar = screen.getByRole('toolbar', { name });
-      expect(toolbar).toHaveClass('overflow-x-auto');
-      expect(toolbar.closest('.grid')).toHaveClass('grid-cols-[2.75rem_minmax(0,1fr)]');
+      const group = toolbar(name);
+      expect(group).toHaveAttribute('role', 'toolbar');
+      expect(group).toHaveClass('overflow-x-auto');
+      expect(group.closest('.grid')).toHaveClass('grid-cols-[2.75rem_minmax(0,1fr)]');
     }
     // 긴 이름·보조 줄은 말줄임하고 행은 min-w-0으로 줄어든다.
-    const row = within(list()).getByRole('link', { name: /^바벨 벤치프레스/ });
-    expect(row).toHaveClass('min-w-0');
-    expect(within(row).getByText('바벨 벤치프레스')).toHaveClass('truncate');
-    expect(row.querySelector('[data-slot="exercise-meta"]')).toHaveClass('truncate');
+    const link = row('바벨 벤치프레스');
+    expect(link.tagName).toBe('A');
+    expect(link).toHaveClass('min-w-0');
+    expect(within(link).getByText('바벨 벤치프레스')).toHaveClass('truncate');
+    expect(link.querySelector('[data-slot="exercise-meta"]')).toHaveClass('truncate');
     // 고정 폭을 주는 인라인 스타일이 없다.
     const fixedWidth = [...container.querySelectorAll<HTMLElement>('[data-screen="S-02"] *')].filter(
       (el) => el.style.width !== '' || el.style.minWidth !== '',
