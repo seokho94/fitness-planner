@@ -4,6 +4,8 @@ import { AppLayout } from './layout/AppLayout';
 import type { ScreenHandle } from './navigation/screenHandle';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
 import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
+import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
+import { RoutineListPage } from './pages/routines/RoutineListPage';
 
 function screen(handle: ScreenHandle): ScreenHandle {
   return handle;
@@ -62,7 +64,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'routines',
-        element: <PlaceholderPage />,
+        element: <RoutineListPage />,
         handle: screen({ screen: 'S-05', title: '루틴', tabBar: true }),
       },
       {
@@ -72,13 +74,13 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'routines/new',
-        element: <PickerHostPage target="routine" />,
+        element: <RoutineEditorPage />,
         handle: screen({ screen: 'S-06', title: '새 루틴', tabBar: false, parent: toRoutines }),
         children: [routinePicker(() => '/routines/new')],
       },
       {
         path: 'routines/:routineId/edit',
-        element: <PickerHostPage target="routine" />,
+        element: <RoutineEditorPage />,
         handle: screen({ screen: 'S-06', title: '루틴 편집', tabBar: false, parent: toRoutines }),
         children: [routinePicker((p) => `/routines/${p.routineId}/edit`)],
       },

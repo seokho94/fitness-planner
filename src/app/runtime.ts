@@ -2,7 +2,9 @@
 import { createDb, type FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
+import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
 import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
+import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
 import type { LocalPrefs } from '@/domain/platform/localPrefs';
 import type { Settings } from '@/domain/types';
@@ -38,6 +40,8 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
   const settings = new DexieSettingsRepository(db);
   const repositories: AppRepositories = {
     exercises: new DexieExerciseRepository(db),
+    routines: new DexieRoutineRepository(db),
+    weeklyPlans: new DexieWeeklyPlanRepository(db),
     ensureSeed: seed,
   };
   const listeners = new Set<(event: BootEvent) => void>();
