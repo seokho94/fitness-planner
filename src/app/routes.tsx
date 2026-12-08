@@ -5,6 +5,7 @@ import type { ScreenHandle } from './navigation/screenHandle';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
+import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
 import { RoutineListPage } from './pages/routines/RoutineListPage';
@@ -71,7 +72,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'routines/plan',
-        element: <PlaceholderPage />,
+        element: <WeeklyPlanPage />,
         handle: screen({ screen: 'S-07', title: '주간 계획', tabBar: true, parent: toRoutines }),
       },
       {

@@ -1,4 +1,4 @@
-import type { DayOfWeek, UUID, WeeklyPlan } from '../../domain/types';
+import type { DayOfWeek, IsoDateTime, UUID, WeeklyPlan } from '../../domain/types';
 
 /** 요일별 루틴 배정 저장소 (T1 2.4절, T5 5장). 배정은 주차와 관계없이 매주 같다. */
 export interface WeeklyPlanRepository {
@@ -15,4 +15,11 @@ export interface WeeklyPlanRepository {
   assign(dayOfWeek: DayOfWeek, routineId: UUID): Promise<WeeklyPlan>;
   /** 그 요일의 살아 있는 배정을 모두 soft delete한다. 지운 배정이 없으면 `undefined` */
   unassign(dayOfWeek: DayOfWeek): Promise<WeeklyPlan | undefined>;
+  /**
+   * 휴식일 지정의 실행 취소(T5 5.4절). `deletedAt`이 같은 배정을 되살린다.
+   * 그 사이 같은 요일에 살아 있는 배정이 생겼으면 되살리지 않고 `undefined`를 돌려준다(T5 5.6절).
+   * - 배정이 없거나 `deletedAt`이 다름: `WeeklyPlanNotFoundError`
+   * - 가리키는 루틴이 삭제됨: `RoutineNotFoundError`
+   */
+  restore(id: UUID, deletedAt: IsoDateTime): Promise<WeeklyPlan | undefined>;
 }

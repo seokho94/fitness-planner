@@ -1,5 +1,5 @@
 // 요일별 루틴 배정 저장소 (T1 2.4절, T5 5.1·5.5절)
-import { RoutineNotFoundError } from '../../domain/errors';
+import { RoutineNotFoundError, WeeklyPlanNotFoundError } from '../../domain/errors';
 import type { DayOfWeek, IsoDateTime, UUID, WeeklyPlan } from '../../domain/types';
 import { isAlive } from '../repositories/common';
 import type { WeeklyPlanRepository } from '../repositories/weeklyPlanRepository';
@@ -70,6 +70,22 @@ export class DexieWeeklyPlanRepository implements WeeklyPlanRepository {
       const deleted = plans.map((plan) => softDeleted(plan, at));
       await db.weeklyPlans.bulkPut(deleted);
       return deleted[0];
+    });
+  }
+
+  async restore(id: UUID, deletedAt: IsoDateTime): Promise<WeeklyPlan | undefined> {
+    const { db } = this;
+    return db.transaction('rw', [db.weeklyPlans, db.routines], async () => {
+      const plan = await db.weeklyPlans.get(id);
+      if (!plan || plan.deletedAt !== deletedAt) throw new WeeklyPlanNotFoundError();
+      // 요일당 1개를 지킨다(T5 5.1절). 그 사이 생긴 배정이 있으면 되살리지 않는다.
+      if ((await this.aliveForDay(plan.dayOfWeek)).length > 0) return undefined;
+      if (!isAlive(await db.routines.get(plan.routineId))) {
+        throw new RoutineNotFoundError('삭제된 루틴이라 되돌리지 못했어요.');
+      }
+      const restored: WeeklyPlan = { ...plan, deletedAt: null, updatedAt: this.store.now() };
+      await db.weeklyPlans.put(restored);
+      return restored;
     });
   }
 

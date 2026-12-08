@@ -140,6 +140,13 @@ export class RoutineNotFoundError extends DomainError {
   }
 }
 
+/** 되살릴 요일 배정이 없음 (T5 5.4절). T1 8.2절 목록 밖이며 `WeeklyPlanRepository.restore()`가 던진다. */
+export class WeeklyPlanNotFoundError extends DomainError {
+  constructor(message = '요일 배정을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
 /** 복원할 세션이 없음 (T1 7.1절). T1 8.2절 목록 밖이며 `SessionRepository.restore()`가 던진다. */
 export class SessionNotFoundError extends DomainError {
   constructor(message = '세션을 찾을 수 없어요.') {
