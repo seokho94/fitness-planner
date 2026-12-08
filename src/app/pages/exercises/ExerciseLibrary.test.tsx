@@ -50,7 +50,7 @@ async function setup(entries: string[], options: SetupOptions = {}) {
   const seedAgain = vi.fn(() => ensureSeed(db));
   const view = renderAt(entries, {
     routes: options.routes,
-    repositories: { ...createTestRepositories(db), exercises, ensureSeed: seedAgain },
+    repositories: createTestRepositories(db, { exercises, ensureSeed: seedAgain }),
   });
   return { ...view, db, exercises, seedAgain };
 }

@@ -5,8 +5,8 @@ import type { ScreenHandle } from './navigation/screenHandle';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
-import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
+import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
 
 function screen(handle: ScreenHandle): ScreenHandle {
   return handle;

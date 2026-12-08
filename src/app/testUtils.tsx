@@ -11,12 +11,16 @@ import { createTestDb } from '@/test/db';
 import { routes } from './routes';
 
 /** 빈 테스트 DB 위의 Repository. 시드는 넣지 않는다 */
-export function createTestRepositories(db: FitnessDb = createTestDb()): AppRepositories {
+export function createTestRepositories(
+  db: FitnessDb = createTestDb(),
+  overrides: Partial<AppRepositories> = {},
+): AppRepositories {
   return {
     exercises: new DexieExerciseRepository(db),
     routines: new DexieRoutineRepository(db),
     weeklyPlans: new DexieWeeklyPlanRepository(db),
     ensureSeed: () => Promise.resolve(0),
+    ...overrides,
   };
 }
 
