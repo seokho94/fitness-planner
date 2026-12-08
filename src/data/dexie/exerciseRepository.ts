@@ -15,6 +15,7 @@ import type {
   ExerciseFilter,
   ExerciseInput,
   ExerciseRepository,
+  ExerciseUsage,
 } from '../repositories/exerciseRepository';
 import type { FitnessDb } from './db';
 import { EntityStore, type RepositoryDeps } from './entityStore';
@@ -114,9 +115,58 @@ export class DexieExerciseRepository implements ExerciseRepository {
     );
   }
 
+  restore(id: UUID, deletedAt: IsoDateTime): Promise<Exercise> {
+    const { db } = this;
+    return db.transaction('rw', [db.exercises, db.routines, db.routineExercises], async () => {
+      const current = await db.exercises.get(id);
+      if (!current) throw new ExerciseNotFoundError();
+      if (isAlive(current)) return current;
+      try {
+        await this.assertNameAvailable(current.name, id);
+      } catch (error) {
+        if (error instanceof DuplicateExerciseNameError) {
+          throw new DuplicateExerciseNameError('같은 이름의 운동이 있어 되돌리지 못했어요');
+        }
+        throw error;
+      }
+
+      const at = this.store.now();
+      const restored: Exercise = { ...current, deletedAt: null, updatedAt: at };
+      await db.exercises.put(restored);
+      await this.restoreToRoutines(id, deletedAt, at);
+      return restored;
+    });
+  }
+
   isTrackingTypeLocked(id: UUID): Promise<boolean> {
     return this.db.transaction('r', [this.db.workoutSets, this.db.routineExercises], () =>
       this.hasReferences(id),
+    );
+  }
+
+  getUsage(id: UUID): Promise<ExerciseUsage> {
+    const { db } = this;
+    return db.transaction(
+      'r',
+      [db.routines, db.routineExercises, db.workoutSets, db.workoutSessions],
+      async () => {
+        const sets = await db.workoutSets.where('exerciseId').equals(id).filter(isAlive).toArray();
+        const items = await db.routineExercises
+          .where('exerciseId')
+          .equals(id)
+          .filter(isAlive)
+          .toArray();
+        const routines = await db.routines.bulkGet([...new Set(items.map((i) => i.routineId))]);
+        return {
+          routineNames: routines
+            .filter(isAlive)
+            .map((r) => r.name)
+            .sort(nameCollator.compare),
+          setCount: sets.length,
+          completedSetCount: sets.filter((s) => s.isCompleted).length,
+          inUse: await this.isUsedInProgress(id),
+        };
+      },
     );
   }
 
@@ -167,6 +217,36 @@ export class DexieExerciseRepository implements ExerciseRepository {
         .filter(({ item, orderIndex }) => item.orderIndex !== orderIndex)
         .map(({ item, orderIndex }) => ({ ...item, orderIndex, updatedAt: at }));
       if (renumbered.length > 0) await table.bulkPut(renumbered);
+    }
+  }
+
+  /** `removeFromRoutines()`가 `deletedAt`으로 지운 항목을 원래 자리에 다시 끼운다(T3 7.3절) */
+  private async restoreToRoutines(
+    exerciseId: UUID,
+    deletedAt: IsoDateTime,
+    at: IsoDateTime,
+  ): Promise<void> {
+    const table = this.db.routineExercises;
+    const items = await table
+      .where('exerciseId')
+      .equals(exerciseId)
+      .filter((item) => item.deletedAt === deletedAt)
+      .toArray();
+    for (const item of items) {
+      const routine = await this.db.routines.get(item.routineId);
+      if (!isAlive(routine)) continue;
+      const alive = await table
+        .where('routineId')
+        .equals(item.routineId)
+        .filter(isAlive)
+        .sortBy('orderIndex');
+      // 같은 루틴 안에 같은 운동은 하나만 둔다(T1 2.3절).
+      if (alive.some((other) => other.exerciseId === exerciseId)) continue;
+      const orderIndex = Math.min(item.orderIndex, alive.length);
+      const shifted = alive
+        .filter((other) => other.orderIndex >= orderIndex)
+        .map((other) => ({ ...other, orderIndex: other.orderIndex + 1, updatedAt: at }));
+      await table.bulkPut([...shifted, { ...item, orderIndex, deletedAt: null, updatedAt: at }]);
     }
   }
 }

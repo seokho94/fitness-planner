@@ -407,6 +407,107 @@ describe('DexieExerciseRepository (T1 8.2절, T3 2·7·8장)', () => {
     });
   });
 
+  async function addRoutine(id: UUID, name: string, deletedAt: string | null = null) {
+    await db.routines.add({
+      id,
+      createdAt: SEED_AT,
+      updatedAt: SEED_AT,
+      deletedAt,
+      name,
+      note: '',
+    });
+  }
+
+  const LATEST = '2026-10-07T09:10:00.000Z';
+
+  describe('restore() (T3 7.3절 실행 취소)', () => {
+    it('운동과 같은 deletedAt의 RoutineExercise를 되살리고 원래 자리에 끼운다', async () => {
+      await addRoutine(ROUTINE_A, '상체 A');
+      const created = await repo.save(Y_RAISE);
+      const a0 = await addRoutineExercise(ROUTINE_A, BENCH_ID, 0);
+      const a1 = await addRoutineExercise(ROUTINE_A, created.id, 1);
+      const a2 = await addRoutineExercise(ROUTINE_A, PULLUP_ID, 2);
+      clock.set(LATER);
+      const deleted = await repo.remove(created.id);
+      clock.set(LATEST);
+
+      const restored = await repo.restore(created.id, LATER);
+
+      expect(restored).toMatchObject({ deletedAt: null, updatedAt: LATEST });
+      expect(await repo.getById(created.id)).toEqual(restored);
+      expect(deleted.deletedAt).toBe(LATER);
+      expect(await db.routineExercises.get(a0.id)).toMatchObject({ orderIndex: 0 });
+      expect(await db.routineExercises.get(a1.id)).toMatchObject({
+        orderIndex: 1,
+        deletedAt: null,
+        updatedAt: LATEST,
+      });
+      expect(await db.routineExercises.get(a2.id)).toMatchObject({ orderIndex: 2, deletedAt: null });
+    });
+
+    it('그 전에 지운 항목과 지워진 루틴의 항목은 되살리지 않는다', async () => {
+      await addRoutine(ROUTINE_A, '상체 A');
+      await addRoutine(ROUTINE_B, '하체 B');
+      const created = await repo.save(Y_RAISE);
+      const old = await addRoutineExercise(ROUTINE_A, created.id, 0, SEED_AT);
+      const b0 = await addRoutineExercise(ROUTINE_B, created.id, 0);
+      clock.set(LATER);
+      await repo.remove(created.id);
+      await db.routines.update(ROUTINE_B, { deletedAt: LATER });
+
+      await repo.restore(created.id, LATER);
+
+      expect(await db.routineExercises.get(old.id)).toEqual(old);
+      expect(await db.routineExercises.get(b0.id)).toMatchObject({ deletedAt: LATER });
+    });
+
+    it('그 사이 같은 이름의 운동이 생기면 DuplicateExerciseNameError이고 그대로 둔다', async () => {
+      const created = await repo.save(Y_RAISE);
+      const deleted = await repo.remove(created.id);
+      await repo.save({ ...Y_RAISE, name: '케이블Y레이즈' });
+
+      const error = await repo.restore(created.id, TEST_NOW).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(DuplicateExerciseNameError);
+      expect((error as Error).message).toBe('같은 이름의 운동이 있어 되돌리지 못했어요');
+      expect(await db.exercises.get(created.id)).toEqual(deleted);
+    });
+
+    it('없는 운동은 ExerciseNotFoundError', async () => {
+      await expect(repo.restore(testId(), TEST_NOW)).rejects.toBeInstanceOf(ExerciseNotFoundError);
+    });
+  });
+
+  describe('getUsage()', () => {
+    it('살아 있는 루틴 이름, 세트 수, 완료 세트 수, 진행 중 세션 사용 여부를 돌려준다', async () => {
+      await addRoutine(ROUTINE_A, '어깨 집중');
+      await addRoutine(ROUTINE_B, '상체 A');
+      const gone = testId();
+      await addRoutine(gone, '지운 루틴', SEED_AT);
+      const created = await repo.save(Y_RAISE);
+      await addRoutineExercise(ROUTINE_A, created.id, 0);
+      await addRoutineExercise(ROUTINE_B, created.id, 0);
+      await addRoutineExercise(gone, created.id, 0);
+      const done = await addSession('COMPLETED');
+      await addSet(done.id, created.id);
+      await addSet(done.id, created.id);
+      await addSet(done.id, created.id, SEED_AT);
+      const draft = await db.workoutSets.get((await addSet(done.id, created.id)).id);
+      if (draft) await db.workoutSets.put({ ...draft, isCompleted: false, completedAt: null });
+
+      expect(await repo.getUsage(created.id)).toEqual({
+        routineNames: ['상체 A', '어깨 집중'],
+        setCount: 3,
+        completedSetCount: 2,
+        inUse: false,
+      });
+
+      const inProgress = await addSession('IN_PROGRESS');
+      await addSet(inProgress.id, created.id);
+      expect((await repo.getUsage(created.id)).inUse).toBe(true);
+    });
+  });
+
   describe('list()', () => {
     beforeEach(async () => {
       const fields = { ...Y_RAISE, secondaryMuscles: [] };
