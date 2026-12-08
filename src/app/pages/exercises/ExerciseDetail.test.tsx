@@ -8,6 +8,7 @@ import {
   addSets,
   chooseMenu,
   dismissToasts,
+  formReady,
   SCREEN_TIMEOUT,
   seed,
   setupScreen,
@@ -45,7 +46,9 @@ describe('S-03 운동 정보 (T3 7.1절)', () => {
     await chooseMenu('편집');
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`/exercises/${ctx.id}/edit`));
-    expect(await screen.findByRole('heading', { level: 1, name: '운동 편집' })).toBeInTheDocument();
+    // 편집 화면은 운동을 읽는 동안 로딩 헤더를 그렸다가 폼으로 바꾼다. 폼이 나온 뒤 제목을 확인한다.
+    expect(await formReady()).toHaveValue('케이블 Y 레이즈');
+    expect(screen.getByRole('heading', { level: 1, name: '운동 편집' })).toBeInTheDocument();
   });
 
   it('AC-EX06-07 기본 운동의 S-03에는 [...] 메뉴가 없다', async () => {
