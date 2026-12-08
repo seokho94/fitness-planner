@@ -8,7 +8,7 @@ import type { SessionStatus } from '@/domain/enums';
 import type { Exercise, UUID } from '@/domain/types';
 import { createTestDb } from '@/test/db';
 import { AppToaster, notify } from '@/ui/components/common';
-import { renderAt } from '../../testUtils';
+import { createTestRepositories, renderAt } from '../../testUtils';
 
 /**
  * 여러 시험 파일이 함께 돌면 화면 이동 뒤 다시 그리는 데 findBy·waitFor 기본값(1초)을 넘길 때가 있다.
@@ -54,7 +54,7 @@ export async function setupScreen<T = void>(
   const exercises = new DexieExerciseRepository(db);
   const ctx = (await options.before?.({ db, exercises })) as T;
   const view = renderAt(entries(ctx), {
-    repositories: { exercises, ensureSeed: () => Promise.resolve(0) },
+    repositories: { ...createTestRepositories(db), exercises },
   });
   render(<AppToaster />);
   return { ...view, db, exercises, ctx };

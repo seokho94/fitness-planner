@@ -7,7 +7,7 @@ import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { Exercise } from '@/domain/types';
 import { createTestDb } from '@/test/db';
 import type { ScreenHandle } from '../../navigation/screenHandle';
-import { renderAt, resetViewport, setViewportWidth } from '../../testUtils';
+import { createTestRepositories, renderAt, resetViewport, setViewportWidth } from '../../testUtils';
 import type { ExercisePickerContext } from '../PlaceholderPage';
 import { ExercisePickerRoute } from './ExerciseLibraryPage';
 
@@ -50,7 +50,7 @@ async function setup(entries: string[], options: SetupOptions = {}) {
   const seedAgain = vi.fn(() => ensureSeed(db));
   const view = renderAt(entries, {
     routes: options.routes,
-    repositories: { exercises, ensureSeed: seedAgain },
+    repositories: { ...createTestRepositories(db), exercises, ensureSeed: seedAgain },
   });
   return { ...view, db, exercises, seedAgain };
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RoutineNotFoundError } from '../../domain/errors';
+import { RoutineNotFoundError, WeeklyPlanNotFoundError } from '../../domain/errors';
 import type { DayOfWeek, Routine, UUID, WeeklyPlan } from '../../domain/types';
 import { createTestClock, TEST_NOW, type TestClock } from '../../test/clock';
 import { createTestDbEnv, type TestDbEnv } from '../../test/db';
@@ -129,5 +129,41 @@ describe('DexieWeeklyPlanRepository (T1 2.4절, T5 5.1·5.5절)', () => {
     await repo.assign(0, ROUTINE_B);
     await repo.assign(3, ROUTINE_A);
     expect((await repo.listForWeek()).map((p) => p.dayOfWeek)).toEqual([0, 3, 6]);
+  });
+  describe('restore (T5 5.4·5.6절 휴식일 지정 실행 취소)', () => {
+    it('같은 deletedAt인 배정을 되살린다', async () => {
+      const plan = await repo.assign(4, ROUTINE_A);
+      clock.set(LATER);
+      const deleted = await repo.unassign(4);
+      const restored = await repo.restore(plan.id, LATER);
+      expect(restored).toMatchObject({ id: plan.id, deletedAt: null, routineId: ROUTINE_A });
+      expect(deleted?.deletedAt).toBe(LATER);
+      expect(await aliveForDay(4)).toEqual([restored]);
+    });
+
+    it('그 사이 같은 요일에 다른 배정이 생겼으면 되살리지 않는다', async () => {
+      const plan = await repo.assign(4, ROUTINE_A);
+      clock.set(LATER);
+      await repo.unassign(4);
+      const other = await repo.assign(4, ROUTINE_B);
+      expect(await repo.restore(plan.id, LATER)).toBeUndefined();
+      expect(await aliveForDay(4)).toEqual([other]);
+    });
+
+    it('deletedAt이 다르거나 없는 배정이면 WeeklyPlanNotFoundError', async () => {
+      const plan = await repo.assign(4, ROUTINE_A);
+      await expect(repo.restore(plan.id, LATER)).rejects.toBeInstanceOf(WeeklyPlanNotFoundError);
+      await expect(repo.restore('01999a3c-3333-7000-8000-0000000000ff', LATER)).rejects.toBeInstanceOf(
+        WeeklyPlanNotFoundError,
+      );
+    });
+
+    it('가리키는 루틴이 삭제됐으면 RoutineNotFoundError', async () => {
+      const plan = await repo.assign(4, ROUTINE_A);
+      clock.set(LATER);
+      await repo.unassign(4);
+      await db.routines.update(ROUTINE_A, { deletedAt: LATER });
+      await expect(repo.restore(plan.id, LATER)).rejects.toBeInstanceOf(RoutineNotFoundError);
+    });
   });
 });
