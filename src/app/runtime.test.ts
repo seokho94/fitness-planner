@@ -1,12 +1,17 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryPrefs } from '@/domain/platform/localPrefs';
 import { createFakePlatform } from '@/platform/fake';
-import { createTestDbEnv } from '@/test/db';
+import { createTestDbEnv, type TestDbEnv } from '@/test/db';
 import type { BootEvent } from './bootstrap';
 import { createAppRuntime } from './runtime';
 
 describe('createAppRuntime', () => {
-  const env = createTestDbEnv();
+  // 테스트마다 새 DB를 써서 앞 테스트의 시드가 남지 않게 한다
+  let env: TestDbEnv;
+
+  beforeEach(() => {
+    env = createTestDbEnv();
+  });
 
   afterEach(() => {
     env.close();
