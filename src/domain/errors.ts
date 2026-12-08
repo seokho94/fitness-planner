@@ -50,10 +50,16 @@ export class SessionNotInProgressError extends DomainError {
   }
 }
 
-/** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절) */
+/** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절). `issues`의 path는 `weight`처럼 필드 이름이다. */
 export class SetValidationError extends DomainError {
-  constructor(message = '세트 값이 올바르지 않아요.') {
+  readonly issues: ReadonlyArray<{ path: string; message: string }>;
+
+  constructor(
+    message = '세트 값이 올바르지 않아요.',
+    issues: ReadonlyArray<{ path: string; message: string }> = [],
+  ) {
     super(message);
+    this.issues = issues;
   }
 }
 
@@ -130,6 +136,20 @@ export class RoutineExerciseUnavailableError extends DomainError {
 /** 수정·삭제·배정할 루틴이 없거나 이미 삭제됨 (T5 4.7·5.5절). T1 8.2절 목록 밖이며 `RoutineRepository`·`WeeklyPlanRepository`가 던진다. */
 export class RoutineNotFoundError extends DomainError {
   constructor(message = '삭제된 루틴이에요.') {
+    super(message);
+  }
+}
+
+/** 복원할 세션이 없음 (T1 7.1절). T1 8.2절 목록 밖이며 `SessionRepository.restore()`가 던진다. */
+export class SessionNotFoundError extends DomainError {
+  constructor(message = '세션을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
+/** 대상 세트가 없거나 이미 삭제됨 (T6 4.3절). T1 8.2절 목록 밖이며 `SetRepository`가 던진다. */
+export class SetNotFoundError extends DomainError {
+  constructor(message = '세트를 찾을 수 없어요.') {
     super(message);
   }
 }

@@ -1,0 +1,93 @@
+import type { Exercise, IsoDateTime, UUID, WorkoutSession, WorkoutSet } from '../../domain/types';
+import type { QueryOptions } from './common';
+
+export interface StartSessionInput {
+  /** 루틴 기반이면 루틴 id, 빈 세션이면 `null` */
+  routineId: UUID | null;
+}
+
+export interface InProgressSessions {
+  /** 복구 대상. `startedAt`이 가장 늦은 진행 중 세션 */
+  session: WorkoutSession;
+  /** 나머지 진행 중 세션(데이터 손상 시에만 생김, T6 4.7.5절). `startedAt` 최신순 */
+  others: WorkoutSession[];
+}
+
+export interface AddExercisesResult {
+  /** 새로 만든 빈 세트. 추가한 운동마다 1개, 입력 순서대로 */
+  sets: WorkoutSet[];
+  /** 이미 세션에 있거나, 입력에서 중복되거나, 없거나 삭제된 운동이라 건너뛴 id (T6 4.2.4절) */
+  skippedExerciseIds: UUID[];
+}
+
+/** `removeExercise()`가 돌려주는 실행 취소 정보 */
+export interface RemovedExercise {
+  sessionId: UUID;
+  exerciseId: UUID;
+  /** 함께 지운 세트의 `deletedAt` */
+  deletedAt: IsoDateTime;
+  setIds: UUID[];
+}
+
+export interface SessionDetail {
+  session: WorkoutSession;
+  /** `exerciseOrder`, `setOrder` 오름차순. 삭제된 세션이면 세션과 같은 `deletedAt`의 세트 */
+  sets: WorkoutSet[];
+  /** 세트가 가리키는 운동(삭제된 운동 포함), 블록 순서대로. 레코드가 없는 운동은 빠진다 */
+  exercises: Exercise[];
+}
+
+/** 운동 세션 저장소 (T1 2.5·7장, T6 6장). 쓰기는 모두 한 `rw` 트랜잭션이다. */
+export interface SessionRepository {
+  /**
+   * 세션을 시작한다(T6 4.1.2·4.2.2절). 루틴 기반이면 살아 있는 RoutineExercise마다 `targetSets`개의
+   * 미완료 세트를 T1 4.2절대로 미리 채운다. 규칙에 어긋난 목표값은 빈 칸(`null`)으로 둔다.
+   * - 살아 있는 진행 중 세션이 있음: `SessionAlreadyInProgressError`
+   * - 루틴이 없거나 삭제됨: `RoutineNotFoundError`
+   */
+  start(input: StartSessionInput): Promise<WorkoutSession>;
+  /** 살아 있는 진행 중 세션. 없으면 `null` */
+  getInProgress(): Promise<InProgressSessions | null>;
+  /**
+   * 운동마다 빈 미완료 세트 1개를 `exerciseOrder = 현재 최댓값 + 1, + 2, …`로 만든다(T6 4.2.2절).
+   * - 세션이 살아 있는 진행 중이 아님: `SessionNotInProgressError`
+   */
+  addExercises(sessionId: UUID, exerciseIds: readonly UUID[]): Promise<AddExercisesResult>;
+  /**
+   * 운동 블록의 살아 있는 세트를 같은 `deletedAt`으로 지우고 `exerciseOrder`를 0부터 다시 매긴다(T6 4.2.2절).
+   * - `SessionNotInProgressError`
+   */
+  removeExercise(sessionId: UUID, exerciseId: UUID): Promise<RemovedExercise>;
+  /**
+   * `removeExercise()`를 되돌린다. 블록을 원래 순서에 넣고 뒤 블록을 민다. 그사이 같은 운동을 다시
+   * 추가했으면 되살리지 않고 빈 배열을 돌려준다.
+   * - `SessionNotInProgressError`
+   */
+  restoreExercise(removed: RemovedExercise): Promise<WorkoutSet[]>;
+  /**
+   * 휴식 타이머 종료 예정 시각을 저장한다(T6 4.4절, 5.2절). `null`이면 타이머 없음.
+   * - `SessionNotInProgressError`
+   */
+  setRestTimer(sessionId: UUID, endsAt: IsoDateTime | null): Promise<WorkoutSession>;
+  /**
+   * 세션을 종료한다(T1 7.1절, T6 4.6.3절). 미완료 세트를 soft delete하고 남은 세트 순서를 다시 매긴 뒤
+   * `status=COMPLETED`, `endedAt=now`(시계가 되돌려졌으면 `startedAt`), `restTimerEndsAt=null`.
+   * 완료 세트가 0개면 `cancel()`과 같이 세션과 세트를 soft delete하고 그 세션을 돌려준다(`deletedAt`이 있음).
+   * - `SessionNotInProgressError`
+   */
+  finish(sessionId: UUID): Promise<WorkoutSession>;
+  /**
+   * 세션과 살아 있는 세트를 같은 `deletedAt`으로 지우고 `restTimerEndsAt=null`(T6 4.6.4절).
+   * - `SessionNotInProgressError`
+   */
+  cancel(sessionId: UUID): Promise<WorkoutSession>;
+  /**
+   * 삭제된 세션과 같은 `deletedAt`의 세트를 되살린다(T1 7.1절 복원). `status`는 그대로 둔다.
+   * 살아 있는 세션이면 그대로 돌려준다.
+   * - `IN_PROGRESS` 세션을 되살리는데 다른 진행 중 세션이 있음: `SessionAlreadyInProgressError`
+   * - 세션이 없음: `SessionNotFoundError`
+   */
+  restore(sessionId: UUID): Promise<WorkoutSession>;
+  /** 세션 + 세트 + 운동. 기본은 살아 있는 세션만 (T6 6장, S-12) */
+  getDetail(sessionId: UUID, options?: QueryOptions): Promise<SessionDetail | undefined>;
+}
