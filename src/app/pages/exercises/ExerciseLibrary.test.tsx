@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Outlet, type RouteObject } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
@@ -14,9 +14,13 @@ import { ExercisePickerRoute } from './ExerciseLibraryPage';
 // 시드 141개를 fake-indexeddb에 넣고 전부 그리는 시험이라 기본 5초로는 부족하다.
 vi.setConfig({ testTimeout: 20_000 });
 /** 다른 경로의 DB 변경이 useLiveQuery를 거쳐 화면에 반영되기를 기다리는 시간 */
-const LIVE_TIMEOUT = 5_000;
+const LIVE_TIMEOUT = 10_000;
+// 여러 시험 파일이 함께 돌면 화면을 다시 그리는 데 1초(findBy·waitFor 기본값)를 넘길 때가 있다.
+// 이 파일의 비동기 대기만 늘린다(vitest는 파일마다 모듈을 따로 읽는다).
+configure({ asyncUtilTimeout: LIVE_TIMEOUT });
 
 const SEED = seedExercises();
+const SHOULDER_SEEDS = SEED.filter((e) => e.primaryMuscle === 'SHOULDERS');
 const collator = new Intl.Collator('ko', { sensitivity: 'base', numeric: true });
 const sortedNames = (exercises: readonly Exercise[]) =>
   exercises.map((e) => e.name).sort(collator.compare);
@@ -68,6 +72,18 @@ const metaOf = (name: string) =>
 const toolbar = (group: '부위 필터' | '장비 필터') => screen.getByLabelText(group);
 const chip = (group: '부위 필터' | '장비 필터', name: string) =>
   within(toolbar(group)).getByRole('button', { name });
+/**
+ * 결과 머리줄("운동 N개")이 text가 될 때까지 기다린다.
+ * findByText는 실패할 때마다 문서 전체를 문자열로 찍어 오류를 만드는데, 행이 140개가 넘으면 이 비용 때문에
+ * 이벤트 루프가 막혀 useLiveQuery 갱신이 화면에 닿지 못한다. 여기서는 머리줄 텍스트만 비교한다.
+ */
+async function findCount(text: string, timeout = LIVE_TIMEOUT): Promise<HTMLElement> {
+  const header = () => document.querySelector<HTMLElement>('[aria-live="polite"]');
+  await waitFor(() => expect(header()?.textContent).toBe(text), { timeout });
+  const found = header();
+  if (!found) throw new Error('결과 머리줄이 없음');
+  return found;
+}
 /** 행이 많을 때 버튼은 텍스트로 찾는다 */
 const button = (label: string) => {
   const found = screen.getByText(label).closest('button');
@@ -81,7 +97,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
   it('AC-EX01-01 시드 개수와 이름 가나다순 목록을 보여 준다', async () => {
     await setup(['/exercises']);
 
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
     expect(rowNames()).toEqual(sortedNames(SEED));
   });
 
@@ -98,7 +114,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
       },
     });
 
-    expect(await screen.findByText(`운동 ${SEED.length + 1}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length + 1}개`)).toBeInTheDocument();
     expect(metaOf('풀업')).toBe('등 / 맨몸 / 횟수만');
     expect(metaOf('플랭크')).toBe('복근 / 맨몸 / 시간');
     expect(metaOf('바벨 벤치프레스')).toBe('가슴 / 바벨');
@@ -120,13 +136,14 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
       },
     });
 
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
     expect(screen.queryByText('싱글 레그 힙 쓰러스트')).not.toBeInTheDocument();
   });
 
   it('다른 화면에서 운동을 추가하면 useLiveQuery로 목록이 바로 바뀐다', async () => {
-    const { exercises } = await setup(['/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    // 다시 그리는 비용을 줄이려고 결과가 작은 어깨 필터로 들어간다.
+    const { exercises } = await setup(['/exercises?muscle=SHOULDERS']);
+    await findCount(`운동 ${SHOULDER_SEEDS.length}개`);
 
     await exercises.save({
       name: '케이블 Y 레이즈',
@@ -136,20 +153,19 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
       trackingType: 'WEIGHT_REPS',
     });
 
-    expect(
-      await screen.findByText(`운동 ${SEED.length + 1}개`, undefined, { timeout: LIVE_TIMEOUT }),
-    ).toBeInTheDocument();
+    expect(await findCount(`운동 ${SHOULDER_SEEDS.length + 1}개`)).toBeInTheDocument();
+    expect(within(list()).getByText('케이블 Y 레이즈')).toBeInTheDocument();
   });
 
   it('운동을 누르면 S-03으로, [+]를 누르면 S-04로 간다', async () => {
     const { router } = await setup(['/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
 
     fireEvent.click(screen.getByLabelText('운동 추가'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/exercises/new'));
 
     await router.navigate(-1);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
     fireEvent.click(row('풀업'));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/exercises/${seedId('풀업')}`),
@@ -166,7 +182,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
 
     fireEvent.click(button('다시 시도'));
 
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
     expect(seedAgain).toHaveBeenCalledTimes(1);
   });
 
@@ -181,7 +197,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
     expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
     fireEvent.click(button('다시 시도'));
 
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
     consoleError.mockRestore();
   });
 });
@@ -189,7 +205,7 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
 describe('S-02 부위 필터 (T3 4.6절)', () => {
   it('AC-EX02-01 가슴과 등을 고르면 주 부위가 가슴 또는 등인 운동만 보이고 URL이 replace된다', async () => {
     const { router } = await setup(['/routines', '/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
 
     fireEvent.click(chip('부위 필터', '가슴'));
     await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
@@ -211,7 +227,7 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
     await setup(['/exercises?muscle=CHEST,BACK']);
 
     const expected = SEED.filter((e) => e.primaryMuscle === 'CHEST' || e.primaryMuscle === 'BACK');
-    expect(await screen.findByText(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${expected.length}개`)).toBeInTheDocument();
     expect(rowNames()).toEqual(sortedNames(expected));
     expect(chip('부위 필터', '가슴')).toHaveAttribute('aria-pressed', 'true');
     expect(chip('부위 필터', '등')).toHaveAttribute('aria-pressed', 'true');
@@ -221,19 +237,19 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
   it('AC-EX02-02 보조 부위는 보지 않는다', async () => {
     await setup(['/exercises?muscle=TRICEPS']);
 
-    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'TRICEPS').length}개`);
+    await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'TRICEPS').length}개`);
     expect(within(list()).queryByText('바벨 벤치프레스')).not.toBeInTheDocument();
   });
 
   it('AC-EX02-03 마지막 칩을 해제하면 전체가 되고 URL에서 muscle이 빠진다', async () => {
     const { router } = await setup(['/exercises?muscle=CHEST']);
-    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+    await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
 
     fireEvent.click(chip('부위 필터', '가슴'));
 
     await waitFor(() => expect(search(router)).toBe(''));
     expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
   });
 
   it('AC-EX02-04 12개가 선택된 상태에서 남은 1개를 고르면 전체로 정규화한다', async () => {
@@ -260,14 +276,14 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
   it('잘못된 muscle 값(?muscle=FOO)은 무시하고 전체 목록을 보인다', async () => {
     const { router } = await setup(['/exercises?muscle=FOO']);
 
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
     expect(chip('부위 필터', '전체')).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(search(router)).toBe(''));
   });
 
   it('AC-EX02-06 S-03에 갔다가 뒤로 오면 필터가 그대로다', async () => {
     const { router } = await setup(['/exercises?muscle=CHEST']);
-    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+    await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
     fireEvent.click(row('바벨 벤치프레스'));
     await screen.findByRole('heading', { level: 1, name: '운동 상세' });
 
@@ -275,7 +291,7 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
 
     await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
     expect(
-      await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`),
+      await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`),
     ).toBeInTheDocument();
     expect(chip('부위 필터', '가슴')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -292,7 +308,7 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
 describe('S-02 장비 필터 (T3 5.6절)', () => {
   it('AC-EX03-01 덤벨을 고르면 덤벨 운동만 보이고 URL이 ?equipment=DUMBBELL이 된다', async () => {
     const { router } = await setup(['/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
 
     fireEvent.click(chip('장비 필터', '덤벨'));
 
@@ -303,7 +319,7 @@ describe('S-02 장비 필터 (T3 5.6절)', () => {
 
   it('AC-EX03-02 부위와 장비는 AND, 장비끼리는 OR', async () => {
     const { router } = await setup(['/exercises?muscle=CHEST']);
-    await screen.findByText(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+    await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
 
     fireEvent.click(chip('장비 필터', '바벨'));
     await waitFor(() => expect(search(router)).toBe('?muscle=CHEST&equipment=BARBELL'));
@@ -329,19 +345,19 @@ describe('S-02 장비 필터 (T3 5.6절)', () => {
     fireEvent.click(button('필터 초기화'));
 
     await waitFor(() => expect(search(router)).toBe(''));
-    expect(await screen.findByText(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
   });
 
   it('AC-EX03-04 유산소 기구는 머신에 든다', async () => {
     await setup(['/exercises?equipment=MACHINE']);
 
-    await screen.findByText(`운동 ${SEED.filter((e) => e.equipment === 'MACHINE').length}개`);
+    await findCount(`운동 ${SEED.filter((e) => e.equipment === 'MACHINE').length}개`);
     expect(within(list()).getByText('트레드밀 러닝')).toBeInTheDocument();
   });
 
   it('AC-EX03-05 조건이 없으면 필터 초기화 버튼이 없고, 조건이 있으면 보인다', async () => {
     await setup(['/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
     expect(screen.queryByText('필터 초기화')).not.toBeInTheDocument();
 
     fireEvent.click(chip('장비 필터', '바벨'));
@@ -397,7 +413,7 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
     const { router } = await setup(['/routines/new', '/routines/new/exercises'], {
       routes: pickerRoutes({ target: 'routine', onPick }),
     });
-    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+    await findCount(`운동 ${SEED.length}개 / 0개 선택됨`);
     expect(button('운동을 선택하세요')).toBeDisabled();
 
     fireEvent.click(checkbox('풀업'));
@@ -421,7 +437,7 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
     await setup(['/routines/new', '/routines/new/exercises'], {
       routes: pickerRoutes({ target: 'routine', onPick, excludedIds: [seedId('랫풀다운')] }),
     });
-    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+    await findCount(`운동 ${SEED.length}개 / 0개 선택됨`);
 
     const excluded = checkbox('랫풀다운');
     expect(excluded).toBeDisabled();
@@ -440,7 +456,7 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
     const { router } = await setup(['/routines/new', '/routines/new/exercises'], {
       routes: pickerRoutes({ target: 'routine', onPick: vi.fn() }),
     });
-    await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`);
+    await findCount(`운동 ${SEED.length}개 / 0개 선택됨`);
 
     fireEvent.click(checkbox('풀업'));
     fireEvent.click(chip('부위 필터', '가슴'));
@@ -454,38 +470,39 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
   it('확정 전에 삭제된 운동은 선택에서 빠진다', async () => {
     const onPick = vi.fn();
     let customId = '';
-    const { exercises } = await setup(['/routines/new', '/routines/new/exercises'], {
-      routes: pickerRoutes({ target: 'routine', onPick }),
-      before: async (repo) => {
-        customId = (
-          await repo.save({
-            name: '케이블 Y 레이즈',
-            primaryMuscle: 'SHOULDERS',
-            secondaryMuscles: [],
-            equipment: 'CABLE',
-            trackingType: 'WEIGHT_REPS',
-          })
-        ).id;
+    const shoulder = SHOULDER_SEEDS[0];
+    // 다시 그리는 비용을 줄이려고 결과가 작은 어깨 필터로 들어간다.
+    const { exercises } = await setup(
+      ['/routines/new', '/routines/new/exercises?muscle=SHOULDERS'],
+      {
+        routes: pickerRoutes({ target: 'routine', onPick }),
+        before: async (repo) => {
+          customId = (
+            await repo.save({
+              name: '케이블 Y 레이즈',
+              primaryMuscle: 'SHOULDERS',
+              secondaryMuscles: [],
+              equipment: 'CABLE',
+              trackingType: 'WEIGHT_REPS',
+            })
+          ).id;
+        },
       },
-    });
-    await screen.findByText(`운동 ${SEED.length + 1}개 / 0개 선택됨`);
+    );
+    await findCount(`운동 ${SHOULDER_SEEDS.length + 1}개 / 0개 선택됨`);
 
     fireEvent.click(checkbox('케이블 Y 레이즈'));
-    fireEvent.click(checkbox('풀업'));
+    fireEvent.click(checkbox(shoulder.name));
     await exercises.remove(customId);
 
-    expect(
-      await screen.findByText(`운동 ${SEED.length}개 / 1개 선택됨`, undefined, {
-        timeout: LIVE_TIMEOUT,
-      }),
-    ).toBeInTheDocument();
+    expect(await findCount(`운동 ${SHOULDER_SEEDS.length}개 / 1개 선택됨`)).toBeInTheDocument();
     fireEvent.click(button('1개 추가'));
-    expect(onPick).toHaveBeenCalledWith([seedId('풀업')]);
+    expect(onPick).toHaveBeenCalledWith([shoulder.id]);
   });
 
   it('앱 라우트의 선택 모드(루틴·세션)도 같은 목록을 그린다', async () => {
     await setup(['/routines/r-1/edit', '/routines/r-1/edit/exercises']);
-    expect(await screen.findByText(`운동 ${SEED.length}개 / 0개 선택됨`)).toBeInTheDocument();
+    expect(await findCount(`운동 ${SEED.length}개 / 0개 선택됨`)).toBeInTheDocument();
   });
 });
 
@@ -493,7 +510,7 @@ describe('S-02 360px 레이아웃', () => {
   it('목록과 필터가 화면 폭을 넘지 않게 줄어들고, 넘치는 칩과 이름은 가로 스크롤 없이 처리한다', async () => {
     setViewportWidth(360);
     const { container } = await setup(['/exercises']);
-    await screen.findByText(`운동 ${SEED.length}개`);
+    await findCount(`운동 ${SEED.length}개`);
 
     // 칩은 그룹 안에서만 가로 스크롤하고, 그룹은 남은 폭(minmax(0, 1fr))만 쓴다.
     for (const name of ['부위 필터', '장비 필터'] as const) {
