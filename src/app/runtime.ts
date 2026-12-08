@@ -1,5 +1,6 @@
 // 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리 (LC 2장, 6장)
 import { createDb, type FitnessDb } from '@/data/dexie/db';
+import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
 import type { LocalPrefs } from '@/domain/platform/localPrefs';
@@ -29,7 +30,7 @@ export interface AppRuntimeOptions
 }
 
 export function createAppRuntime(platform: Platform, options: AppRuntimeOptions = {}): AppRuntime {
-  const { db = createDb(), ...bootOptions } = options;
+  const { db = createDb(), ensureSeed: seed = () => ensureSeed(db), ...bootOptions } = options;
   const settings = new DexieSettingsRepository(db);
   const listeners = new Set<(event: BootEvent) => void>();
 
@@ -46,7 +47,8 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     db,
     settings,
     lifecycle,
-    boot: (emit) => bootstrap(emit, { ...bootOptions, db, settings, platform, lifecycle }),
+    boot: (emit) =>
+      bootstrap(emit, { ...bootOptions, ensureSeed: seed, db, settings, platform, lifecycle }),
     subscribe(listener) {
       listeners.add(listener);
       return () => {
