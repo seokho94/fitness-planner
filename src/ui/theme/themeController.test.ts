@@ -3,7 +3,11 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../../index.html?raw';
 import { App } from '@/app/App';
+import { createAppRuntime } from '@/app/runtime';
+import { createMemoryPrefs } from '@/domain/platform/localPrefs';
+import { createFakePlatform } from '@/platform/fake';
 import { THEME_COLOR } from '@/platform/web/systemUi';
+import { createTestDb } from '@/test/db';
 import {
   DARK_MEDIA_QUERY,
   THEME_STORAGE_KEY,
@@ -119,7 +123,11 @@ describe('index.html 인라인 스크립트 (첫 화면 깜빡임 방지)', () =
     observer.observe(html, { attributes: true, attributeFilter: ['class'] });
 
     const controller = startThemeController({ requestFrame: immediateFrame });
-    render(createElement(App));
+    const runtime = createAppRuntime(createFakePlatform(), {
+      db: createTestDb(),
+      prefs: createMemoryPrefs(),
+    });
+    render(createElement(App, { runtime }));
     await Promise.resolve();
     observer.disconnect();
 
