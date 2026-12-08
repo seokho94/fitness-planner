@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useRef, type KeyboardEvent } from 'react';
 import type { DayOfWeek, UUID } from '@/domain/types';
 import type { RoutineOption } from '@/state/useWeeklyPlan';
 import { BottomSheet } from '@/ui/components/common';
@@ -9,6 +9,8 @@ import { WEEKLY_PLAN_TEXTS as T } from './weeklyPlanTexts';
 
 /** 휴식 항목의 radio 값. 루틴 id(UUID)와 겹치지 않는다 */
 export const REST_VALUE = 'rest';
+
+const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 export interface AssignSheetProps {
   /** 연 요일. `null`이면 닫혀 있다 */
@@ -26,7 +28,8 @@ export interface AssignSheetProps {
 
 /**
  * 배정 시트 (T5 5.4절). 항목을 누르면 바로 저장하므로 radio 값은 바깥에서만 바꾼다.
- * 방향키로 포커스만 옮겨도 Radix가 값을 바꾸려 하므로 `onValueChange` 대신 누름(click)으로 고른다.
+ * Radix는 방향키로 포커스가 옮겨 가면 그 항목의 `click()`을 부른다. 방향키가 눌린 동안 생긴
+ * click은 무시해서 방향키는 포커스만 옮기고, 마우스·터치 누름과 Space로만 고른다.
  */
 export function AssignSheet({
   dayOfWeek,
@@ -39,6 +42,13 @@ export function AssignSheet({
   onEditRoutine,
 }: AssignSheetProps) {
   const baseId = useId();
+  const arrowKeyDown = useRef(false);
+  const onArrowKeyDown = (event: KeyboardEvent) => {
+    if (ARROW_KEYS.includes(event.key)) arrowKeyDown.current = true;
+  };
+  const onArrowKeyUp = (event: KeyboardEvent) => {
+    if (ARROW_KEYS.includes(event.key)) arrowKeyDown.current = false;
+  };
   const day = dayOfWeek ?? 1;
   const value = currentRoutineId ?? REST_VALUE;
   const items = [
@@ -79,6 +89,12 @@ export function AssignSheet({
         disabled={busy}
         aria-label={T.sheetTitle(day)}
         className="gap-0 divide-y"
+        onKeyDownCapture={onArrowKeyDown}
+        onKeyUpCapture={onArrowKeyUp}
+        onBlurCapture={(event) => {
+          // 키를 뗀 채 그룹을 벗어나면 keyup을 못 받을 수 있다
+          if (!event.currentTarget.contains(event.relatedTarget)) arrowKeyDown.current = false;
+        }}
       >
         {items.map((item) => {
           const id = `${baseId}-${item.value}`;
@@ -97,7 +113,10 @@ export function AssignSheet({
               <RadioGroupItem
                 id={id}
                 value={item.value}
-                onClick={() => onChoose(item.value === REST_VALUE ? null : item.value)}
+                onClick={() => {
+                  if (arrowKeyDown.current) return;
+                  onChoose(item.value === REST_VALUE ? null : item.value);
+                }}
               />
             </label>
           );

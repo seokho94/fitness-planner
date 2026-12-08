@@ -281,8 +281,8 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
   });
 
   it('RT04-AC-07 루틴을 삭제하면 그 루틴의 요일은 휴식이 된다', async () => {
-    await addPlan(db, 1, upperA);
-    await addPlan(db, 4, upperA);
+    const monday = await addPlan(db, 1, upperA);
+    const thursday = await addPlan(db, 4, upperA);
     const { repositories } = draw(db);
     await waitFor(async () => expect(await row('목')).toHaveTextContent('상체 A'));
 
@@ -290,6 +290,10 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
 
     await waitFor(async () => expect(await row('월')).toHaveTextContent('휴식'));
     expect(await row('목')).toHaveTextContent('휴식');
+    const deletedAt = (await db.routines.get(upperA))?.deletedAt;
+    expect(deletedAt).not.toBeNull();
+    expect((await db.weeklyPlans.get(monday.id))?.deletedAt).toBe(deletedAt);
+    expect((await db.weeklyPlans.get(thursday.id))?.deletedAt).toBe(deletedAt);
   });
 
   it('RT04-AC-08 변경 직후 실행 취소하면 이전 루틴으로 돌아온다', async () => {
@@ -353,6 +357,37 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
     await sheetClosed();
     expect(await db.weeklyPlans.get(plan.id)).toEqual(plan);
     expect(screen.queryByText('목요일에 상체 A를 배정했어요')).not.toBeInTheDocument();
+  });
+
+  it('방향키로 포커스만 옮기면 저장하지 않고, 누르거나 Space로 고르면 저장한다', async () => {
+    const { repositories } = draw(db);
+    const assign = vi.spyOn(repositories.weeklyPlans, 'assign');
+    const unassign = vi.spyOn(repositories.weeklyPlans, 'unassign');
+    const group = await openSheet('목');
+    const [first, second, third] = within(group).getAllByRole('radio');
+
+    act(() => first.focus());
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    act(() => second.focus());
+    fireEvent.keyDown(second, { key: 'ArrowDown' });
+    act(() => third.focus());
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(unassign).not.toHaveBeenCalled();
+    expect(screen.getByRole('radiogroup', { name: '목요일 루틴' })).toBeInTheDocument();
+    expect(third).toHaveFocus();
+
+    // 방향키를 떼고 Space(브라우저는 button의 click으로 보낸다)로 고른다
+    fireEvent.keyUp(third, { key: 'ArrowDown' });
+    act(() => second.focus());
+    fireEvent.keyDown(second, { key: ' ' });
+    fireEvent.keyUp(second, { key: ' ' });
+    fireEvent.click(second);
+
+    await sheetClosed();
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith(4, lowerA);
+    await waitFor(async () => expect(await row('목')).toHaveTextContent('하체 A'));
   });
 
   it('시트의 루틴 편집은 배정된 루틴의 S-06으로 가고, 휴식일이면 비활성이다', async () => {
