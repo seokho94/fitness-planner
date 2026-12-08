@@ -4,5 +4,7 @@ export * from './ensureSeed';
 export * from './entityStore';
 export * from './exerciseRepository';
 export * from './routineRepository';
+export * from './sessionRepository';
+export * from './setRepository';
 export * from './settingsRepository';
 export * from './weeklyPlanRepository';
