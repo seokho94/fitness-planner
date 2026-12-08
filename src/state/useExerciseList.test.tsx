@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
+import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
+import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { ExerciseInput } from '@/data/repositories/exerciseRepository';
 import { createTestDb } from '@/test/db';
@@ -23,7 +25,12 @@ const countOf = (result: ExerciseListResult) =>
 
 function setup(db: FitnessDb = createTestDb()) {
   const exercises = new DexieExerciseRepository(db);
-  const repositories: AppRepositories = { exercises, ensureSeed: () => Promise.resolve(0) };
+  const repositories: AppRepositories = {
+    exercises,
+    routines: new DexieRoutineRepository(db),
+    weeklyPlans: new DexieWeeklyPlanRepository(db),
+    ensureSeed: () => Promise.resolve(0),
+  };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <RepositoriesContext value={repositories}>{children}</RepositoriesContext>
   );

@@ -7,7 +7,7 @@ import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { Exercise } from '@/domain/types';
 import { createTestDb } from '@/test/db';
 import type { ScreenHandle } from '../../navigation/screenHandle';
-import { renderAt, resetViewport, setViewportWidth } from '../../testUtils';
+import { createTestRepositories, renderAt, resetViewport, setViewportWidth } from '../../testUtils';
 import type { ExercisePickerContext } from '../PlaceholderPage';
 import { ExercisePickerRoute } from './ExerciseLibraryPage';
 
@@ -50,7 +50,7 @@ async function setup(entries: string[], options: SetupOptions = {}) {
   const seedAgain = vi.fn(() => ensureSeed(db));
   const view = renderAt(entries, {
     routes: options.routes,
-    repositories: { exercises, ensureSeed: seedAgain },
+    repositories: createTestRepositories(db, { exercises, ensureSeed: seedAgain }),
   });
   return { ...view, db, exercises, seedAgain };
 }
@@ -78,7 +78,9 @@ const chip = (group: '부위 필터' | '장비 필터', name: string) =>
  * 이벤트 루프가 막혀 useLiveQuery 갱신이 화면에 닿지 못한다. 여기서는 머리줄 텍스트만 비교한다.
  */
 async function findCount(text: string, timeout = LIVE_TIMEOUT): Promise<HTMLElement> {
-  const header = () => document.querySelector<HTMLElement>('[aria-live="polite"]');
+  // 선택 모드는 부모 화면(S-06)의 알림 영역도 함께 있어 S-02 안에서 찾는다.
+  const header = () =>
+    document.querySelector<HTMLElement>('[data-screen="S-02"] [aria-live="polite"]');
   await waitFor(() => expect(header()?.textContent).toBe(text), { timeout });
   const found = header();
   if (!found) throw new Error('결과 머리줄이 없음');
@@ -119,7 +121,9 @@ describe('S-02 기본 운동 목록 (T3 3.6절)', () => {
     expect(metaOf('플랭크')).toBe('복근 / 맨몸 / 시간');
     expect(metaOf('바벨 벤치프레스')).toBe('가슴 / 바벨');
     expect(metaOf('케이블 Y 레이즈')).toBe('어깨 / 케이블 / 내 운동');
-    expect(rowNames()).toEqual([...SEED.map((e) => e.name), '케이블 Y 레이즈'].sort(collator.compare));
+    expect(rowNames()).toEqual(
+      [...SEED.map((e) => e.name), '케이블 Y 레이즈'].sort(collator.compare),
+    );
   });
 
   it('AC-EX01-05 삭제된 운동은 목록과 개수에 없다', async () => {
@@ -299,9 +303,7 @@ describe('S-02 부위 필터 (T3 4.6절)', () => {
   it('부위 칩 그룹에 "주 부위 기준으로 걸러요" 도움말을 연결한다', async () => {
     await setup(['/exercises']);
     expect(toolbar('부위 필터')).toHaveAccessibleDescription('주 부위 기준으로 걸러요');
-    expect(toolbar('장비 필터')).toHaveAccessibleDescription(
-      '유산소 기구는 머신에 있어요',
-    );
+    expect(toolbar('장비 필터')).toHaveAccessibleDescription('유산소 기구는 머신에 있어요');
   });
 });
 
@@ -501,7 +503,7 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
   });
 
   it('앱 라우트의 선택 모드(루틴·세션)도 같은 목록을 그린다', async () => {
-    await setup(['/routines/r-1/edit', '/routines/r-1/edit/exercises']);
+    await setup(['/routines/new', '/routines/new/exercises']);
     expect(await findCount(`운동 ${SEED.length}개 / 0개 선택됨`)).toBeInTheDocument();
   });
 });
@@ -526,9 +528,9 @@ describe('S-02 360px 레이아웃', () => {
     expect(within(link).getByText('바벨 벤치프레스')).toHaveClass('truncate');
     expect(link.querySelector('[data-slot="exercise-meta"]')).toHaveClass('truncate');
     // 고정 폭을 주는 인라인 스타일이 없다.
-    const fixedWidth = [...container.querySelectorAll<HTMLElement>('[data-screen="S-02"] *')].filter(
-      (el) => el.style.width !== '' || el.style.minWidth !== '',
-    );
+    const fixedWidth = [
+      ...container.querySelectorAll<HTMLElement>('[data-screen="S-02"] *'),
+    ].filter((el) => el.style.width !== '' || el.style.minWidth !== '');
     expect(fixedWidth).toEqual([]);
   });
 });
