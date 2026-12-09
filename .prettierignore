@@ -1,3 +1,6 @@
+test-results
+playwright-report
+blob-report
 dist
 coverage
 node_modules

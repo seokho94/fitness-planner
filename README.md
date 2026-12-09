@@ -27,6 +27,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm build` | 타입 검사 후 프로덕션 빌드(`dist/`) |
 | `pnpm preview` | 빌드 결과 미리보기 |
 | `pnpm test` | Vitest 단위 테스트 1회 실행 (`pnpm test:watch`로 감시 모드) |
+| `pnpm e2e` | Playwright E2E 테스트 (빌드 후 `vite preview`를 띄워 Desktop Chrome·모바일 360px에서 실행). 처음 한 번 `pnpm exec playwright install chromium` 필요 |
 | `pnpm lint` | ESLint 검사 |
 | `pnpm typecheck` | TypeScript 타입 검사(`tsc -b`) |
 | `pnpm format` | Prettier 포맷 적용 (`pnpm format:check`로 검사만) |
@@ -43,6 +44,7 @@ src/
   data/dexie/          Dexie 구현체
   platform/            Platform 인터페이스 (web/, capacitor/ 구현체)
   test/                테스트 셋업
+e2e/                   Playwright E2E 테스트 (support/: IndexedDB 초기화 fixture, 시간 고정 유틸)
 ```
 
 레이어 규칙은 [사전조사 종합 요약 4.2절](docs/1.architectur/pre-research-summary.md)을 따른다. 경로 별칭 `@/`는 `src/`를 가리킨다.
