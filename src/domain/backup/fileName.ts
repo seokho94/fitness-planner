@@ -10,3 +10,8 @@ function localStamp(exportedAt: Date): string {
 export function backupFileName(exportedAt: Date): string {
   return `fitness-planner-backup-${localStamp(exportedAt)}.json`;
 }
+
+/** 예: `fitness-planner-sets-20260924-211000.csv`, `fitness-planner-body-20260924-211000.csv` */
+export function csvFileName(target: 'sets' | 'body', exportedAt: Date): string {
+  return `fitness-planner-${target}-${localStamp(exportedAt)}.csv`;
+}

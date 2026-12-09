@@ -65,7 +65,7 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | F-WS-12 지난 세션 수정·삭제 | 완료 | S-12 `[...]` 수정 모드(시각·세트 수정·추가·삭제), 세션 삭제·실행 취소(session-edit-delete) |
 | F-ST-02 캘린더 보기 | 미구현 | S-11에 탭만 있고 "준비 중" 안내 |
 | F-ST-06 부위별 빈도 | 미구현 | `muscleFrequency()`와 차트 컴포넌트는 있으나 화면에서 쓰지 않는다 |
-| F-IO-03 CSV 내보내기 | 미구현 | S-16에서 버튼을 숨겼다 |
+| F-IO-03 CSV 내보내기 | 완료 | S-16 `CSV로 내보내기` 시트에서 운동 기록·체성분 중 하나를 골라 BOM 포함 CSV로 저장(csv-export) |
 | F-IO-05 병합 가져오기 | 미구현 | `ImportMode`가 `'overwrite'`뿐. S-16에서 병합 선택을 숨겼다 |
 
 C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖이다. 데이터 필드는 v1 스키마에 있다(명세 인덱스 3.2절).
@@ -90,7 +90,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 | 체성분 | 측정일은 shadcn Calendar 대신 `<input type="date">`. 저장 성공 토스트는 덮어쓸 때만 | body-measurement-form |
 | 체성분 | `composition` 요약은 계열마다 최근 값과 날짜를 따로 보인다. md 이상에서 선 끝 라벨 대신 범례 | body-trend-screen |
 | 가져오기 | settings `id`가 `SETTINGS_ID`와 다르면 무결성 오류. 레코드 오류가 있으면 파일 내부 규칙 검사를 건너뛴다. 필드 라벨 사전(`domain/backup/fieldLabels.ts`) 추가 | data-import |
-| 설정 | 병합 선택과 CSV 버튼 숨김. 화면을 떠날 때 기다리던 설정 값을 바로 저장. 오픈소스 라이선스는 주요 의존성 10개를 손으로 적었다 | settings-screen |
+| 설정 | 병합 선택 숨김. 화면을 떠날 때 기다리던 설정 값을 바로 저장. 오픈소스 라이선스는 주요 의존성 10개를 손으로 적었다 | settings-screen |
 | 접근성 | 보이는 글자와 다른 `aria-label` 4곳을 보이는 글자 + 화면 밖 안내로 바꿨다. 채운 버튼 hover 반투명 면을 없앴다 | [점검 결과](../4.issue/a11y-responsive-review.md) 2장 |
 
 ## 4. 완료가 아닌 완료 조건
@@ -121,7 +121,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 
 ### 6.1 기능
 
-- S 기능 6개: F-EX-04 검색 입력칸, F-WS-07, F-ST-02, F-ST-06, F-IO-03, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
+- S 기능 5개: F-EX-04 검색 입력칸, F-WS-07, F-ST-02, F-ST-06, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
 - 휴식 종료를 다른 화면에서 알리기(토스트·소리)와 알림 권한 요청 `ensureRestNotificationPermission` (rest-timer, platform-layer)
 - 차트 모바일 탭 고정 툴팁 (chart-components, stats-screen, exercise-history-screen)
 - 시간 입력을 두 칸으로 나눌지 결정 (workout-session-screen)

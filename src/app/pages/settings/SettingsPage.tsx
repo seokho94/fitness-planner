@@ -7,6 +7,7 @@ import { useDataManagement } from '@/state/useDataManagement';
 import { BusyButton } from '@/ui/components/common';
 import { PageHeader } from '../../layout/PageHeader';
 import { AppInfoRow } from './AppInfoRow';
+import { CsvExport } from './CsvExport';
 import { ImportBackup } from './ImportBackup';
 import { RestTimerSetting } from './RestTimerSetting';
 import { reminderStaleText, SETTINGS_TEXTS as T } from './settingsTexts';
@@ -82,6 +83,7 @@ export function SettingsPage() {
           >
             {T.exportJson}
           </BusyButton>
+          <CsvExport />
           <ImportBackup onExported={refreshLastBackup} />
         </Section>
 

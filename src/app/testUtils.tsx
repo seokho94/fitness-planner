@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom';
 import { exportBackup } from '@/data/backupService';
+import { exportCsv } from '@/data/csvExportService';
 import { readDeviceDataSummary } from '@/data/deviceDataSummary';
 import type { FitnessDb } from '@/data/dexie/db';
 import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
@@ -53,6 +54,7 @@ export function createTestDataManagement(
     settings: new DexieSettingsRepository(db),
     exportBackup: () =>
       exportBackup(db, { files: platform.files, appInfo: platform.appInfo, prefs }),
+    exportCsv: (target) => exportCsv(db, target, { files: platform.files }),
     prepareImport,
     applyImport: (backup) => applyImport(db, backup, 'overwrite'),
     readLastBackupAt: () => readLastBackupAt(prefs),

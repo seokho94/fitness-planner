@@ -1,4 +1,5 @@
 // S-16 설정·데이터 관리 문구 (T9 3.8~3.10절, 5장)
+import type { CsvTarget } from '@/domain/backup/csv';
 import type { ImportErrorAction } from '@/domain/backup/importErrors';
 import type { PersistenceStatus } from '@/platform/types';
 import type { ThemePreference } from '@/ui/theme/themeController';
@@ -22,6 +23,13 @@ export const SETTINGS_TEXTS = {
   reminderNever: '아직 백업하지 않았어요. 기기를 바꾸거나 앱을 지우면 기록이 사라져요',
   exportJson: 'JSON으로 내보내기',
   exportFailed: '내보내지 못했어요',
+  exportCsv: 'CSV로 내보내기',
+  csvSheetTitle: 'CSV로 내보내기',
+  csvTarget: '내보낼 기록',
+  csvNote: 'CSV는 스프레드시트에서 보는 용도예요. 백업·복원에는 JSON 파일을 쓰세요.',
+  csvExport: '내보내기',
+  csvSaved: 'CSV 파일을 저장했어요',
+  csvCancelled: '내보내기를 취소했어요',
   importBackup: '백업 파일 가져오기',
 
   storageSection: '저장소',
@@ -64,6 +72,12 @@ export const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[]
   { value: 'system', label: '시스템' },
   { value: 'light', label: '라이트' },
   { value: 'dark', label: '다크' },
+];
+
+/** CSV 대상 (T9 5.2절 `CSV 대상`, 6.1절). 기본값은 운동 기록 */
+export const CSV_TARGET_OPTIONS: readonly { value: CsvTarget; label: string }[] = [
+  { value: 'sets', label: '운동 기록' },
+  { value: 'body', label: '체성분' },
 ];
 
 /** 휴식 시간 프리셋 칩 (T9 5.2절) */
