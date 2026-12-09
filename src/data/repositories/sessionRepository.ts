@@ -6,6 +6,12 @@ export interface StartSessionInput {
   routineId: UUID | null;
 }
 
+/** `startedAt` 범위. `from`은 포함, `to`는 포함하지 않는다 */
+export interface StartedAtRange {
+  from: IsoDateTime;
+  to: IsoDateTime;
+}
+
 export interface InProgressSessions {
   /** 복구 대상. `startedAt`이 가장 늦은 진행 중 세션 */
   session: WorkoutSession;
@@ -48,6 +54,8 @@ export interface SessionRepository {
   start(input: StartSessionInput): Promise<WorkoutSession>;
   /** 살아 있는 진행 중 세션. 없으면 `null` */
   getInProgress(): Promise<InProgressSessions | null>;
+  /** `startedAt`이 범위 안인 살아 있는 `COMPLETED` 세션, `startedAt` 오름차순 (T5 1.2절 날짜의 완료) */
+  listCompleted(range: StartedAtRange): Promise<WorkoutSession[]>;
   /**
    * 운동마다 빈 미완료 세트 1개를 `exerciseOrder = 현재 최댓값 + 1, + 2, …`로 만든다(T6 4.2.2절).
    * - 세션이 살아 있는 진행 중이 아님: `SessionNotInProgressError`

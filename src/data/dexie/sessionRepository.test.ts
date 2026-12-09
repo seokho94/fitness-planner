@@ -496,4 +496,40 @@ describe('DexieSessionRepository (T1 7장, T6 4.1·4.2·4.6·4.7·6장)', () => 
       expect(detail?.sets).toHaveLength(1);
     });
   });
+
+  describe('listCompleted', () => {
+    it('범위 안 startedAt의 살아 있는 COMPLETED 세션만 startedAt 순서로 돌려준다 (T5 1.2절)', async () => {
+      await db.workoutSessions.bulkAdd([
+        session('0192d000-0000-7000-8000-000000000011', {
+          status: 'COMPLETED',
+          startedAt: '2026-10-07T10:00:00.000Z',
+        }),
+        session('0192d000-0000-7000-8000-000000000012', {
+          status: 'COMPLETED',
+          startedAt: '2026-10-07T00:00:00.000Z',
+        }),
+        // 끝 시각은 포함하지 않는다
+        session('0192d000-0000-7000-8000-000000000013', {
+          status: 'COMPLETED',
+          startedAt: '2026-10-08T00:00:00.000Z',
+        }),
+        session('0192d000-0000-7000-8000-000000000014', { startedAt: '2026-10-07T11:00:00.000Z' }),
+        session('0192d000-0000-7000-8000-000000000015', {
+          status: 'COMPLETED',
+          startedAt: '2026-10-07T12:00:00.000Z',
+          deletedAt: SEED_AT,
+        }),
+      ]);
+
+      const list = await repo.listCompleted({
+        from: '2026-10-07T00:00:00.000Z',
+        to: '2026-10-08T00:00:00.000Z',
+      });
+
+      expect(list.map((s) => s.id)).toEqual([
+        '0192d000-0000-7000-8000-000000000012',
+        '0192d000-0000-7000-8000-000000000011',
+      ]);
+    });
+  });
 });

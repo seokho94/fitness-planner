@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { BodyMeasurementRepository } from '@/data/repositories/bodyMeasurementRepository';
 import type { ExerciseRepository } from '@/data/repositories/exerciseRepository';
 import type { RoutineRepository } from '@/data/repositories/routineRepository';
 import type { SessionRepository } from '@/data/repositories/sessionRepository';
@@ -12,6 +13,7 @@ export interface AppRepositories {
   weeklyPlans: WeeklyPlanRepository;
   sessions: SessionRepository;
   sets: SetRepository;
+  bodyMeasurements: BodyMeasurementRepository;
   /** 빠진 기본 운동 다시 넣기(T3 3.5절 `다시 시도`) */
   ensureSeed: () => Promise<unknown>;
 }

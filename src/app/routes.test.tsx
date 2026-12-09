@@ -6,9 +6,12 @@ afterEach(() => {
   resetViewport();
 });
 
+// 홈 헤더는 오늘 날짜다(T5 6.1절)
+const HOME_TITLE = /^오늘 /;
+
 /** IA 2.1절 경로 표: [경로, 화면 ID, 헤더 제목] */
-const ROUTE_TABLE: Array<[string, string, string]> = [
-  ['/', 'S-01', '홈'],
+const ROUTE_TABLE: Array<[string, string, string | RegExp]> = [
+  ['/', 'S-01', HOME_TITLE],
   ['/exercises', 'S-02', '운동 라이브러리'],
   ['/workout/exercises', 'S-02', '운동 선택'],
   ['/routines/new/exercises', 'S-02', '운동 선택'],
@@ -79,7 +82,7 @@ describe('라우팅 (IA 2.1절)', () => {
   it('없는 경로는 /로 보낸다', async () => {
     const { router } = renderAt(['/no-such-page']);
 
-    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 });
@@ -195,7 +198,7 @@ describe('오버레이 스택과 Android 뒤로 (IA 2.4절)', () => {
     platform.backButton.press();
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     // 라우터 상태는 바로 바뀌지만 뒤로 핸들러는 홈을 다시 그린 뒤에야 새 경로로 다시 등록된다.
-    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
 
     platform.backButton.press();
     await waitFor(() => expect(platform.backButton.exited).toBe(true));

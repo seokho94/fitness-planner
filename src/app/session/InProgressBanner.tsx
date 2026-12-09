@@ -5,15 +5,22 @@ import { formatDate, formatTimer } from '@/domain/format';
 import type { UUID } from '@/domain/types';
 import type { InProgressSessionResult, SessionSummary } from '@/state/useInProgressSession';
 import { useRepositories } from '@/state/useRepositories';
-import { BusyButton, EmptyState, notify, RETRY_LABEL } from '@/ui/components/common';
+import {
+  BusyButton,
+  ConfirmDialog,
+  EmptyState,
+  notify,
+  RETRY_LABEL,
+} from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { SESSION_TEXTS } from './sessionTexts';
 import { useSessionClock } from './useSessionClock';
+import { useSessionConflict } from './useSessionConflict';
 
 const sessionName = (summary: SessionSummary) => summary.routineName ?? SESSION_TEXTS.emptySession;
 
 /**
- * 홈 블록 ① 진행 중 세션 배너 (T5 6.3.2절 #1, T6 4.7.1절 #1)와 정리 안내(T6 4.7.5절).
+ * 홈 블록 ① 진행 중 세션 배너와 세션 취소 (T5 6.3.2절 #1·#2, T6 4.7.1절 #1), 정리 안내(T6 4.7.5절).
  * 세션이 없으면 아무것도 그리지 않고, 조회에 실패하면 그 자리에 오류 상태를 보인다.
  */
 export function InProgressBanner({
@@ -43,7 +50,30 @@ export function InProgressBanner({
 
 function ResumeCard({ summary }: { summary: SessionSummary }) {
   const navigate = useNavigate();
+  const { sessions } = useRepositories();
+  const { handleConflict, conflictDialog } = useSessionConflict();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { elapsedSec, restSec } = useSessionClock(summary.session);
+
+  const undo = async (id: UUID): Promise<void> => {
+    try {
+      await sessions.restore(id);
+    } catch (error) {
+      // 그사이 다른 세션을 시작했으면 되살리지 않고 충돌 다이얼로그를 연다(IA 5.7절).
+      if (handleConflict(error)) return;
+      console.error('[session] 세션 취소 되돌리기 실패', error);
+      notify.error(SESSION_TEXTS.undoFailed, {
+        action: { label: RETRY_LABEL, onClick: () => undo(id) },
+      });
+    }
+  };
+
+  const cancel = async () => {
+    const { id } = summary.session;
+    await sessions.cancel(id);
+    notify.undoable(SESSION_TEXTS.cancelled, () => undo(id));
+  };
+
   return (
     <section
       aria-labelledby="in-progress-title"
@@ -70,6 +100,24 @@ function ResumeCard({ summary }: { summary: SessionSummary }) {
       <Button type="button" size="lg" className="w-full" onClick={() => void navigate('/workout')}>
         {SESSION_TEXTS.resume}
       </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start text-destructive"
+        onClick={() => setConfirmOpen(true)}
+      >
+        {SESSION_TEXTS.cancel}
+      </Button>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        tone="destructive"
+        title={SESSION_TEXTS.cancelTitle}
+        description={SESSION_TEXTS.cancelDescription(summary.completedSets)}
+        confirmLabel={SESSION_TEXTS.cancelConfirm}
+        onConfirm={cancel}
+      />
+      {conflictDialog}
     </section>
   );
 }

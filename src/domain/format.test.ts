@@ -7,6 +7,7 @@ import {
   formatDateRange,
   formatDelta,
   formatDuration,
+  formatMonthDay,
   formatMonthTitle,
   formatOneRepMax,
   formatRecentDate,
@@ -74,6 +75,11 @@ describe('날짜 형식 (IA 5.2절)', () => {
 
   it('다른 해는 연도를 붙인다', () => {
     expect(formatDate('2025-12-30', NOW)).toBe('2025년 12월 30일 (화)');
+  });
+
+  it('요일 없는 날짜는 올해면 연도를 빼고 다른 해면 붙인다 (T5 6.3.1절 최근 체중)', () => {
+    expect(formatMonthDay('2026-10-01', NOW)).toBe('10월 1일');
+    expect(formatMonthDay('2025-12-30', NOW)).toBe('2025년 12월 30일');
   });
 
   it('최근 날짜는 오늘·어제를 상대 표기한다', () => {

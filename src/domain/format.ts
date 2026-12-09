@@ -108,6 +108,12 @@ export function formatDate(value: DateInput, now: Date = new Date()): string {
   return format(date, pattern, { locale: ko });
 }
 
+/** 요일 없는 날짜(홈 최근 체중 `72.4 kg (10월 1일)`, T5 6.3.1절): 올해면 `10월 1일`, 다른 해면 `2025년 12월 30일` */
+export function formatMonthDay(value: DateInput, now: Date = new Date()): string {
+  const date = toDate(value);
+  return format(date, getYear(date) === getYear(now) ? 'M월 d일' : 'yyyy년 M월 d일');
+}
+
 /** 목록의 최근 날짜: 오늘·어제는 상대 표기, 그 외 기본 형식 */
 export function formatRecentDate(value: DateInput, now: Date = new Date()): string {
   const date = toDate(value);

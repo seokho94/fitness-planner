@@ -1,6 +1,7 @@
 // 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리 (LC 2장, 6장)
 import { createDb, type FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
+import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
 import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
@@ -49,6 +50,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     weeklyPlans: new DexieWeeklyPlanRepository(db),
     sessions,
     sets: new DexieSetRepository(db),
+    bodyMeasurements: new DexieBodyMeasurementRepository(db),
     ensureSeed: seed,
   };
   const recover =
