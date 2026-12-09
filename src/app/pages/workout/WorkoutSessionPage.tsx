@@ -1,13 +1,20 @@
-import { CircleAlertIcon, DumbbellIcon, PlusIcon } from 'lucide-react';
+import {
+  CircleAlertIcon,
+  DumbbellIcon,
+  EllipsisVerticalIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { formatTimer } from '@/domain/format';
 import { withObjectParticle } from '@/domain/routineFormat';
-import type { IsoDateTime, UUID, WorkoutSet } from '@/domain/types';
+import type { IsoDateTime, UUID, WorkoutSession, WorkoutSet } from '@/domain/types';
 import { useRepositories } from '@/state/useRepositories';
 import { useRestTimerStore } from '@/state/restTimerStore';
 import { useWorkoutSession, type ExerciseBlock } from '@/state/useWorkoutSession';
 import {
+  ConfirmDialog,
   EmptyState,
   LoadingRegion,
   notify,
@@ -15,15 +22,22 @@ import {
   RETRY_LABEL,
 } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/ui/components/ui/dropdown-menu';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import { PageHeader } from '../../layout/PageHeader';
 import { useOwnScreen } from '../../navigation/screenHandle';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
+import { handleSessionConflict } from '../../session/conflictRegistry';
 import type { ExercisePickerContext } from '../PlaceholderPage';
 import { ExerciseBlockCard } from './ExerciseBlockCard';
 import { RestIndicator, RestTimerSheet } from './RestTimerSheet';
 import { useRestTimer } from './useRestTimer';
-import { MAX_EXERCISES_PER_SESSION, WORKOUT_TEXTS } from './workoutTexts';
+import { FINISH_TEXTS, MAX_EXERCISES_PER_SESSION, WORKOUT_TEXTS } from './workoutTexts';
 
 const PICKER_PATH = '/workout/exercises';
 
@@ -47,8 +61,9 @@ export function WorkoutSessionPage() {
 
   // 진행 중 세션이 없으면 홈으로 대체 이동한다(T6 3.1절).
   const redirected = useRef(false);
+  const leaving = useRef(false);
   useEffect(() => {
-    if (result.status !== 'none' || redirected.current) return;
+    if (result.status !== 'none' || redirected.current || leaving.current) return;
     redirected.current = true;
     notify.info(WORKOUT_TEXTS.noSession);
     void navigate('/', { replace: true });
@@ -203,6 +218,57 @@ export function WorkoutSessionPage() {
     onFailureChange: (failed: boolean) => setFailed(set.id, failed),
   });
 
+  // 세션 종료·취소 (T6 4.6.3·4.6.4절). 저장이 끝나 진행 중 세션이 사라져도 "세션 없음" 이동은 하지 않는다.
+  const [endDialog, setEndDialog] = useState<'finish' | 'empty' | 'cancel' | null>(null);
+  const counts = useMemo(() => countSets(blocks), [blocks]);
+
+  const leave = (ended: WorkoutSession) => {
+    rest.clear();
+    if (ended.deletedAt === null) {
+      void navigate(`/workout/summary/${ended.id}`, { replace: true });
+      return;
+    }
+    void navigate('/', { replace: true });
+    // 그사이 새 세션을 시작했으면 되살리지 않고 IA 5.7절 다이얼로그를 띄운다.
+    notify.undoable(FINISH_TEXTS.deleted, async () => {
+      try {
+        await sessions.restore(ended.id);
+      } catch (error) {
+        if (!handleSessionConflict(error)) throw error;
+      }
+    });
+  };
+
+  /** 실패하면 오류를 다시 던진다. 다이얼로그에서 부르면 다이얼로그가 오류 상태가 된다 */
+  const end = async (run: (id: UUID) => Promise<WorkoutSession>) => {
+    if (!sessionId) return;
+    leaving.current = true;
+    try {
+      leave(await run(sessionId));
+    } catch (error) {
+      leaving.current = false;
+      throw error;
+    }
+  };
+  const finish = () => end((id) => sessions.finish(id));
+  const cancel = () => end((id) => sessions.cancel(id));
+
+  // 미완료 세트가 없으면 다이얼로그 없이 종료하고, 실패는 토스트로 알린다(T6 4.6.6절).
+  const finishNow = async () => {
+    try {
+      await finish();
+    } catch (error) {
+      notifySaveFailure(error, { onRetry: () => void finishNow(), onOpenSettings: openSettings });
+    }
+  };
+
+  const onFinish = () => {
+    if (!ready || failedSetIds.size > 0) return;
+    if (counts.completed === 0) setEndDialog('empty');
+    else if (counts.incomplete > 0) setEndDialog('finish');
+    else void finishNow();
+  };
+
   const hasUnsaved = failedSetIds.size > 0;
   const title = ready ? (ready.routineName ?? WORKOUT_TEXTS.emptySessionTitle) : defaultTitle;
   const full = (blocks?.length ?? 0) >= MAX_EXERCISES_PER_SESSION;
@@ -214,17 +280,31 @@ export function WorkoutSessionPage() {
         onBack={onBack}
         actions={
           ready && (
-            <div className="flex items-center gap-2 pr-2">
+            <div className="flex items-center gap-2 pr-1">
               <ElapsedTime startedAt={ready.session.startedAt} />
-              {/* 세션 종료 흐름(T6 4.6절)은 S8 작업에서 연결한다. */}
               <Button
                 type="button"
                 size="sm"
                 disabled={hasUnsaved}
                 aria-describedby={hasUnsaved ? 'workout-unsaved' : undefined}
+                onClick={onFinish}
               >
                 {WORKOUT_TEXTS.finish}
               </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label={WORKOUT_TEXTS.more}
+                  className="flex touch-target items-center justify-center rounded-md"
+                >
+                  <EllipsisVerticalIcon aria-hidden="true" className="size-6" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem variant="destructive" onSelect={() => setEndDialog('cancel')}>
+                    <Trash2Icon aria-hidden="true" />
+                    {FINISH_TEXTS.cancelMenu}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           )
         }
@@ -300,9 +380,47 @@ export function WorkoutSessionPage() {
         onNextSet={goToNextSet}
         onCloseAutoFocus={onRestSheetClosed}
       />
+      <ConfirmDialog
+        open={endDialog === 'finish'}
+        onOpenChange={(open) => !open && setEndDialog(null)}
+        title={FINISH_TEXTS.confirmTitle}
+        description={FINISH_TEXTS.confirmDescription(counts.incomplete)}
+        confirmLabel={FINISH_TEXTS.confirm}
+        onConfirm={finish}
+      />
+      <ConfirmDialog
+        open={endDialog === 'empty'}
+        onOpenChange={(open) => !open && setEndDialog(null)}
+        title={FINISH_TEXTS.emptyTitle}
+        description={FINISH_TEXTS.emptyDescription}
+        confirmLabel={FINISH_TEXTS.deleteSession}
+        tone="destructive"
+        onConfirm={finish}
+      />
+      <ConfirmDialog
+        open={endDialog === 'cancel'}
+        onOpenChange={(open) => !open && setEndDialog(null)}
+        title={FINISH_TEXTS.cancelTitle}
+        description={FINISH_TEXTS.cancelDescription}
+        confirmLabel={FINISH_TEXTS.deleteSession}
+        tone="destructive"
+        onConfirm={cancel}
+      />
       <Outlet context={pickerContext} />
     </section>
   );
+}
+
+function countSets(blocks: readonly ExerciseBlock[] | undefined) {
+  let completed = 0;
+  let incomplete = 0;
+  for (const block of blocks ?? []) {
+    for (const set of block.sets) {
+      if (set.isCompleted) completed += 1;
+      else incomplete += 1;
+    }
+  }
+  return { completed, incomplete };
 }
 
 function findNextSet(blocks: readonly ExerciseBlock[] | undefined) {

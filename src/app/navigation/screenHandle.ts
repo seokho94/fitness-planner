@@ -29,6 +29,8 @@ export interface ScreenHandle {
   parent?: (params: Params) => string;
   /** 이동 기록과 상관없이 항상 부모로 간다. S-08·S-10 → 홈 (IA 2.4절) */
   alwaysParent?: boolean;
+  /** `alwaysParent`일 때 부모로 replace 이동한다. S-10 뒤로 → 홈 replace (T6 3.3절) */
+  replaceToParent?: boolean;
 }
 
 export type ScreenMatch = UIMatch<unknown, ScreenHandle>;

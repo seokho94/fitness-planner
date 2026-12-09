@@ -10,6 +10,7 @@ import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
 import { RoutineListPage } from './pages/routines/RoutineListPage';
+import { SessionSummaryPage } from './pages/workout/SessionSummaryPage';
 import { WorkoutSessionPage } from './pages/workout/WorkoutSessionPage';
 
 function screen(handle: ScreenHandle): ScreenHandle {
@@ -45,7 +46,12 @@ export const routes: RouteObject[] = [
       {
         path: 'exercises',
         element: <ExerciseLibraryPage />,
-        handle: screen({ screen: 'S-02', title: '운동 라이브러리', tabBar: true, parent: toRoutines }),
+        handle: screen({
+          screen: 'S-02',
+          title: '운동 라이브러리',
+          tabBar: true,
+          parent: toRoutines,
+        }),
       },
       {
         path: 'exercises/new',
@@ -117,13 +123,14 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'workout/summary/:sessionId',
-        element: <PlaceholderPage />,
+        element: <SessionSummaryPage />,
         handle: screen({
           screen: 'S-10',
           title: '세션 요약',
           tabBar: false,
           parent: toHome,
           alwaysParent: true,
+          replaceToParent: true,
         }),
       },
       {

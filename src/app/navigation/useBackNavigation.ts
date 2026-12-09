@@ -19,11 +19,11 @@ export function useNavigateBack(): (match: ScreenMatch) => void {
 
   return useCallback(
     (match: ScreenMatch) => {
-      const { parent, alwaysParent } = match.handle;
+      const { parent, alwaysParent, replaceToParent } = match.handle;
       if (!parent) return;
       const to = parent(match.params);
       if (alwaysParent) {
-        void navigate(to);
+        void navigate(to, { replace: replaceToParent ?? false });
       } else if (hasAppHistory(location)) {
         void navigate(-1);
       } else {

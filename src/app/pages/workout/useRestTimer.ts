@@ -62,6 +62,8 @@ export interface RestTimerView {
   closeSheet(): void;
   /** 건너뛰기: `restTimerEndsAt=null`, 시트 닫기, 소리 없음(T6 5.2절) */
   skip(): Promise<void>;
+  /** 세션 종료·취소 뒤 표시 상태를 지우고 예약 알림을 취소한다(T6 4.6.3·4.6.4절) */
+  clear(): void;
 }
 
 /**
@@ -182,6 +184,13 @@ export function useRestTimer(
     }
   }, [sessionId, endsAt, sessions, notifier, onSaveFailure]);
 
+  const clear = useCallback(() => {
+    useRestTimerStore.getState().reset();
+    notifier.cancel().catch((error: unknown) => {
+      console.error('[rest] 휴식 알림 취소 실패', error);
+    });
+  }, [notifier]);
+
   return {
     endsAt,
     remainingSec,
@@ -191,5 +200,6 @@ export function useRestTimer(
     openSheet,
     closeSheet,
     skip,
+    clear,
   };
 }
