@@ -8,6 +8,7 @@ import { EmptyState, LoadingRegion, notify } from '@/ui/components/common';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import { PageHeader } from '../../layout/PageHeader';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
+import { ExerciseHistorySection } from './ExerciseHistorySection';
 import { ExerciseMoreMenu } from './ExerciseMoreMenu';
 import { EXERCISE_TEXTS as T } from './exerciseTexts';
 import { useExerciseDelete } from './useExerciseDelete';
@@ -15,7 +16,7 @@ import { useExerciseDelete } from './useExerciseDelete';
 const TITLE = '운동 상세';
 
 /**
- * S-03 운동 상세의 정보 영역 (T3 7.1절, IA 2.1절). 추이·기록 영역은 통계 작업에서 더한다.
+ * S-03 운동 상세 (T3 7.1절, IA 2.1절). 정보 영역 아래에 추이·기록 영역(T7 4.2절)을 둔다.
  * 사용자 정의 운동이면 헤더 `[...]`에 편집·삭제를 둔다. 기본 운동·삭제된 운동은 메뉴가 없다.
  */
 export function ExerciseDetailPage() {
@@ -100,6 +101,7 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack?: () 
           <dd>{TRACKING_TYPE_LABELS[exercise.trackingType]}</dd>
         </dl>
       </div>
+      <ExerciseHistorySection exercise={exercise} />
       {dialog}
     </section>
   );
