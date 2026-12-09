@@ -18,6 +18,33 @@ export const WORKOUT_TEXTS = {
   previousHeading: '지난 기록',
   firstRecord: '첫 기록',
   previousFailed: '지난 기록을 불러오지 못했어요',
+  more: '더보기',
+} as const;
+
+/** 세션 종료·취소 문구 (T6 4.6.1·4.6.4절, IA 5.4절) */
+export const FINISH_TEXTS = {
+  confirmTitle: '운동을 종료할까요?',
+  confirmDescription: (count: number) => `완료하지 않은 세트 ${count}개는 기록에서 빠져요.`,
+  confirm: '종료',
+  emptyTitle: '기록된 세트가 없어요',
+  emptyDescription: '완료한 세트가 없어 이 세션을 삭제합니다.',
+  deleteSession: '세션 삭제',
+  cancelMenu: '세션 취소',
+  cancelTitle: '세션을 취소할까요?',
+  cancelDescription: '이 세션의 기록이 모두 삭제돼요',
+  deleted: '세션을 삭제했어요',
+} as const;
+
+/** S-10 세션 요약 문구 (T6 3.3절, 4.6.2절) */
+export const SUMMARY_TEXTS = {
+  sessionDuration: '세션 시간',
+  volume: '볼륨',
+  totalReps: '총 횟수',
+  totalDuration: '총 운동 시간',
+  setCount: '세트 수',
+  metrics: '요약 지표',
+  byExercise: '운동별',
+  done: '완료',
 } as const;
 
 /** S-09 휴식 타이머 문구 (T6 3.2절, AN-6) */

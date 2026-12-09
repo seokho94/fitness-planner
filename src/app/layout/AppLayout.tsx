@@ -7,6 +7,7 @@ import { overlayStack } from '../navigation/overlayStack';
 import { useCurrentScreen } from '../navigation/screenHandle';
 import { useNavigateBack } from '../navigation/useBackNavigation';
 import { ActiveSessionBar } from '../session/ActiveSessionBar';
+import { SessionConflictHost } from '../session/SessionConflictHost';
 import { BottomTabBar, SideNav } from './NavLinks';
 import { ToasterSlot } from './slots';
 
@@ -64,6 +65,7 @@ export function AppLayout() {
       <ActiveSessionBar visible={showTabBar && screen?.handle.screen !== 'S-01'} />
       {showTabBar && <BottomTabBar />}
       <ToasterSlot aboveTabBar={showTabBar} />
+      <SessionConflictHost />
     </div>
   );
 }
