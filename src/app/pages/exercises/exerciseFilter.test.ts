@@ -10,6 +10,7 @@ import {
   withEquipments,
   withMuscles,
   withoutFilter,
+  withQuery,
 } from './exerciseFilter';
 
 const params = (search: string) => new URLSearchParams(search);
@@ -86,9 +87,29 @@ describe('파라미터 쓰기', () => {
   });
 });
 
+describe('검색어 q (T3 9장)', () => {
+  it('읽을 때 앞뒤 공백을 지우고 50자까지만 받는다', () => {
+    expect(readFilter(params(`q=${encodeURIComponent('  벤치 ')}`)).q).toBe('벤치');
+    expect([...readFilter(params(`q=${'가'.repeat(60)}`)).q]).toHaveLength(50);
+  });
+
+  it('쓸 때 공백뿐이면 q를 지우고, 다른 파라미터는 둔다', () => {
+    expect(toSearch(withQuery(params('muscle=CHEST'), '벤치')).startsWith('?muscle=CHEST&q=')).toBe(
+      true,
+    );
+    expect(readFilter(withQuery(params(''), ' 벤치 ')).q).toBe('벤치');
+    expect(toSearch(withQuery(params('muscle=CHEST&q=a'), '   '))).toBe('?muscle=CHEST');
+  });
+});
+
 describe('filterExercises (T3 2.3절)', () => {
   const list = [
-    exercise({ id: '1', name: '바벨 벤치프레스', primaryMuscle: 'CHEST', secondaryMuscles: ['TRICEPS'] }),
+    exercise({
+      id: '1',
+      name: '바벨 벤치프레스',
+      primaryMuscle: 'CHEST',
+      secondaryMuscles: ['TRICEPS'],
+    }),
     exercise({ id: '2', name: '덤벨 플라이', primaryMuscle: 'CHEST', equipment: 'DUMBBELL' }),
     exercise({ id: '3', name: '랫풀다운', primaryMuscle: 'BACK', equipment: 'CABLE' }),
     exercise({ id: '4', name: '케이블 푸시다운', primaryMuscle: 'TRICEPS', equipment: 'CABLE' }),
@@ -96,9 +117,9 @@ describe('filterExercises (T3 2.3절)', () => {
   const ids = (result: Exercise[]) => result.map((e) => e.id);
 
   it('부위끼리 OR, 주 부위만 본다', () => {
-    expect(ids(filterExercises(list, { muscles: ['CHEST', 'BACK'], equipments: [], q: '' }))).toEqual(
-      ['1', '2', '3'],
-    );
+    expect(
+      ids(filterExercises(list, { muscles: ['CHEST', 'BACK'], equipments: [], q: '' })),
+    ).toEqual(['1', '2', '3']);
     expect(ids(filterExercises(list, { muscles: ['TRICEPS'], equipments: [], q: '' }))).toEqual([
       '4',
     ]);
@@ -110,6 +131,24 @@ describe('filterExercises (T3 2.3절)', () => {
     ).toEqual(['2']);
     expect(ids(filterExercises(list, { muscles: [], equipments: [], q: '벤치 프레스' }))).toEqual([
       '1',
+    ]);
+  });
+
+  it('검색은 이름 부분 일치이고 영문 대소문자를 무시하며, 초성 검색은 하지 않는다', () => {
+    const named = [...list, exercise({ id: '5', name: 'Lat Pulldown', primaryMuscle: 'BACK' })];
+    const by = (q: string) => ids(filterExercises(named, { muscles: [], equipments: [], q }));
+    expect(by('풀다')).toEqual(['3']);
+    expect(by('LAT pull')).toEqual(['5']);
+    expect(by('ㄹㅍ')).toEqual([]);
+  });
+
+  it('검색어는 부위·장비 필터와 AND', () => {
+    expect(ids(filterExercises(list, { muscles: ['BACK'], equipments: [], q: '다운' }))).toEqual([
+      '3',
+    ]);
+    expect(ids(filterExercises(list, { muscles: [], equipments: ['CABLE'], q: '다운' }))).toEqual([
+      '3',
+      '4',
     ]);
   });
 });

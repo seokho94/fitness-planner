@@ -1,5 +1,5 @@
-import { ChevronRightIcon, UserRoundIcon } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChevronRightIcon, SearchIcon, UserRoundIcon, XIcon } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EQUIPMENTS, MUSCLE_GROUPS } from '@/domain/enums';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, TRACKING_TYPE_SHORT_LABELS } from '@/domain/labels';
@@ -8,8 +8,10 @@ import { useExerciseList } from '@/state/useExerciseList';
 import { useRepositories } from '@/state/useRepositories';
 import { EmptyState, FilterChipGroup, LoadingRegion } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
+import { Input } from '@/ui/components/ui/input';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import {
+  clampQuery,
   filterExercises,
   hasFilter,
   noResultsDescription,
@@ -19,6 +21,7 @@ import {
   withEquipments,
   withMuscles,
   withoutFilter,
+  withQuery,
 } from './exerciseFilter';
 
 export type ExerciseLibraryProps =
@@ -35,6 +38,8 @@ const MUSCLE_OPTIONS = MUSCLE_GROUPS.map((value) => ({ value, label: MUSCLE_LABE
 const EQUIPMENT_OPTIONS = EQUIPMENTS.map((value) => ({ value, label: EQUIPMENT_LABELS[value] }));
 const NO_IDS: readonly UUID[] = [];
 const SKELETON_ROWS = 6;
+/** 검색어를 URL에 쓰기 전 디바운스(T3 9장) */
+export const SEARCH_DEBOUNCE_MS = 200;
 
 /**
  * S-02 운동 라이브러리 (T3 3~5장). 둘러보기는 운동을 눌러 S-03으로 가고,
@@ -81,6 +86,15 @@ export function ExerciseLibrary(props: ExerciseLibraryProps) {
   const countText = ready ? `운동 ${visible.length}개` : '운동 –개';
 
   const resetFilter = () => replaceParams(withoutFilter(searchParams));
+  // 디바운스가 끝났을 때 그 사이 바뀐 필터를 덮어쓰지 않도록 최신 파라미터에 검색어를 쓴다.
+  const latestParams = useRef(searchParams);
+  useEffect(() => {
+    latestParams.current = searchParams;
+  }, [searchParams]);
+  const changeQuery = useCallback(
+    (text: string) => replaceParams(withQuery(latestParams.current, text)),
+    [replaceParams],
+  );
 
   const toggle = (id: UUID) => {
     setSelected((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
@@ -108,12 +122,26 @@ export function ExerciseLibrary(props: ExerciseLibraryProps) {
     );
   } else if (visible.length === 0) {
     body = (
-      <EmptyState
-        variant="no-results"
-        title="조건에 맞는 운동이 없어요"
-        description={noResultsDescription(filter)}
-        action={{ label: '필터 초기화', onClick: resetFilter }}
-      />
+      <>
+        <EmptyState
+          variant="no-results"
+          title="조건에 맞는 운동이 없어요"
+          description={noResultsDescription(filter)}
+          action={{ label: '필터 초기화', onClick: resetFilter }}
+        />
+        {/* 찾는 운동이 없으면 직접 만들도록 S-04로 안내한다. 선택 모드는 [+]가 없어 둘러보기에서만(T3 3.2.2절 #1) */}
+        {mode === 'browse' && filter.q !== '' && (
+          <p className="px-4 text-center text-sm text-muted-foreground">
+            찾는 운동이 없나요?{' '}
+            <Link
+              to="/exercises/new"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              새 운동 만들기
+            </Link>
+          </p>
+        )}
+      </>
     );
   } else {
     body = (
@@ -138,6 +166,7 @@ export function ExerciseLibrary(props: ExerciseLibraryProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex min-w-0 flex-col gap-1 border-b px-4 py-2">
+        <SearchField query={filter.q} onChange={changeQuery} />
         <FilterRow label="부위" count={filter.muscles.length}>
           <FilterChipGroup
             label="부위 필터"
@@ -186,6 +215,78 @@ export function ExerciseLibrary(props: ExerciseLibraryProps) {
             {pickedIds.length === 0 ? '운동을 선택하세요' : `${pickedIds.length}개 추가`}
           </Button>
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * 운동 이름 검색 입력칸(T3 9장). 입력은 바로 보이고, URL `?q=`에는 200ms 디바운스 뒤 replace로 쓴다.
+ * `필터 초기화`처럼 URL의 검색어가 밖에서 바뀌면 입력칸도 따라간다.
+ */
+function SearchField({ query, onChange }: { query: string; onChange: (text: string) => void }) {
+  const [text, setText] = useState(query);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // 마지막으로 URL에 쓴(또는 URL에서 받은) 검색어. 같은 값이 돌아오면 입력칸을 덮어쓰지 않는다.
+  const synced = useRef(query);
+
+  useEffect(() => {
+    if (query === synced.current) return;
+    synced.current = query;
+    clearTimeout(timer.current);
+    setText(query);
+  }, [query]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const commit = (value: string) => {
+    synced.current = value.trim();
+    onChange(value);
+  };
+
+  const change = (value: string) => {
+    const next = clampQuery(value);
+    setText(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => commit(next), SEARCH_DEBOUNCE_MS);
+  };
+
+  const clear = () => {
+    clearTimeout(timer.current);
+    setText('');
+    commit('');
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div className="relative min-w-0 py-1">
+      <SearchIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        ref={inputRef}
+        type="search"
+        aria-label="운동 이름 검색"
+        placeholder="운동 이름 검색"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={text}
+        onChange={(event) => change(event.target.value)}
+        className="px-10 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {text !== '' && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="검색어 지우기"
+          className="absolute top-1/2 right-0 -translate-y-1/2"
+          onClick={clear}
+        >
+          <XIcon aria-hidden="true" />
+        </Button>
       )}
     </div>
   );

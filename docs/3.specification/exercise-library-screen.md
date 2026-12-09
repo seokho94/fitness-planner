@@ -21,7 +21,7 @@
 | 항목 | 구현 |
 | --- | --- |
 | 목록 | 이름 가나다순(Repository `list()`). 1줄 이름(말줄임), 2줄 `주 부위 / 장비`. `REPS_ONLY`·`DURATION`은 `/ 횟수만`·`/ 시간`, 사용자 정의 운동은 `/ 내 운동`(`UserRound` 아이콘) |
-| 필터 | 부위 13개·장비 8개 `FilterChipGroup type='multiple' allLabel='전체'`. 주 부위만 보고, 그룹 안 OR·그룹 사이 AND. 검색어 `q`가 URL에 있으면 함께 거른다(입력칸은 F-EX-04 작업) |
+| 필터 | 부위 13개·장비 8개 `FilterChipGroup type='multiple' allLabel='전체'`. 주 부위만 보고, 그룹 안 OR·그룹 사이 AND. 검색어 `q`와도 AND로 거른다(검색은 [운동 이름 검색](exercise-search.md)) |
 | URL | 칩을 누르면 `navigate({ search }, { replace: true })`. 쉼표는 `%2C`로 바꾸지 않고 `?muscle=CHEST,BACK`으로 쓴다. 모두 고르면 파라미터를 지운다 |
 | 잘못된 파라미터 | 모르는 값·소문자는 버리고 중복 제거·표 순서 정렬. 값이 바뀌면 URL을 replace로 고친다. 토스트 없음 |
 | 필터 초기화 | 조건이 있고 결과가 1개 이상이면 결과 머리줄에 보인다. 빈 결과에서는 `EmptyState`의 버튼만 보인다. `muscle`·`equipment`·`q`를 모두 지운다 |
@@ -54,4 +54,4 @@
 
 - `npm test`(54파일 797건), `npm run lint`, `npm run build`(tsc 포함)를 직접 돌려 통과를 확인했다.
 - jsdom은 레이아웃을 계산하지 않아 360px 가로 스크롤 없음은 클래스·인라인 폭으로만 확인했다. 실제 브라우저 360px 확인이 필요하다.
-- 검색 입력칸(F-EX-04)은 S 항목 작업에서 넣는다.
+- 검색 입력칸(F-EX-04)은 FP-82에서 넣었다([운동 이름 검색](exercise-search.md)).
