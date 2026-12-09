@@ -39,7 +39,7 @@ describe('App', () => {
 
   it('부트가 끝나면 브라우저 라우터로 시작 화면(S-01 홈)을 그린다', async () => {
     launch();
-    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^오늘 / })).toBeInTheDocument();
   });
 
   it('세트를 입력한 뒤 새로고침하면 홈에 이어하기 배너가 보이고, 누르면 입력한 값이 그대로 있다', async () => {

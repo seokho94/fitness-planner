@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom';
 import type { FitnessDb } from '@/data/dexie/db';
+import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
 import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
@@ -25,6 +26,7 @@ export function createTestRepositories(
     weeklyPlans: new DexieWeeklyPlanRepository(db),
     sessions: new DexieSessionRepository(db),
     sets: new DexieSetRepository(db),
+    bodyMeasurements: new DexieBodyMeasurementRepository(db),
     ensureSeed: () => Promise.resolve(0),
     ...overrides,
   };

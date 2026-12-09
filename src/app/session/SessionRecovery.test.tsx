@@ -111,7 +111,7 @@ describe('F-WS-11 진행 중 세션 복구 (T6 4.7.6절)', () => {
     expect(within(region).getByText('상체 A')).toBeInTheDocument();
     expect(within(region).getByText('완료 0 / 3세트')).toBeInTheDocument();
     expect(within(region).getByRole('button', { name: '이어하기' })).toBeEnabled();
-    expect(emptyStart()).toBeDisabled();
+    expect(await screen.findByRole('button', { name: '빈 세션으로 시작' })).toBeDisabled();
     expect(emptyStart()).toHaveAccessibleDescription('진행 중인 운동이 있어요');
   });
 
@@ -251,7 +251,7 @@ describe('F-WS-11 진행 중 세션 복구 (T6 4.7.6절)', () => {
 
     expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
-    expect(emptyStart()).toBeDisabled();
+    expect(await screen.findByRole('button', { name: '빈 세션으로 시작' })).toBeDisabled();
   });
 
   it('조회 실패 뒤 다시 시도가 성공하면 홈이 정상 상태로 돌아온다', async () => {

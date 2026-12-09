@@ -8,6 +8,16 @@ export const SESSION_TEXTS = {
   completed: (done: number, total: number) => `완료 ${done} / ${total}세트`,
   resume: '이어하기',
   barLabel: (name: string) => `진행 중인 운동 ${name}, 이어하기`,
+  /** 세션 취소 (T5 6.3.2절 #2) */
+  cancel: '세션 취소',
+  cancelTitle: '진행 중인 운동을 취소할까요?',
+  cancelDescription: (done: number) =>
+    done > 0
+      ? `이 세션의 기록이 모두 삭제돼요. 완료한 세트 ${done}개도 함께 삭제돼요.`
+      : '이 세션의 기록이 모두 삭제돼요.',
+  cancelConfirm: '세션 삭제',
+  cancelled: '세션을 삭제했어요',
+  undoFailed: '되돌리지 못했어요',
   /** 시작 버튼 비활성 사유 (T5 6.3.2절 #3) */
   startBlocked: '진행 중인 운동이 있어요',
   startEmpty: '빈 세션으로 시작',

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
+import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
 import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
@@ -33,6 +34,7 @@ function setup(db: FitnessDb = createTestDb()) {
     weeklyPlans: new DexieWeeklyPlanRepository(db),
     sessions: new DexieSessionRepository(db),
     sets: new DexieSetRepository(db),
+    bodyMeasurements: new DexieBodyMeasurementRepository(db),
     ensureSeed: () => Promise.resolve(0),
   };
   const wrapper = ({ children }: { children: ReactNode }) => (

@@ -21,6 +21,7 @@ import type {
   RemovedExercise,
   SessionDetail,
   SessionRepository,
+  StartedAtRange,
   StartSessionInput,
 } from '../repositories/sessionRepository';
 import type { FitnessDb } from './db';
@@ -91,6 +92,15 @@ export class DexieSessionRepository implements SessionRepository {
       const [session, ...others] = await this.listInProgress();
       return session ? { session, others } : null;
     });
+  }
+
+  listCompleted({ from, to }: StartedAtRange): Promise<WorkoutSession[]> {
+    // startedAt은 모두 UTC ISO(`…Z`)라 문자열 순서가 시각 순서와 같다.
+    return this.db.workoutSessions
+      .where('startedAt')
+      .between(from, to, true, false)
+      .filter((session) => isAlive(session) && session.status === 'COMPLETED')
+      .toArray();
   }
 
   addExercises(sessionId: UUID, exerciseIds: readonly UUID[]): Promise<AddExercisesResult> {

@@ -420,7 +420,8 @@ describe('F-WS-03 세트 기록 (T6 4.3.5절)', () => {
     typeInto(reps, '0');
 
     await waitFor(async () => expect((await liveSets(repositories))[0]?.reps).toBeNull());
-    expect(reps).toHaveValue('');
+    // 입력칸은 DB 변경이 useLiveQuery로 돌아온 뒤 다시 그려진다
+    await waitFor(() => expect(reps).toHaveValue(''));
     fireEvent.click(check(`${PULLUP} 1세트`));
     expect(await screen.findByText('횟수를 1 이상 입력해 주세요')).toBeInTheDocument();
     expect((await liveSets(repositories))[0]?.isCompleted).toBe(false);

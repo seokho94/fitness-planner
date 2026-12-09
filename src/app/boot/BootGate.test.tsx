@@ -21,8 +21,10 @@ import {
 } from './bootTexts';
 
 const quotaError = () => new DOMException('공간 없음', 'QuotaExceededError');
-const heading = (name: string) => screen.getByRole('heading', { level: 1, name });
-const findHeading = (name: string) => screen.findByRole('heading', { level: 1, name });
+const heading = (name: string | RegExp) => screen.getByRole('heading', { level: 1, name });
+// 실제 홈(S-01) 헤더는 오늘 날짜다(T5 6.1절)
+const HOME_TITLE = /^오늘 /;
+const findHeading = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name });
 
 let env: TestDbEnv;
 let platform: FakePlatform;
@@ -59,7 +61,7 @@ describe('App 부트 (LC 2장)', () => {
     const runtime = renderApp();
 
     expect(screen.getByTestId('boot-splash')).toBeInTheDocument();
-    expect(await findHeading('홈')).toBeInTheDocument();
+    expect(await findHeading(HOME_TITLE)).toBeInTheDocument();
     expect(screen.queryByTestId('boot-splash')).not.toBeInTheDocument();
     expect(await runtime.db.settings.count()).toBe(1);
     expect(platform.systemUi.splashHidden).toBe(true);
@@ -68,7 +70,7 @@ describe('App 부트 (LC 2장)', () => {
   it('AC-LC-2: 빠르게 끝나는 부트에서는 "불러오는 중..."이 보이지 않는다', async () => {
     renderApp();
     expect(screen.queryByText(SPLASH_MESSAGES.loading)).not.toBeInTheDocument();
-    await findHeading('홈');
+    await findHeading(HOME_TITLE);
     expect(screen.queryByText(SPLASH_MESSAGES.loading)).not.toBeInTheDocument();
   });
 
@@ -85,7 +87,7 @@ describe('App 부트 (LC 2장)', () => {
     expect(screen.getByRole('button', { name: BOOT_ACTIONS.retry })).toBeEnabled();
     expect(screen.queryByRole('button', { name: BOOT_ACTIONS.export })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: '홈' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: HOME_TITLE })).not.toBeInTheDocument();
   });
 
   it('db.open이 10초 안에 끝나지 않으면 화면 B "응답 없음" 변형이 보인다', async () => {
@@ -124,7 +126,7 @@ describe('App 부트 (LC 2장)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: BOOT_ACTIONS.continue }));
 
-    expect(await findHeading('홈')).toBeInTheDocument();
+    expect(await findHeading(HOME_TITLE)).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: STORAGE_WARNING_TEXT.title }),
     ).not.toBeInTheDocument();
@@ -139,13 +141,13 @@ describe('App 부트 (LC 2장)', () => {
       </PlatformProvider>,
     );
 
-    expect(await findHeading('홈')).toBeInTheDocument();
+    expect(await findHeading(HOME_TITLE)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it("LC 5.5절 versionchange: 다른 탭이 새 버전으로 열면 사용 중이던 탭은 화면 D'로 바뀐다", async () => {
     const runtime = renderApp();
-    await findHeading('홈');
+    await findHeading(HOME_TITLE);
 
     const newDb = env.open({
       versions: [...SCHEMA_VERSIONS, { version: 2, stores: { routines: 'id, name, updatedAt' } }],
@@ -162,7 +164,7 @@ describe('App 부트 (LC 2장)', () => {
     expect(runtime.db.isOpen()).toBe(false);
     expect(otherEvents.at(-1)).toEqual({ type: 'ready', warnings: [] });
     expect(screen.getByRole('button', { name: BOOT_ACTIONS.reload })).toBeEnabled();
-    expect(screen.queryByRole('heading', { name: '홈' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: HOME_TITLE })).not.toBeInTheDocument();
   });
 
   it('LC 5.5절 blocked: 이전 연결이 닫지 않으면 화면 D, 닫으면 새로고침 없이 홈으로 간다', async () => {
@@ -189,12 +191,12 @@ describe('App 부트 (LC 2장)', () => {
     expect(screen.queryByRole('button', { name: BOOT_ACTIONS.export })).not.toBeInTheDocument();
 
     raw.close();
-    expect(await findHeading('홈')).toBeInTheDocument();
+    expect(await findHeading(HOME_TITLE)).toBeInTheDocument();
   });
 
   it('복귀 때 DB를 다시 열지 못하면 화면 B가 보인다', async () => {
     const runtime = renderApp();
-    await findHeading('홈');
+    await findHeading(HOME_TITLE);
 
     runtime.db.close();
     vi.spyOn(runtime.db, 'open').mockRejectedValue(new Error('열기 실패'));
