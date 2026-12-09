@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type { BackupExportOutcome } from '@/data/backupService';
 import type { DeviceDataSummary } from '@/data/deviceDataSummary';
+import type { ImportMode, ImportResult } from '@/data/importService';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
 import type { ValidatedBackup } from '@/domain/backup/importValidation';
 import type { IsoDateTime } from '@/domain/types';
@@ -13,7 +14,7 @@ export interface DataManagement {
   /** 가져오기 2~6단계. DB를 바꾸지 않고, 실패하면 ImportError를 던진다 */
   prepareImport: (file: Pick<Blob, 'size' | 'text'>) => Promise<ValidatedBackup>;
   /** 가져오기 8단계와 데이터 쪽 마무리. 실패하면 ImportError를 던진다 */
-  applyImport: (backup: ValidatedBackup) => Promise<void>;
+  applyImport: (backup: ValidatedBackup, mode: ImportMode) => Promise<ImportResult>;
   /** `fp.lastBackupAt`. 없거나 형식이 틀리면 null */
   readLastBackupAt: () => IsoDateTime | null;
   readDeviceSummary: () => Promise<DeviceDataSummary>;

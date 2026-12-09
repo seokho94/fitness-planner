@@ -1,7 +1,8 @@
 import { CheckIcon, CircleAlertIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DeviceDataSummary } from '@/data/deviceDataSummary';
+import type { ImportMode } from '@/data/importService';
 import {
   hiddenIssuesText,
   ImportError,
@@ -17,16 +18,28 @@ import { usePlatform } from '@/platform/usePlatform';
 import { useDataManagement } from '@/state/useDataManagement';
 import { BottomSheet, BusyButton, ConfirmDialog, notify } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/components/ui/toggle-group';
 import { finishImport } from '../../backup/backupImport';
-import { IMPORT_ACTION_LABELS, SETTINGS_TEXTS as T, truncateFileName } from './settingsTexts';
+import {
+  IMPORT_ACTION_LABELS,
+  IMPORT_MODE_OPTIONS,
+  SETTINGS_TEXTS as T,
+  truncateFileName,
+} from './settingsTexts';
 import { useBackupExport } from './useBackupExport';
 
 type Step =
   | { kind: 'idle' }
   | { kind: 'checking' }
-  | { kind: 'preview'; backup: ValidatedBackup; fileName: string }
+  | { kind: 'preview'; backup: ValidatedBackup; fileName: string; mode: ImportMode; busy: boolean }
   | { kind: 'confirm'; backup: ValidatedBackup; fileName: string; summary: DeviceDataSummary }
-  | { kind: 'error'; error: ImportError; backup: ValidatedBackup | null; busy: boolean };
+  | {
+      kind: 'error';
+      error: ImportError;
+      backup: ValidatedBackup | null;
+      mode: ImportMode;
+      busy: boolean;
+    };
 
 const count = (n: number) => n.toLocaleString('ko-KR');
 
@@ -38,9 +51,8 @@ function toImportError(error: unknown, fallback: ImportErrorCode): ImportError {
 }
 
 /**
- * `백업 파일 가져오기` (T9 3장, 5.1절 #9). 파일 선택 → 검증(시트 busy) → 미리보기(3.10절 A)
- * → 덮어쓰기 확인(3.9절, B) → 쓰기 → 홈으로 replace. 실패는 오류 시트(3.8절, C~E).
- * 병합(F-IO-05)이 아직 없으므로 방식 선택 영역을 숨기고 덮어쓰기로 동작한다(T9 0장).
+ * `백업 파일 가져오기` (T9 3장, 5.1절 #9). 파일 선택 → 검증(시트 busy) → 미리보기·방식 선택(3.10절 A)
+ * → 병합은 바로 쓰기, 덮어쓰기는 확인(3.9절, B) 뒤 쓰기 → 홈으로 replace. 실패는 오류 시트(3.8절, C~E).
  */
 export function ImportBackup({ onExported }: { onExported: () => void }) {
   const platform = usePlatform();
@@ -61,6 +73,7 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
         kind: 'error',
         error: toImportError(error, 'NOT_JSON'),
         backup: null,
+        mode: 'merge',
         busy: false,
       });
       return;
@@ -69,12 +82,14 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
     setStep({ kind: 'checking' });
     try {
       const backup = await data.prepareImport(file);
-      setStep({ kind: 'preview', backup, fileName: file.name });
+      // 기본값은 병합 (T9 3.10절 A #3)
+      setStep({ kind: 'preview', backup, fileName: file.name, mode: 'merge', busy: false });
     } catch (error) {
       setStep({
         kind: 'error',
         error: toImportError(error, 'NOT_JSON'),
         backup: null,
+        mode: 'merge',
         busy: false,
       });
     }
@@ -92,15 +107,33 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
     setStep({ kind: 'confirm', backup, fileName, summary });
   };
 
-  /** 쓰기. 성공하면 홈으로, 실패하면 오류 시트 */
-  const apply = async (backup: ValidatedBackup) => {
+  /** 쓰기. 성공하면 홈으로, 실패하면 오류 시트. 병합의 진행 중 세션 검사도 여기서 SESSION_IN_PROGRESS로 온다 */
+  const apply = async (backup: ValidatedBackup, mode: ImportMode) => {
+    let result;
     try {
-      await data.applyImport(backup);
+      result = await data.applyImport(backup, mode);
     } catch (error) {
-      setStep({ kind: 'error', error: toImportError(error, 'WRITE_FAILED'), backup, busy: false });
+      setStep({
+        kind: 'error',
+        error: toImportError(error, 'WRITE_FAILED'),
+        backup,
+        mode,
+        busy: false,
+      });
       return;
     }
-    finishImport(navigate);
+    finishImport(navigate, result);
+  };
+
+  /** `가져오기`: 병합은 바로 쓰고(시트 busy), 덮어쓰기는 확인 다이얼로그를 연다 (T9 3.10절 A) */
+  const confirmPreview = async () => {
+    if (step.kind !== 'preview' || step.busy) return;
+    if (step.mode === 'overwrite') {
+      await openConfirm(step.backup, step.fileName);
+      return;
+    }
+    setStep({ ...step, busy: true });
+    await apply(step.backup, 'merge');
   };
 
   const runAction = async (action: ImportErrorAction) => {
@@ -129,7 +162,7 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
       case 'retry':
         if (!step.backup) return;
         setStep({ ...step, busy: true });
-        await apply(step.backup);
+        await apply(step.backup, step.mode);
     }
   };
 
@@ -160,20 +193,29 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
         open={step.kind === 'preview'}
         onOpenChange={(open) => !open && close()}
         title={T.importSheetTitle}
+        busy={step.kind === 'preview' && step.busy}
         footer={
           step.kind === 'preview' && (
             <>
-              <Button type="button" variant="outline" onClick={close}>
+              <Button type="button" variant="outline" disabled={step.busy} onClick={close}>
                 {T.cancel}
               </Button>
-              <Button type="button" onClick={() => void openConfirm(step.backup, step.fileName)}>
+              <BusyButton type="button" busy={step.busy} onClick={() => void confirmPreview()}>
                 {T.importStart}
-              </Button>
+              </BusyButton>
             </>
           )
         }
       >
-        {step.kind === 'preview' && <ImportPreview backup={step.backup} fileName={step.fileName} />}
+        {step.kind === 'preview' && (
+          <ImportPreview
+            backup={step.backup}
+            fileName={step.fileName}
+            mode={step.mode}
+            disabled={step.busy}
+            onModeChange={(mode) => setStep({ ...step, mode })}
+          />
+        )}
       </BottomSheet>
 
       <ConfirmDialog
@@ -183,7 +225,13 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
           // 취소하면 미리보기로 돌아간다. 쓰기가 실패해 이미 오류 시트로 바뀌었으면 그대로 둔다
           setStep((prev) =>
             prev.kind === 'confirm'
-              ? { kind: 'preview', backup: prev.backup, fileName: prev.fileName }
+              ? {
+                  kind: 'preview',
+                  backup: prev.backup,
+                  fileName: prev.fileName,
+                  mode: 'overwrite',
+                  busy: false,
+                }
               : prev,
           );
         }}
@@ -191,7 +239,7 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
         description={step.kind === 'confirm' ? overwriteDescription(step.summary) : undefined}
         confirmLabel={T.overwriteConfirm}
         tone="destructive"
-        onConfirm={() => (step.kind === 'confirm' ? apply(step.backup) : undefined)}
+        onConfirm={() => (step.kind === 'confirm' ? apply(step.backup, 'overwrite') : undefined)}
       >
         <div className="flex items-center gap-2">
           <BusyButton
@@ -228,8 +276,21 @@ function overwriteDescription(summary: DeviceDataSummary): string {
   return summary.hasInProgressSession ? `${base} ${T.overwriteInProgress}` : base;
 }
 
-function ImportPreview({ backup, fileName }: { backup: ValidatedBackup; fileName: string }) {
+function ImportPreview({
+  backup,
+  fileName,
+  mode,
+  disabled,
+  onModeChange,
+}: {
+  backup: ValidatedBackup;
+  fileName: string;
+  mode: ImportMode;
+  disabled: boolean;
+  onModeChange: (mode: ImportMode) => void;
+}) {
   const { preview } = backup;
+  const hintId = useId();
   return (
     <div className="flex flex-col gap-3 pb-2 text-sm">
       <p className="break-all text-muted-foreground" title={fileName}>
@@ -248,7 +309,34 @@ function ImportPreview({ backup, fileName }: { backup: ValidatedBackup; fileName
         <br />
         루틴 {count(preview.routines)}개, 체성분 {count(preview.bodyMeasurements)}건
       </p>
-      <p className="text-muted-foreground">{T.importModeOverwrite}</p>
+      <div className="flex flex-col gap-2">
+        <span className="font-medium">{T.importMode}</span>
+        <ToggleGroup
+          type="single"
+          aria-label={T.importMode}
+          aria-describedby={hintId}
+          value={mode}
+          disabled={disabled}
+          onValueChange={(next) => {
+            const option = IMPORT_MODE_OPTIONS.find((o) => o.value === next);
+            if (option && option.value !== mode) onModeChange(option.value);
+          }}
+          className="grid grid-cols-2 rounded-lg bg-muted p-1"
+        >
+          {IMPORT_MODE_OPTIONS.map((option) => (
+            <ToggleGroupItem
+              key={option.value}
+              value={option.value}
+              className="h-9 rounded-md text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
+            >
+              {option.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <p id={hintId} className="text-muted-foreground">
+          {mode === 'merge' ? T.importModeMerge : T.importModeOverwrite}
+        </p>
+      </div>
     </div>
   );
 }

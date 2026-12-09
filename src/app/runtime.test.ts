@@ -59,7 +59,10 @@ describe('createAppRuntime', () => {
     expect(data.readLastBackupAt()).not.toBeNull();
     expect(platform.files.exported).toHaveLength(1);
 
-    await data.applyImport(await data.prepareImport(new Blob([JSON.stringify(validV1)])));
+    await data.applyImport(
+      await data.prepareImport(new Blob([JSON.stringify(validV1)])),
+      'overwrite',
+    );
     expect(await data.readDeviceSummary()).toEqual({
       completedSessions: 1,
       bodyMeasurements: 1,

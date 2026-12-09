@@ -5,7 +5,7 @@
 - 기준 문서: [데이터 내보내기·가져오기와 설정 명세](../2.feature/mvp-spec/data-io-settings.md)(T9) 3장, 7.2절, 8장
 - 선행: [백업 파일 스키마와 내보내기](./data-export.md)(FP-79)
 - S-16 설정 화면의 가져오기 버튼, 방식 선택 시트(3.10절 A), 덮어쓰기 확인 다이얼로그(3.9절, B), 오류 시트(C~E)는 이 작업 범위가 아니다. 화면은 아래 `runtime.prepareImport()`·`runtime.applyImport()`·`finishImport()`와 `importErrorView()`·`importErrorCopyText()`를 쓴다.
-- 병합(F-IO-05)은 S23 작업에서 `ImportMode`에 `'merge'`를 더해 만든다.
+- 병합(F-IO-05)은 FP-88에서 `ImportMode`에 `'merge'`를 더했다. [가져오기 병합](./data-import-merge.md)
 
 ## 1. 파일
 
@@ -88,4 +88,4 @@
 ## 5. 남은 일
 
 - S-16 화면: 파일 선택(`platform.files.pickImportFile()`), 방식 선택 시트·미리보기(`ValidatedBackup.preview`), 덮어쓰기 확인 다이얼로그(AC-IO02-13·14), 오류 시트와 `오류 내용 복사` 클립보드, 쓰는 동안 `busy`.
-- 병합(F-IO-05, S23): `applyImport`의 `mode`에 `'merge'`를 더하고 `SESSION_IN_PROGRESS` 사전 조건을 검사한다.
+- ~~병합(F-IO-05, S23)~~: FP-88 [가져오기 병합](./data-import-merge.md)에서 처리했다.

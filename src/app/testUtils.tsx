@@ -54,7 +54,7 @@ export function createTestDataManagement(
     exportBackup: () =>
       exportBackup(db, { files: platform.files, appInfo: platform.appInfo, prefs }),
     prepareImport,
-    applyImport: (backup) => applyImport(db, backup, 'overwrite'),
+    applyImport: (backup, mode) => applyImport(db, backup, mode),
     readLastBackupAt: () => readLastBackupAt(prefs),
     readDeviceSummary: () => readDeviceDataSummary(db),
     ...overrides,

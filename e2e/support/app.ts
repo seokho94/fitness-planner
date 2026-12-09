@@ -247,13 +247,15 @@ export async function exportBackup(page: Page, testInfo: TestInfo): Promise<stri
   return path;
 }
 
-/** S-16 `백업 파일 가져오기` → 미리보기 → 덮어쓰기 확인 (T9 3.10절) */
+/** S-16 `백업 파일 가져오기` → 미리보기에서 덮어쓰기 선택 → 덮어쓰기 확인 (T9 3.10절) */
 export async function importBackupOverwrite(page: Page, path: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: '백업 파일 가져오기' }).click();
   await (await chooser).setFiles(path);
 
   const preview = page.getByRole('dialog', { name: '백업 파일 가져오기' });
+  // 방식 기본값은 병합이다
+  await preview.getByRole('radio', { name: '덮어쓰기' }).click();
   await preview.getByRole('button', { name: '가져오기', exact: true }).click();
   const confirm = page.getByRole('alertdialog', { name: '현재 데이터를 모두 바꿀까요?' });
   await confirm.getByRole('button', { name: '덮어쓰기' }).click();
