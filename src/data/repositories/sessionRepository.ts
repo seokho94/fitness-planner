@@ -56,6 +56,10 @@ export interface SessionRepository {
   getInProgress(): Promise<InProgressSessions | null>;
   /** `startedAt`이 범위 안인 살아 있는 `COMPLETED` 세션, `startedAt` 오름차순 (T5 1.2절 날짜의 완료) */
   listCompleted(range: StartedAtRange): Promise<WorkoutSession[]>;
+  /** 살아 있는 `COMPLETED` 세션 중 가장 이른 `startedAt`. 없으면 `null` (T7 3.1절 `all` 기간의 시작) */
+  getFirstCompletedStartedAt(): Promise<IsoDateTime | null>;
+  /** id로 세션을 한 번에 읽는다. 없는 id는 빠지고, 삭제된 세션도 돌려준다(집계 판정은 호출하는 쪽) */
+  listByIds(ids: readonly UUID[]): Promise<WorkoutSession[]>;
   /**
    * 운동마다 빈 미완료 세트 1개를 `exerciseOrder = 현재 최댓값 + 1, + 2, …`로 만든다(T6 4.2.2절).
    * - 세션이 살아 있는 진행 중이 아님: `SessionNotInProgressError`
