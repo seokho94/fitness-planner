@@ -1,4 +1,4 @@
-// 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리, 백업 내보내기 (LC 2장, 6장, T9 2장)
+// 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리, 백업 내보내기·가져오기 (LC 2장, 6장, T9 2·3장)
 import {
   emergencyExport,
   exportBackup,
@@ -6,6 +6,7 @@ import {
   type EmergencyExportOptions,
 } from '@/data/backupService';
 import { createDb, type FitnessDb } from '@/data/dexie/db';
+import { applyImport, prepareImport, type ImportMode } from '@/data/importService';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
@@ -15,11 +16,13 @@ import { DexieSetRepository } from '@/data/dexie/setRepository';
 import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
+import type { ValidatedBackup } from '@/domain/backup/importValidation';
 import { createLocalStoragePrefs, type LocalPrefs } from '@/domain/platform/localPrefs';
 import { createRestTimerNotifier } from '@/domain/platform/restTimerNotifier';
 import type { Settings } from '@/domain/types';
 import type { Platform, Unsubscribe } from '@/platform/types';
 import { recoverInProgressSession } from '@/state/recoverInProgressSession';
+import { useRestTimerStore } from '@/state/restTimerStore';
 import type { AppRepositories } from '@/state/repositoriesContext';
 import {
   bootstrap,
@@ -45,6 +48,14 @@ export interface AppRuntime {
   exportBackup: () => Promise<BackupExportOutcome>;
   /** 비상 내보내기 (LC 4.3절). 앱 DB를 열지 못한 화면 B·C에서 별도 인스턴스로 연다 */
   emergencyExport: () => Promise<BackupExportOutcome>;
+  /** 가져오기 2~6단계 (T9 3.1절). DB를 바꾸지 않고, 실패하면 ImportError를 던진다 */
+  prepareImport: (file: Pick<Blob, 'size' | 'text'>) => Promise<ValidatedBackup>;
+  /**
+   * 가져오기 8단계와 9단계의 데이터 쪽 마무리 (T9 3.6·3.7절). 커밋한 뒤에만 Zustand 상태를 초기화하고
+   * Settings를 다시 읽고 진행 중 세션을 복구한다. 쓰기에 실패하면 ImportError를 던지고 아무것도 바꾸지 않는다.
+   * 화면 이동과 토스트는 `finishImport`가 맡는다.
+   */
+  applyImport: (backup: ValidatedBackup, mode?: ImportMode) => Promise<void>;
 }
 
 export interface AppRuntimeOptions
@@ -64,6 +75,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     ensureSeed: seed = () => ensureSeed(db),
     prefs = createLocalStoragePrefs(),
     emergencyDb,
+    onSettings,
     ...bootOptions
   } = options;
   const exportDeps = { files: platform.files, appInfo: platform.appInfo, prefs };
@@ -100,6 +112,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     boot: (emit) =>
       bootstrap(emit, {
         ...bootOptions,
+        onSettings,
         ensureSeed: seed,
         recoverInProgressSession: recover,
         prefs,
@@ -116,5 +129,21 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     },
     exportBackup: () => exportBackup(db, exportDeps),
     emergencyExport: () => emergencyExport({ dbName: db.name, ...emergencyDb, ...exportDeps }),
+    prepareImport,
+    async applyImport(backup, mode = 'overwrite') {
+      await applyImport(db, backup, mode);
+      // 아래는 커밋 뒤라 실패해도 가져오기는 끝난 것이다. 기록만 남긴다
+      useRestTimerStore.getState().reset();
+      try {
+        onSettings?.(await settings.ensure());
+      } catch (error) {
+        console.error('[import] Settings 확인 실패', error);
+      }
+      try {
+        await recover();
+      } catch (error) {
+        console.error('[import] 진행 중 세션 복구 실패', error);
+      }
+    },
   };
 }
