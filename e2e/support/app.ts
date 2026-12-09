@@ -204,12 +204,8 @@ export interface MeasurementInput {
 /** S-14에서 측정 추가(S-15)를 열어 저장한다. 저장하면 S-14로 돌아온다 */
 export async function addMeasurement(page: Page, input: MeasurementInput): Promise<void> {
   await expectScreen(page, '체성분');
-  await page
-    .getByRole('main')
-    .getByRole('link', { name: '측정 추가' })
-    .or(page.getByRole('main').getByRole('button', { name: '측정 추가' }))
-    .first()
-    .click();
+  // 헤더 `[+]`. 빈 상태에는 같은 이름의 버튼도 있다.
+  await page.getByRole('link', { name: '측정 추가' }).click();
   await expectScreen(page, '측정 추가');
   await page.getByLabel('측정일').fill(input.date);
   await fillNumber(page.getByRole('spinbutton', { name: '체중', exact: true }), input.weight);
