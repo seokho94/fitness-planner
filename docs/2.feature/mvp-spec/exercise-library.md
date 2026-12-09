@@ -5,6 +5,7 @@
 - 상태: 초안
 - 개정 이력
   - 2026-10-01 (FP-25): I-02 — 3.3절 예시표, 3.2·4.3·5.3·6.2절 와이어프레임, 인수 조건의 기본 운동 이름·장비를 T4 확정 시드 기준으로 수정 / I-03 — 기본 운동 `createdAt`·`updatedAt` 고정값 규칙을 T4와 맞춤 / I-32 — 1.2절·11장의 시드 후속 작업 표기를 T4 참조로 바꾸고 와이어프레임 운동 수를 실제 시드 수(141개)로 수정
+  - 2026-12-09 (FP-90): I-13 — 2.2절·7.3절·7.5절·8.4절 오류 클래스 근거를 T1 8.2절로 표기하고, 삭제 메서드 이름을 `ExerciseRepository.remove()`로 적음
 - 대상 화면: S-02 운동 라이브러리, S-04 운동 추가·편집
 - 기준 문서
   - [기능 정의서 및 MVP 범위](../feature-definition.md) 2.1절(F-EX), 5장(화면 목록)
@@ -109,7 +110,7 @@ F-EX-05(추가)와 F-EX-06(수정)이 함께 쓴다. T1 2.1절의 `name` 제약�
 | 중복 판정 키 | `normalizeName(name) = name.normalize('NFC').replace(/\s+/g, '').toLocaleLowerCase('ko')` |
 | 중복 범위 | **살아 있는(`deletedAt === null`) 모든 운동**(기본 운동 + 사용자 정의 운동)과 비교한다. 수정할 때는 자기 자신을 뺀다. 삭제된 운동의 이름은 다시 쓸 수 있다 |
 | 중복 예 | `벤치프레스` = `벤치 프레스` = ` 벤치프레스 `. `Lat Pulldown` = `lat pulldown` |
-| 검사 시점 | 입력칸 blur 시, 저장 버튼을 누를 때(UI). 저장 시 `ExerciseRepository.save()`가 같은 트랜잭션에서 다시 검사하고 위반이면 `DuplicateExerciseNameError`를 던진다(T1 8장) |
+| 검사 시점 | 입력칸 blur 시, 저장 버튼을 누를 때(UI). 저장 시 `ExerciseRepository.save()`가 같은 트랜잭션에서 다시 검사하고 위반이면 `DuplicateExerciseNameError`를 던진다(T1 8.2절) |
 
 ### 2.3 목록 조회 규칙
 
@@ -735,7 +736,7 @@ sequenceDiagram
 | 방식 | soft delete. Exercise에 `deletedAt`, `updatedAt`을 쓴다(T1 1.3절) |
 | 지난 기록 | 이 운동의 WorkoutSet은 **그대로 둔다.** 히스토리·세션 상세·통계에 계속 포함되고 운동 이름도 그대로 보인다. S-03은 지난 기록 링크로 열 수 있고 "삭제된 운동" 배지와 함께 읽기 전용으로 보인다(IA 2.1절) |
 | 루틴에 포함된 경우 | 같은 트랜잭션에서 이 운동을 참조하는 살아 있는 RoutineExercise를 같은 `deletedAt`으로 soft delete한다(T1 1.3절). 그 루틴의 남은 RoutineExercise는 `orderIndex`를 0부터 다시 매긴다(T1 2.3절 연속 규칙). 루틴 자체와 WeeklyPlan 배정은 남는다. 운동이 0개가 된 루틴의 처리는 F-RT 명세를 따른다 |
-| 진행 중 세션에서 쓰는 경우 | **삭제를 막는다.** 살아 있는 `IN_PROGRESS` 세션에 이 운동의 살아 있는 WorkoutSet이 있으면 삭제할 수 없다. Repository가 `ExerciseInUseError`를 던진다. 세션 화면의 운동이 사라지면 입력 중인 기록이 꼬이기 때문이다 |
+| 진행 중 세션에서 쓰는 경우 | **삭제를 막는다.** 살아 있는 `IN_PROGRESS` 세션에 이 운동의 살아 있는 WorkoutSet이 있으면 삭제할 수 없다. `ExerciseRepository.remove()`가 `ExerciseInUseError`를 던진다(T1 8.2절). 세션 화면의 운동이 사라지면 입력 중인 기록이 꼬이기 때문이다 |
 | 확인 | `ConfirmDialog`(`tone='destructive'`, IA 3.3절, 5.4절). 문구는 7.4.2절 |
 | 삭제 후 | S-02 `/exercises`로 replace 이동, `<< '케이블 Y 레이즈'를 삭제했어요   [실행 취소] >>`(5초) |
 | 실행 취소 | 같은 `deletedAt` 값을 가진 Exercise와 RoutineExercise를 한 트랜잭션에서 되살린다(`deletedAt=null`, `updatedAt` 갱신). RoutineExercise는 삭제 전 `orderIndex` 자리에 다시 끼워 넣고 그 뒤 항목을 1씩 민다. 그 사이 루틴이 삭제되었으면 그 루틴의 항목은 되살리지 않는다 |
@@ -802,7 +803,7 @@ sequenceDiagram
 | --- | --- | --- |
 | 편집 필드 | 6.4절과 같다. 이름 중복 검사에서 자기 자신 제외 | 6.4절 문구 |
 | 경로 `:exerciseId` | 존재하는 운동 | 없으면 `/exercises`로 replace + `<< 운동을 찾을 수 없어요 >>`(info) |
-| 편집 대상 | `isCustom=true` | 기본 운동이면 S-03 `/exercises/:id`로 replace(IA 2.1절). Repository도 `isCustom=false` 수정·삭제를 `BuiltInExerciseReadOnlyError`로 거부 |
+| 편집 대상 | `isCustom=true` | 기본 운동이면 S-03 `/exercises/:id`로 replace(IA 2.1절). Repository도 `isCustom=false` 수정(`ExerciseRepository.save()`)·삭제(`ExerciseRepository.remove()`)를 `BuiltInExerciseReadOnlyError`로 거부(T1 8.2절) |
 | 편집 대상 | `deletedAt === null` | 삭제된 운동이면 S-03(읽기 전용)으로 replace |
 | 삭제 가능 여부 | 진행 중 세션에서 쓰지 않음(7.3절) | 7.4.3절 토스트 |
 
@@ -939,7 +940,7 @@ sequenceDiagram
 | 조회 | 편집 화면을 열 때 `workoutSets.where('exerciseId')`, `routineExercises.where('exerciseId')` 인덱스로 존재 여부만 확인한다(`.first()` 또는 `.count()`) |
 | 기본 운동 | 폼 자체를 열 수 없다(7.5절) |
 | 추가 화면 | 새 운동은 참조가 없으므로 잠기지 않는다 |
-| 서버 측(Repository) 검사 | `ExerciseRepository.save()`가 같은 조건을 트랜잭션 안에서 다시 확인하고 위반 시 `TrackingTypeLockedError`(T1 4.3절) |
+| 서버 측(Repository) 검사 | `ExerciseRepository.save()`가 같은 조건을 트랜잭션 안에서 다시 확인하고 위반 시 `TrackingTypeLockedError`(T1 4.3절, 8.2절) |
 | 대안 안내 | 유형을 바꾸려면 새 운동을 추가하고 기존 운동은 삭제하거나 그대로 둔다. 두 운동의 기록은 합쳐지지 않는다 |
 
 ### 8.5 유산소·장비 분류와의 관계
