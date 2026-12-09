@@ -340,3 +340,79 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
     expect(within(region).getByText('최근').parentElement).toHaveTextContent('최근 140.0 kg');
   });
 });
+
+describe('S-13 부위별 세트 수 (T7 5.2절)', () => {
+  it('주 부위만 세트당 1로 세고 세트 수 내림차순, 같으면 부위 정의 순이다', async () => {
+    freeze(STATS_TODAY);
+    const db = await createStatsHistoryDb();
+    // 벤치프레스 보조 부위 삼두·어깨, 스쿼트 보조 부위 둔근·햄스트링은 더하지 않는다 (Q-1)
+    await db.exercises.update(EX.bench, { secondaryMuscles: ['TRICEPS', 'SHOULDERS'] });
+    await db.exercises.update(EX.squat, { secondaryMuscles: ['GLUTES', 'HAMSTRINGS'] });
+    open(db, '/history/stats?range=4w');
+
+    // 가슴 P 3 + A 3, 어깨는 덤벨 숄더 프레스 2세트뿐
+    expect(await tableRows('부위별 세트 수')).toEqual([
+      ['가슴', '6세트 · 48회'],
+      ['대퇴사두', '3세트 · 22회'],
+      ['등', '2세트 · 18회'],
+      ['어깨', '2세트 · 20회'],
+      ['복근', '2세트'],
+    ]);
+    const region = await card('부위별 세트 수');
+    expect(within(region).getByRole('img')).toHaveAttribute(
+      'aria-label',
+      '부위별 세트 수, 4주, 5개 부위, 최다 가슴 6세트 · 48회',
+    );
+  });
+
+  it('모든 부위 보기로 0세트 부위까지 13개를 펼친다', async () => {
+    freeze(STATS_TODAY);
+    open(await createStatsHistoryDb(), '/history/stats?range=4w');
+    const region = await card('부위별 세트 수');
+    fireEvent.click(within(region).getByRole('button', { name: '모든 부위 보기' }));
+    expect(within(region).queryByRole('button', { name: '모든 부위 보기' })).not.toBeInTheDocument();
+    const rows = await tableRows('부위별 세트 수');
+    expect(rows).toHaveLength(13);
+    expect(rows.at(-1)).toEqual(['유산소', '0세트']);
+  });
+
+  it('기간 필터와 연동된다: 기간 밖 세션은 세지 않고, 기간을 바꾸면 다시 센다', async () => {
+    freeze(new Date('2026-10-20T03:00:00.000Z')); // 10/20(화): 4w = 9/28 ~ 10/25, P(9/27)는 빠진다
+    const { router } = open(await createStatsHistoryDb(), '/history/stats?range=4w');
+    expect(await tableRows('부위별 세트 수')).toEqual([
+      ['가슴', '3세트 · 33회'],
+      ['대퇴사두', '3세트 · 22회'],
+      ['등', '2세트 · 18회'],
+      ['복근', '2세트'],
+    ]);
+
+    fireEvent.click(screen.getByRole('radio', { name: '전체' }));
+    await waitFor(() => expect(router.state.location.search).toContain('range=all'));
+    // 표는 펼친 채로 남아 있다
+    const region = await card('부위별 세트 수');
+    await waitFor(() =>
+      expect(within(region).getAllByRole('row')[1]).toHaveTextContent('가슴6세트 · 48회'),
+    );
+  });
+
+  it('선택 기간에 세션이 없으면 카드 안에 안내를 보인다', async () => {
+    freeze(new Date('2027-03-03T03:00:00.000Z'));
+    open(await createStatsHistoryDb(), '/history/stats?range=4w');
+    const region = await card('부위별 세트 수');
+    expect(within(region).getByText('이 기간에는 운동 기록이 없어요')).toBeInTheDocument();
+    expect(within(region).queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('REPS_ONLY·DURATION만 있어도 정상으로 보인다', async () => {
+    freeze(STATS_TODAY);
+    const db = await dbWith('2026-09-29T10:00:00.000Z', (id) => [
+      statsSet(id, EX.pullup, 0, { reps: 10 }),
+      statsSet(id, EX.plank, 1, { durationSec: 60, exerciseOrder: 1 }),
+    ]);
+    open(db, '/history/stats?range=4w');
+    expect(await tableRows('부위별 세트 수')).toEqual([
+      ['등', '1세트 · 10회'],
+      ['복근', '1세트'],
+    ]);
+  });
+});

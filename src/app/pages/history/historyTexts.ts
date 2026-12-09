@@ -1,4 +1,4 @@
-// S-11 히스토리·S-12 세션 상세 문구 (T7 4.1절, T6 3.4절, IA 3.4절)
+// S-11 히스토리·S-12 세션 상세 문구 (T7 4.1·5.1절, T6 3.4절, IA 3.4절)
 
 export const HISTORY_TEXTS = {
   title: '히스토리',
@@ -6,7 +6,17 @@ export const HISTORY_TEXTS = {
   viewTabs: '보기 방식',
   viewList: '목록',
   viewCalendar: '캘린더',
-  calendarPending: '캘린더 보기는 준비 중이에요',
+
+  prevMonth: '이전 달',
+  nextMonth: '다음 달',
+  weekdays: ['월', '화', '수', '목', '금', '토', '일'],
+  monthSummary: (month: number, sessions: number, volume: string) =>
+    `${month}월  운동 ${sessions}회  볼륨 ${volume}`,
+  noSessionsThisMonth: '이번 달에는 운동 기록이 없어요',
+  noSessionsInMonth: (month: number) => `${month}월에는 운동 기록이 없어요`,
+  dayLabel: (date: string, sessions: number) =>
+    sessions > 0 ? `${date}, 운동 ${sessions}회` : date,
+  daySessions: (date: string) => `${date} 운동`,
 
   thisWeek: '이번 주',
   lastWeek: '지난주',

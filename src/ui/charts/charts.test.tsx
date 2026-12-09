@@ -3,11 +3,12 @@ import { render, screen } from '@testing-library/react';
 import { addDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseLocalDate, toLocalDate } from '@/domain/date';
+import type { MuscleGroup } from '@/domain/enums';
 import css from '@/styles/globals.css?raw';
 import { BarTrendChart } from './BarTrendChart';
 import { LineTrendChart, SINGLE_POINT_NOTE } from './LineTrendChart';
 import { MuscleSetsChart } from './MuscleSetsChart';
-import { CHART_COLORS } from './palette';
+import { CHART_COLORS, MUSCLE_COLORS } from './palette';
 import type { BucketDatum, SessionDatum } from './types';
 
 const SIZE = { width: 360, height: 200 };
@@ -162,6 +163,53 @@ describe('차트 팔레트 (S2 8장)', () => {
     const curve = container.querySelector('.recharts-line-curve');
     expect(curve).toHaveAttribute('stroke', 'var(--chart-1)');
     expect(cssVars('.dark')['chart-1']).toBe('oklch(0.785 0.133 181.9)');
+  });
+
+  // S2 3.5절 부위 색 표의 값
+  const muscles: Array<[MuscleGroup, string, string, string]> = [
+    ['CHEST', 'muscle-chest', 'oklch(0.505 0.19 27.5)', 'oklch(0.711 0.166 22.2)'],
+    ['BACK', 'muscle-back', 'oklch(0.488 0.217 264.4)', 'oklch(0.714 0.143 254.6)'],
+    ['SHOULDERS', 'muscle-shoulders', 'oklch(0.553 0.174 38.4)', 'oklch(0.758 0.159 55.9)'],
+    ['BICEPS', 'muscle-biceps', 'oklch(0.491 0.241 292.6)', 'oklch(0.709 0.159 293.5)'],
+    ['TRICEPS', 'muscle-triceps', 'oklch(0.518 0.226 323.9)', 'oklch(0.748 0.207 322.2)'],
+    ['FOREARMS', 'muscle-forearms', 'oklch(0.525 0.199 4)', 'oklch(0.725 0.175 349.8)'],
+    ['ABS', 'muscle-abs', 'oklch(0.554 0.121 66.4)', 'oklch(0.861 0.173 91.9)'],
+    ['QUADRICEPS', 'muscle-quadriceps', 'oklch(0.527 0.137 150.1)', 'oklch(0.8 0.182 151.7)'],
+    ['HAMSTRINGS', 'muscle-hamstrings', 'oklch(0.511 0.086 186.4)', 'oklch(0.785 0.133 181.9)'],
+    ['GLUTES', 'muscle-glutes', 'oklch(0.532 0.141 131.6)', 'oklch(0.849 0.207 128.8)'],
+    ['CALVES', 'muscle-calves', 'oklch(0.52 0.094 223.1)', 'oklch(0.797 0.134 211.5)'],
+    ['FULL_BODY', 'muscle-full-body', 'oklch(0.446 0.037 257.3)', 'oklch(0.711 0.035 256.8)'],
+    ['CARDIO', 'muscle-cardio', 'oklch(0.473 0.125 46.2)', 'oklch(0.666 0.157 58.3)'],
+  ];
+
+  it.each(muscles)('%s 막대 색은 --%s (라이트 %s, 다크 %s)', (muscle, name, light, dark) => {
+    expect(MUSCLE_COLORS[muscle]).toBe(`var(--${name})`);
+    expect(cssVars(':root')[name]).toBe(light);
+    expect(cssVars('.dark')[name]).toBe(dark);
+  });
+
+  it('부위별 세트 수 막대는 막대마다 그 부위 색 토큰으로 칠한다', () => {
+    const { container } = render(
+      <MuscleSetsChart
+        title="부위별 세트 수"
+        data={[
+          { muscle: 'CHEST', sets: 3, reps: 33 },
+          { muscle: 'QUADRICEPS', sets: 3, reps: 22 },
+          { muscle: 'BACK', sets: 2, reps: 18 },
+          { muscle: 'ABS', sets: 2, reps: null },
+        ]}
+        width={SIZE.width}
+      />,
+    );
+    const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map((p) =>
+      p.getAttribute('fill'),
+    );
+    expect(fills).toEqual([
+      'var(--muscle-chest)',
+      'var(--muscle-quadriceps)',
+      'var(--muscle-back)',
+      'var(--muscle-abs)',
+    ]);
   });
 });
 

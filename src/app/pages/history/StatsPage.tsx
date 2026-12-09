@@ -25,6 +25,9 @@ import {
   BarTrendChart,
   ChartEmptyState,
   LineTrendChart,
+  MuscleSetsChart,
+  MUSCLE_LABELS,
+  formatMuscleSets,
   type BucketDatum,
   type SessionDatum,
 } from '@/ui/charts';
@@ -43,7 +46,7 @@ const RANGE_OPTIONS = STATS_RANGES.map((value) => ({ value, label: RANGE_LABELS[
 
 /**
  * S-13 통계 `/history/stats?range=&exercise=` (T7 4.3·4.4절).
- * 기간 필터, 기간 볼륨, 운동별 볼륨, 추정 1RM 추이 카드를 한 열로 쌓는다. 부위별 세트 수(F-ST-06)는 S21.
+ * 기간 필터, 기간 볼륨, 부위별 세트 수(T7 5.2절), 운동별 볼륨, 추정 1RM 추이 카드를 한 열로 쌓는다.
  */
 export function StatsPage() {
   const onBack = useHeaderBack();
@@ -120,6 +123,7 @@ export function StatsPage() {
                   onChange={(value) => changeRange(parseStatsRange(value))}
                 />
                 <PeriodVolumeCard stats={result.stats} onShowAll={() => changeRange('all')} />
+                <MuscleSetsCard stats={result.stats} range={range} />
                 {result.stats.volume.sessionCount > 0 && (
                   <>
                     <ExerciseVolumeCard stats={result.stats} range={range} />
@@ -289,6 +293,39 @@ function PeriodVolumeCard({ stats, onShowAll }: { stats: PeriodStats; onShowAll:
     );
   }
   return <Card title={title}>{body}</Card>;
+}
+
+/** 부위별 세트 수 (T7 5.2절, F-ST-06). 0세트 부위는 숨기고 `모든 부위 보기`로 13개를 펼친다 */
+function MuscleSetsCard({ stats, range }: { stats: PeriodStats; range: StatsRange }) {
+  const [expanded, setExpanded] = useState(false);
+  const all = stats.muscleSets;
+  const trained = all.filter((m) => m.sets > 0);
+  const shown = expanded ? all : trained;
+
+  if (trained.length === 0) {
+    return (
+      <Card title={T.muscleSets}>
+        <ChartEmptyState title={T.noSessionsInRange} />
+      </Card>
+    );
+  }
+  return (
+    <Card title={T.muscleSets}>
+      <MuscleSetsChart title={T.muscleSets} data={shown} periodLabel={RANGE_LABELS[range]} />
+      {!expanded && trained.length < all.length && (
+        <div>
+          <Button type="button" variant="outline" size="sm" onClick={() => setExpanded(true)}>
+            {T.showAllMuscles}
+          </Button>
+        </div>
+      )}
+      <TableToggle
+        caption={T.muscleSets}
+        head={[T.colMuscle, T.colSets]}
+        rows={shown.map((m) => [MUSCLE_LABELS[m.muscle], formatMuscleSets(m)])}
+      />
+    </Card>
+  );
 }
 
 function exerciseName(exercises: ReadonlyMap<UUID, Exercise>, id: UUID): string {

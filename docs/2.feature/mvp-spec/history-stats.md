@@ -909,7 +909,7 @@ type MuscleDatum = { muscle: MuscleGroup; sets: number; reps: number | null };
 | 컨테이너 | `ResponsiveContainer width="100%"`, 높이 `md` 미만 200px / 이상 240px. C-2는 부위 수 × 32px |
 | 여백 | `margin={{ top: 8, right: 8, bottom: 0, left: 0 }}` |
 | 격자 | `CartesianGrid vertical={false} strokeDasharray="3 3"` (C-2는 `horizontal={false}`) |
-| 색 | 단일 계열. 막대·선 `hsl(var(--chart-1))`, 축·격자 `hsl(var(--muted-foreground))` 계열. 0 값 막대도 같은 색(높이 0) |
+| 색 | 단일 계열. 막대·선 `hsl(var(--chart-1))`, 축·격자 `hsl(var(--muted-foreground))` 계열. 0 값 막대도 같은 색(높이 0). C-2만 막대마다 부위 색(S2 3.5절, FP-86) |
 | 글자 | 축 눈금 12px, `tabular-nums` |
 | 애니메이션 | `isAnimationActive={!prefersReducedMotion}` (IA 5.6절) |
 | 범례 | 쓰지 않는다(계열 1개). 카드 제목이 범례를 대신한다 |
