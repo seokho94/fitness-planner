@@ -1,10 +1,10 @@
-// C-2 부위별 세트 수 가로 막대 차트 (T7 7.1~7.5절). 부위 색 대신 단일 색 + 축 라벨 (S2 8.3절)
+// C-2 부위별 세트 수 가로 막대 차트 (T7 7.1~7.5절). 막대는 부위 색(S2 3.5절), 부위 이름은 축 라벨로 함께 붙인다
 import type { ReactNode } from 'react';
-import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis } from 'recharts';
 import { usePrefersReducedMotion } from '@/ui/theme/usePrefersReducedMotion';
 import { ChartEmptyState, ChartFrame, ChartTooltipBox } from './ChartFrame';
 import { MUSCLE_LABELS, formatInteger, formatMuscleSets } from './format';
-import { AXIS_TICK, CHART_COLORS, CHART_MARGIN } from './palette';
+import { AXIS_TICK, CHART_COLORS, CHART_MARGIN, MUSCLE_COLORS } from './palette';
 import { buildChartSummary, findPeak } from './summary';
 import type { MuscleDatum } from './types';
 
@@ -75,7 +75,11 @@ export function MuscleSetsChart({ title, data, periodLabel, emptyState, width }:
             return <ChartTooltipBox title={point.label} lines={[formatMuscleSets(point)]} />;
           }}
         />
-        <Bar dataKey="sets" fill={CHART_COLORS.series1} isAnimationActive={!reducedMotion} />
+        <Bar dataKey="sets" isAnimationActive={!reducedMotion}>
+          {points.map((p) => (
+            <Cell key={p.muscle} fill={MUSCLE_COLORS[p.muscle]} data-muscle={p.muscle} />
+          ))}
+        </Bar>
       </BarChart>
     </ChartFrame>
   );

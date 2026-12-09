@@ -6,20 +6,29 @@ import {
   exerciseTrend,
   exerciseVolumes,
   groupSessionsByWeek,
+  groupSetsBySession,
+  monthStartOf,
+  muscleSetCounts,
   oneRepMaxCandidates,
   periodVolume,
   resolveRange,
+  sessionListItem,
   toStartedAtRange,
   type ExerciseSessionRecord,
   type ExerciseVolume,
+  type MonthKey,
+  type MuscleSetCount,
   type OneRepMaxCandidate,
   type PeriodVolume,
   type ResolvedRange,
+  type SessionListItem,
   type SessionWeekGroup,
   type StatsExerciseLookup,
   type StatsRange,
   type TrendPoint,
 } from '../domain/stats';
+import { addMonths } from 'date-fns';
+import { isAggregatedSession } from '../domain/calc';
 import { parseLocalDate, sessionLocalDate, weekStartOf } from '../domain/date';
 import type { Exercise, UUID, WorkoutSession, WorkoutSet } from '../domain/types';
 import type { ExerciseRepository } from './repositories/exerciseRepository';
@@ -43,6 +52,8 @@ export interface PeriodStats {
   volume: PeriodVolume;
   /** 운동별 볼륨 순위 (S-13 #5) */
   exerciseVolumes: ExerciseVolume[];
+  /** 부위별 세트 수, 13개 부위 세트 수 내림차순 (S-13 #4) */
+  muscleSets: MuscleSetCount[];
   /** 1RM 카드 운동 후보. 첫 항목이 기본 선택 (S-13 #6) */
   oneRepMaxCandidates: OneRepMaxCandidate[];
   /** 세트에 나온 운동(삭제된 운동 포함) */
@@ -101,6 +112,7 @@ export class StatsService {
       sessions,
       volume: periodVolume(resolved, sessions, sets, lookup),
       exerciseVolumes: exerciseVolumes(sessions, sets, lookup),
+      muscleSets: muscleSetCounts(sessions, sets, lookup),
       oneRepMaxCandidates: oneRepMaxCandidates(sessions, sets, lookup),
       exercises,
       sets,
@@ -113,6 +125,21 @@ export class StatsService {
     const sets = await this.repos.sets.listBySessions(sessions.map((s) => s.id));
     const exercises = await loadExercises(this.repos.exercises, sets);
     return groupSessionsByWeek(sessions, sets, exercises);
+  }
+
+  /** S-11 캘린더: 그 달 집계 대상 세션 항목, `startedAt` 오름차순 (T7 5.1절) */
+  async monthSessions(month: MonthKey): Promise<SessionListItem[]> {
+    const start = monthStartOf(month);
+    const sessions = await this.repos.sessions.listCompleted({
+      from: start.toISOString(),
+      to: addMonths(start, 1).toISOString(),
+    });
+    const sets = await this.repos.sets.listBySessions(sessions.map((s) => s.id));
+    const exercises = await loadExercises(this.repos.exercises, sets);
+    const setsBySession = groupSetsBySession(sets);
+    return sessions
+      .filter(isAggregatedSession)
+      .map((s) => sessionListItem(s, setsBySession.get(s.id) ?? [], exercises));
   }
 
   /**

@@ -1,4 +1,4 @@
-// S-13 통계 문구 (T7 4.3·4.4절, 6장, IA 3.4절)
+// S-13 통계 문구 (T7 4.3·4.4·5.2절, 6장, IA 3.4절)
 import type { StatsRange } from '@/domain/stats';
 
 export const RANGE_LABELS: Record<StatsRange, string> = {
@@ -26,6 +26,9 @@ export const STATS_TEXTS = {
   noWeightReps: '이 기간에 기록한 중량 운동이 없어요',
   noWeightRepsDescription: '볼륨은 중량 × 횟수 운동만 집계해요',
 
+  muscleSets: '부위별 세트 수',
+  showAllMuscles: '모든 부위 보기',
+
   exerciseVolume: '운동별 볼륨',
   exerciseVolumeTop: '(상위 5개)',
   showAll: '모두 보기',
@@ -47,5 +50,7 @@ export const STATS_TEXTS = {
   colDate: '날짜',
   colOneRepMax: '추정 1RM',
   colBasis: '근거 세트',
+  colMuscle: '부위',
+  colSets: '세트 수',
   sessionCount: (count: number) => `${count}회`,
 } as const;

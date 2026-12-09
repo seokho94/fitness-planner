@@ -1,17 +1,10 @@
 import { addDays } from 'date-fns';
 import { CalendarDaysIcon, ChevronRightIcon, TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseLocalDate, weekStartOf } from '@/domain/date';
-import {
-  formatDateRange,
-  formatDuration,
-  formatRecentDate,
-  formatSetCount,
-  formatTime,
-  formatVolume,
-} from '@/domain/format';
-import type { SessionListItem, SessionWeekGroup } from '@/domain/stats';
+import { formatDateRange, formatVolume } from '@/domain/format';
+import type { SessionWeekGroup } from '@/domain/stats';
 import type { LocalDate, UUID } from '@/domain/types';
 import { useSessionHistory, type SessionHistoryResult } from '@/state/useSessionHistory';
 import { EmptyState, LoadingRegion, RETRY_LABEL } from '@/ui/components/common';
@@ -20,7 +13,9 @@ import { Skeleton } from '@/ui/components/ui/skeleton';
 import { cn } from '@/ui/lib/utils';
 import { PageHeader } from '../../layout/PageHeader';
 import { useToday } from '../home/useToday';
+import { HistoryCalendar } from './HistoryCalendar';
 import { HISTORY_TEXTS as T } from './historyTexts';
+import { SessionCard } from './SessionCard';
 
 type HistoryView = 'list' | 'calendar';
 
@@ -36,7 +31,7 @@ function viewOf(params: URLSearchParams): HistoryView {
 
 /**
  * S-11 히스토리 `/history` (T7 4.1절). 목록 보기는 완료한 세션을 월요일 시작 주로 묶어 최신순으로 보여 준다.
- * 캘린더 보기(F-ST-02, T7 5.1절)는 자리만 둔다.
+ * 캘린더 보기(F-ST-02, T7 5.1절)는 `?view=calendar&month=YYYY-MM`이다.
  */
 export function HistoryPage() {
   const navigate = useNavigate();
@@ -83,11 +78,7 @@ export function HistoryPage() {
             </button>
           ))}
         </div>
-        {view === 'list' ? (
-          <SessionList />
-        ) : (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">{T.calendarPending}</p>
-        )}
+        {view === 'list' ? <SessionList /> : <HistoryCalendar />}
       </div>
     </>
   );
@@ -196,42 +187,6 @@ function WeekSection({ week, today, routineNames }: WeekSectionProps) {
         ))}
       </ul>
     </section>
-  );
-}
-
-interface SessionCardProps {
-  item: SessionListItem;
-  now: Date;
-  routineNames: ReadonlyMap<UUID, string>;
-}
-
-/** 세션 항목. 누르면 S-12 (T7 4.1.1절 #4) */
-function SessionCard({ item, now, routineNames }: SessionCardProps) {
-  const { session } = item;
-  const name = (session.routineId && routineNames.get(session.routineId)) || T.emptySession;
-  return (
-    <Link
-      to={`/history/sessions/${session.id}`}
-      className="flex items-center gap-2 border-b px-4 py-3 hover:bg-accent"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {formatRecentDate(item.localDate, now)} {formatTime(session.startedAt)}
-        </span>
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-base font-semibold">{name}</span>
-          <span className="shrink-0 tabular-nums">{formatVolume(item.volumeKg)}</span>
-        </span>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {[
-            formatDuration(item.durationSec),
-            T.exerciseCount(item.exerciseCount),
-            formatSetCount(item.setCount),
-          ].join('  ')}
-        </span>
-      </span>
-      <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-    </Link>
   );
 }
 
