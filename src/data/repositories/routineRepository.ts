@@ -1,4 +1,4 @@
-import type { Routine, RoutineExercise, UUID } from '../../domain/types';
+import type { IsoDateTime, Routine, RoutineExercise, UUID } from '../../domain/types';
 import type { QueryOptions } from './common';
 
 /** 루틴 편집 폼의 루틴 값. 없으면 새로 만들고, `id`가 있으면 그 루틴을 고친다. */
@@ -48,4 +48,10 @@ export interface RoutineRepository {
    * - 루틴이 없음: `RoutineNotFoundError`
    */
   remove(id: UUID): Promise<Routine>;
+  /**
+   * 삭제의 실행 취소(T5 7.1절). 루틴과 같은 `deletedAt`을 가진 RoutineExercise·WeeklyPlan을 함께 되살린다.
+   * 그 사이 같은 요일에 다른 배정이 생겼으면 그 요일 배정은 되살리지 않는다. 살아 있는 루틴은 그대로 돌려준다.
+   * - 루틴이 없거나 `deletedAt`이 다름: `RoutineNotFoundError`
+   */
+  restore(id: UUID, deletedAt: IsoDateTime): Promise<Routine>;
 }

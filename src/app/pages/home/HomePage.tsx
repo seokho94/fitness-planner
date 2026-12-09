@@ -3,16 +3,23 @@ import { useId, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatBodyKg, formatDate, formatMonthDay } from '@/domain/format';
 import { formatRoutineSummary } from '@/domain/routineFormat';
+import type { LocalDate } from '@/domain/types';
+import { judgeWeek } from '@/domain/weekStatus';
 import { useHomeToday, type TodayBlock } from '@/state/useHomeToday';
 import { useInProgressSession } from '@/state/useInProgressSession';
 import { useLatestBodyMeasurement } from '@/state/useLatestBodyMeasurement';
+import { useWeekCompletions } from '@/state/useWeekCompletions';
+import { useWeeklyPlan } from '@/state/useWeeklyPlan';
 import { BusyButton, EmptyState, LoadingRegion, RETRY_LABEL } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { Skeleton } from '@/ui/components/ui/skeleton';
+import { cn } from '@/ui/lib/utils';
 import { PageHeader } from '../../layout/PageHeader';
 import { InProgressBanner } from '../../session/InProgressBanner';
 import { SESSION_TEXTS } from '../../session/sessionTexts';
 import { useStartSession } from '../../session/useSessionConflict';
+import { DayStatusIcon } from '../routines/DayStatusIcon';
+import { DAY_SHORT_NAMES, DAY_STATUS_LABELS, formatWeekSummary } from '../routines/weeklyPlanTexts';
 import { HOME_TEXTS as T } from './homeTexts';
 import { useToday } from './useToday';
 
@@ -24,7 +31,6 @@ const PLAN_PATH = '/routines/plan';
  */
 export function HomePage() {
   const today = useToday();
-  const navigate = useNavigate();
   const { result: inProgress, retry: retryInProgress } = useInProgressSession();
   const { result: todayResult, retry: retryToday } = useHomeToday(today);
 
@@ -56,21 +62,7 @@ export function HomePage() {
             )}
           </LoadingRegion>
         </section>
-        <section aria-labelledby="home-week-title" className="flex flex-col gap-2 rounded-lg border p-4">
-          {/* 완료 요약·요일 기호 줄(F-RT-05, T5 7.2절)은 이 자리에 더한다 */}
-          <h2 id="home-week-title" className="text-sm font-semibold text-muted-foreground">
-            {T.week}
-          </h2>
-          <Button
-            type="button"
-            variant="ghost"
-            className="self-start px-0"
-            onClick={() => void navigate(PLAN_PATH)}
-          >
-            {T.viewPlan}
-            <ChevronRightIcon aria-hidden="true" />
-          </Button>
-        </section>
+        <ThisWeek today={today} />
         <LatestBody />
       </div>
     </>
@@ -251,18 +243,118 @@ function RoutineToday({
   );
 }
 
+/**
+ * 블록 ③ 이번 주 (T5 6.1절, 7.2절). 완료 요약 `2/4 완료`와 월~일 요일 상태 줄, `주간 계획 보기`.
+ * 배정이 없으면 `운동 N회`이고 요일 줄은 운동한 적이 있을 때만 보인다.
+ */
+function ThisWeek({ today }: { today: LocalDate }) {
+  const navigate = useNavigate();
+  const { result: plan, retry: retryPlan } = useWeeklyPlan();
+  const { result: completions, retry: retryCompletions } = useWeekCompletions(today);
+  const loading = plan.status === 'loading' || completions.status === 'loading';
+  const failed = plan.status === 'error' || completions.status === 'error';
+  const progress =
+    plan.status === 'ready' && completions.status === 'ready'
+      ? judgeWeek(
+          today,
+          today,
+          plan.plans.map((p) => p.dayOfWeek),
+          completions.dates,
+        )
+      : null;
+  const showDays = progress !== null && (progress.assignedCount > 0 || progress.sessionCount > 0);
+
+  return (
+    <section
+      aria-labelledby="home-week-title"
+      className="flex flex-col gap-2 rounded-lg border p-4"
+    >
+      <div className="flex items-baseline gap-3">
+        <h2 id="home-week-title" className="text-sm font-semibold text-muted-foreground">
+          {T.week}
+        </h2>
+        {progress && (
+          <p className="text-base font-semibold tabular-nums">{formatWeekSummary(progress)}</p>
+        )}
+      </div>
+      <LoadingRegion loading={loading} skeleton={<Skeleton className="h-10 w-full" />}>
+        {failed && (
+          <EmptyState
+            variant="error"
+            className="py-4"
+            action={{
+              label: RETRY_LABEL,
+              onClick: () => {
+                retryPlan();
+                retryCompletions();
+              },
+            }}
+          />
+        )}
+        {showDays && (
+          <ol aria-label={T.weekDays} className="grid grid-cols-7 text-center">
+            {progress.days.map((day) => {
+              const isToday = day.date === today;
+              return (
+                <li
+                  key={day.date}
+                  aria-current={isToday ? 'date' : undefined}
+                  className={cn(
+                    'flex flex-col items-center gap-1 py-1 text-sm',
+                    isToday && 'font-bold',
+                  )}
+                >
+                  <span>{DAY_SHORT_NAMES[day.dayOfWeek]}</span>
+                  <DayStatusIcon status={day.status} />
+                  <span
+                    className={cn(
+                      'text-xs',
+                      day.status === 'rest' ? 'sr-only' : 'text-muted-foreground',
+                    )}
+                  >
+                    {DAY_STATUS_LABELS[day.status]}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </LoadingRegion>
+      <Button
+        type="button"
+        variant="ghost"
+        className="self-start px-0"
+        onClick={() => void navigate(PLAN_PATH)}
+      >
+        {T.viewPlan}
+        <ChevronRightIcon aria-hidden="true" />
+      </Button>
+    </section>
+  );
+}
+
 /** 블록 ④ 최근 체중 (T5 6.3.1절 #4) */
 function LatestBody() {
   const navigate = useNavigate();
   const { result, retry } = useLatestBodyMeasurement();
   return (
-    <section aria-labelledby="home-body-title" className="flex flex-col gap-2 rounded-lg border p-4">
+    <section
+      aria-labelledby="home-body-title"
+      className="flex flex-col gap-2 rounded-lg border p-4"
+    >
       <h2 id="home-body-title" className="text-sm font-semibold text-muted-foreground">
         {T.body}
       </h2>
-      <LoadingRegion loading={result.status === 'loading'} skeleton={<Skeleton className="h-5 w-32" />}>
+      <LoadingRegion
+        loading={result.status === 'loading'}
+        skeleton={<Skeleton className="h-5 w-32" />}
+      >
         {result.status === 'error' && (
-          <EmptyState variant="error" className="py-4" action={{ label: RETRY_LABEL, onClick: retry }} />
+          <EmptyState
+            variant="error"
+            className="py-4"
+            action={{ label: RETRY_LABEL, onClick: retry }}
+          />
         )}
         {result.status === 'ready' && (
           <p className="text-base tabular-nums">
