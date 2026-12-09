@@ -1,9 +1,10 @@
-import { ChevronRightIcon } from 'lucide-react';
-import { useEffect } from 'react';
+import { ChevronRightIcon, EllipsisVerticalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { sessionSummary, type SessionSummary } from '@/domain/calc';
 import { sessionLocalDate } from '@/domain/date';
 import type { TrackingType } from '@/domain/enums';
+import { SessionNotEditableError } from '@/domain/errors';
 import {
   formatDate,
   formatDuration,
@@ -17,47 +18,338 @@ import {
   formatVolume,
 } from '@/domain/format';
 import type { Exercise, UUID, WorkoutSession, WorkoutSet } from '@/domain/types';
+import { useRepositories } from '@/state/useRepositories';
 import { useSessionDetail } from '@/state/useSessionDetail';
-import { EmptyState, LoadingRegion, notify, RETRY_LABEL } from '@/ui/components/common';
+import {
+  BusyButton,
+  ConfirmDialog,
+  EmptyState,
+  LoadingRegion,
+  notify,
+  notifySaveFailure,
+  RETRY_LABEL,
+} from '@/ui/components/common';
+import { Button } from '@/ui/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/ui/components/ui/dropdown-menu';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import { PageHeader } from '../../layout/PageHeader';
+import { DiscardChangesDialog } from '../../navigation/DiscardChangesDialog';
+import { useOverlay } from '../../navigation/overlayStack';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
-import { HISTORY_TEXTS as T } from './historyTexts';
+import { useUnsavedChangesBlocker } from '../../navigation/useUnsavedChangesBlocker';
+import { HISTORY_TEXTS as T, SESSION_EDIT_TEXTS as E } from './historyTexts';
+import {
+  addDraftSet,
+  draftFromDetail,
+  draftSetCount,
+  editInputId,
+  removeDraftSet,
+  restoreDraftSet,
+  sameDraft,
+  toCompletedSessionDraft,
+  updateDraftSet,
+  validateDraft,
+  type DraftErrors,
+  type SessionDraft,
+  type TimeField,
+} from './sessionDraft';
+import { SessionEditor, type DraftTimeInput } from './SessionEditor';
+
+interface EditState {
+  /** 수정 모드에 들어갈 때의 세션 시각. 바꾸지 않은 칸은 이 값(초 포함)을 그대로 저장한다 */
+  original: { startedAt: string; endedAt: string };
+  initial: SessionDraft;
+  draft: SessionDraft;
+  /** 지금 초안의 검증 결과 */
+  errors: DraftErrors;
+  /** blur한 칸: `start`, `end`, `{세트 key}:{칸}` */
+  touched: string[];
+  /** `저장`을 한 번 눌렀으면 모든 오류를 보여 준다 */
+  submitted: boolean;
+  /** 세트 삭제 실행 취소가 다른 수정 모드에 적용되지 않게 구분한다 */
+  token: number;
+}
+
+const NO_ERRORS: DraftErrors = { sets: {} };
+let editToken = 0;
+
+/** 초안을 바꾸고 검증을 다시 한다 */
+function withDraft(edit: EditState, draft: SessionDraft, touched: string[] = edit.touched): EditState {
+  return {
+    ...edit,
+    draft,
+    touched,
+    errors: validateDraft(draft, edit.original, new Date()) ?? NO_ERRORS,
+  };
+}
+
+/** 보여 줄 오류: 저장을 눌렀으면 전부, 아니면 blur한 칸만 (T6 3.4절 수정 모드 인라인 오류) */
+function shownErrors(edit: EditState): DraftErrors {
+  if (edit.submitted) return edit.errors;
+  const touched = new Set(edit.touched);
+  const sets: DraftErrors['sets'] = {};
+  for (const [key, fields] of Object.entries(edit.errors.sets)) {
+    const shown = Object.fromEntries(
+      Object.entries(fields).filter(([field]) => touched.has(`${key}:${field}`)),
+    );
+    if (Object.keys(shown).length > 0) sets[key] = shown;
+  }
+  return {
+    start: touched.has('start') ? edit.errors.start : undefined,
+    end: touched.has('end') ? edit.errors.end : undefined,
+    sets,
+  };
+}
+
+/** 화면 순서대로 첫 오류 칸의 id */
+function firstErrorId(draft: SessionDraft, errors: DraftErrors): string | undefined {
+  if (errors.start) return editInputId.time('start');
+  if (errors.end) return editInputId.time('end');
+  for (const block of draft.blocks) {
+    for (const set of block.sets) {
+      const fields = errors.sets[set.key];
+      const field = fields && (['weight', 'reps', 'durationSec'] as const).find((f) => fields[f]);
+      if (field) return editInputId.set(set.key, field);
+    }
+  }
+  return undefined;
+}
 
 /**
- * S-12 세션 상세 `/history/sessions/:sessionId`의 보기 모드 (T6 3.4절).
+ * S-12 세션 상세 `/history/sessions/:sessionId` (T6 3.4절, 5.3절). 보기 모드와 수정 모드(경로는 같다)가 있다.
  * 살아 있는 `COMPLETED` 세션만 보여 주고, 삭제됐거나 없으면 `/history`, 진행 중이면 `/workout`으로 대체 이동한다.
  */
 export function SessionDetailPage() {
   const { sessionId = '' } = useParams();
   const navigate = useNavigate();
   const onBack = useHeaderBack();
+  const { sessions } = useRepositories();
   const { result, retry } = useSessionDetail(sessionId);
-  const session = result.status === 'ready' ? result.detail.session : null;
+  const detail = result.status === 'ready' ? result.detail : null;
+  const session = detail?.session ?? null;
   const missing = result.status === 'missing';
   const inProgress = session?.status === 'IN_PROGRESS';
+  const viewable = session?.status === 'COMPLETED';
 
+  const [edit, setEdit] = useState<EditState | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [emptyOpen, setEmptyOpen] = useState(false);
+  /** 삭제 중에는 구독이 `missing`으로 바뀌어도 "없는 세션" 안내를 띄우지 않는다 */
+  const deletingRef = useRef(false);
+
+  // 삭제했거나 세션이 사라져 화면을 떠날 때는 변경 확인을 건너뛴다. 막기 조건이 풀린 뒤 이동하도록 Effect에서 이동한다.
+  const [leave, setLeave] = useState<(() => void) | null>(null);
+  const changed = edit !== null && !sameDraft(edit.draft, edit.initial);
+  const dirty = changed && leave === null && !missing;
+  const blocker = useUnsavedChangesBlocker(dirty);
   useEffect(() => {
-    if (missing) {
-      notify.info(T.notFound);
+    leave?.();
+  }, [leave]);
+  const leaveWith = (go: () => void) => setLeave(() => go);
+  const toHistory = () => void navigate('/history', { replace: true });
+
+  // 화면을 보는 중에 삭제됨(다른 탭, 가져오기): 저장하지 않은 변경이 있었으면 따로 알린다(T6 3.4절 진입 조건).
+  const changedRef = useRef(changed);
+  useEffect(() => {
+    changedRef.current = changed;
+  });
+  useEffect(() => {
+    if (missing && !deletingRef.current) {
+      notify.info(changedRef.current ? E.deletedWhileEditing : T.notFound);
       void navigate('/history', { replace: true });
     } else if (inProgress) {
       void navigate('/workout', { replace: true });
     }
   }, [missing, inProgress, navigate]);
 
-  const title = session ? formatDate(sessionLocalDate(session)) : T.detailTitle;
+  // 브라우저 닫기·새로고침은 기본 경고
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  const startEdit = () => {
+    if (!detail) return;
+    const draft = draftFromDetail(detail);
+    const { startedAt, endedAt } = detail.session;
+    setEdit({
+      original: { startedAt, endedAt: endedAt ?? startedAt },
+      initial: draft,
+      draft,
+      errors: NO_ERRORS,
+      touched: [],
+      submitted: false,
+      token: ++editToken,
+    });
+  };
+
+  const cancelEdit = () => {
+    if (saving) return;
+    if (changed) setDiscardOpen(true);
+    else setEdit(null);
+  };
+  // Android 뒤로·ESC는 `취소`와 같다. 다이얼로그가 열려 있으면 다이얼로그가 먼저 닫힌다.
+  useOverlay(edit !== null && !discardOpen && !emptyOpen && !blocker.open, cancelEdit);
+
+  const changeTime = (input: DraftTimeInput, value: string) =>
+    setEdit((cur) => cur && withDraft(cur, { ...cur.draft, [input]: value }));
+  const blurTime = (which: TimeField) =>
+    setEdit((cur) => cur && withDraft(cur, cur.draft, [...cur.touched, which]));
+  const changeSet = (
+    exerciseId: string,
+    key: string,
+    field: 'weight' | 'reps' | 'durationSec',
+    value: number | null,
+  ) =>
+    setEdit(
+      (cur) =>
+        cur &&
+        withDraft(cur, updateDraftSet(cur.draft, exerciseId, key, field, value), [
+          ...cur.touched,
+          `${key}:${field}`,
+        ]),
+    );
+  const addSet = (exerciseId: string) =>
+    setEdit((cur) => cur && withDraft(cur, addDraftSet(cur.draft, exerciseId)));
+  const removeSet = (exerciseId: string, key: string) => {
+    if (!edit) return;
+    const { draft, removed } = removeDraftSet(edit.draft, exerciseId, key);
+    if (!removed) return;
+    const { token } = edit;
+    setEdit(withDraft(edit, draft));
+    notify.undoable(E.setRemoved, () =>
+      setEdit((cur) =>
+        cur && cur.token === token ? withDraft(cur, restoreDraftSet(cur.draft, removed)) : cur,
+      ),
+    );
+  };
+
+  const save = async (): Promise<void> => {
+    if (!edit || saving) return;
+    const errors = validateDraft(edit.draft, edit.original, new Date());
+    if (errors) {
+      setEdit({ ...edit, errors, submitted: true });
+      const id = firstErrorId(edit.draft, errors);
+      if (id) document.getElementById(id)?.focus();
+      return;
+    }
+    if (draftSetCount(edit.draft) === 0) {
+      setEmptyOpen(true);
+      return;
+    }
+    if (sameDraft(edit.draft, edit.initial)) {
+      setEdit(null);
+      return;
+    }
+    setSaving(true);
+    try {
+      await sessions.updateCompleted(sessionId, toCompletedSessionDraft(edit.draft, edit.original));
+      setEdit(null);
+      notify.success(E.saved);
+    } catch (error) {
+      if (error instanceof SessionNotEditableError) {
+        notify.info(E.deletedWhileEditing);
+        leaveWith(toHistory);
+      } else {
+        notifySaveFailure(error, {
+          onRetry: save,
+          onOpenSettings: () => void navigate('/settings'),
+        });
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const undoDelete = async (): Promise<void> => {
+    try {
+      await sessions.restore(sessionId);
+      notify.info(E.restored);
+    } catch (error) {
+      console.error(error);
+      notify.error(E.restoreFailed, { action: { label: RETRY_LABEL, onClick: undoDelete } });
+    }
+  };
+
+  /** 세션 삭제 (T6 5.3.4절). 실패하면 다이얼로그가 오류 상태로 남는다 */
+  const removeSession = async (): Promise<void> => {
+    deletingRef.current = true;
+    try {
+      await sessions.remove(sessionId);
+    } catch (error) {
+      if (!(error instanceof SessionNotEditableError)) {
+        deletingRef.current = false;
+        throw error;
+      }
+      // 그사이 다른 탭에서 삭제됨: 없는 세션과 같이 처리한다
+      notify.info(T.notFound);
+      leaveWith(toHistory);
+      return;
+    }
+    leaveWith(toHistory);
+    notify.undoable(E.deleted, undoDelete);
+  };
+
+  const title = edit ? E.title : session ? formatDate(sessionLocalDate(session)) : T.detailTitle;
+  const header = edit ? (
+    <PageHeader
+      title={title}
+      leading={
+        <Button type="button" variant="ghost" className="px-2" disabled={saving} onClick={cancelEdit}>
+          {E.cancel}
+        </Button>
+      }
+      actions={
+        <BusyButton type="button" busy={saving} onClick={() => void save()}>
+          {E.save}
+        </BusyButton>
+      }
+    />
+  ) : (
+    <PageHeader
+      title={title}
+      onBack={onBack}
+      actions={
+        <SessionMoreMenu
+          disabled={!viewable}
+          onEdit={startEdit}
+          onDelete={() => setDeleteOpen(true)}
+        />
+      }
+    />
+  );
+
   return (
     <>
-      <PageHeader title={title} onBack={onBack} />
+      {header}
       <section data-screen="S-12" className="flex flex-col gap-4 px-4 py-4">
         <LoadingRegion loading={result.status === 'loading'} skeleton={<DetailSkeleton />}>
           {result.status === 'error' && (
             <EmptyState variant="error" action={{ label: RETRY_LABEL, onClick: retry }} />
           )}
-          {result.status === 'ready' && session?.status === 'COMPLETED' && (
+          {result.status === 'ready' && viewable && edit && (
+            <SessionEditor
+              draft={edit.draft}
+              errors={shownErrors(edit)}
+              onTimeChange={changeTime}
+              onTimeBlur={blurTime}
+              onSetChange={changeSet}
+              onRemoveSet={removeSet}
+              onAddSet={addSet}
+            />
+          )}
+          {result.status === 'ready' && viewable && !edit && (
             <SessionView
-              session={session}
+              session={result.detail.session}
               sets={result.detail.sets}
               exercises={result.detail.exercises}
               routineName={result.routineName}
@@ -65,7 +357,76 @@ export function SessionDetailPage() {
           )}
         </LoadingRegion>
       </section>
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={E.deleteTitle}
+        description={
+          session && result.status === 'ready'
+            ? E.deleteDescription(
+                formatMonthDay(session.startedAt),
+                result.routineName ?? T.emptySession,
+                result.detail.sets.length,
+              )
+            : undefined
+        }
+        confirmLabel={E.deleteConfirm}
+        tone="destructive"
+        onConfirm={removeSession}
+      />
+      <ConfirmDialog
+        open={emptyOpen}
+        onOpenChange={setEmptyOpen}
+        title={E.emptyTitle}
+        description={E.emptyDescription}
+        confirmLabel={E.emptyConfirm}
+        tone="destructive"
+        onConfirm={removeSession}
+      />
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="변경 사항을 버릴까요?"
+        description="저장하지 않은 내용은 사라져요."
+        confirmLabel="버리기"
+        tone="destructive"
+        onConfirm={() => setEdit(null)}
+      />
+      <DiscardChangesDialog blocker={blocker} />
     </>
+  );
+}
+
+/** 헤더 `[...]` 메뉴: `수정`, `세션 삭제` (T6 3.4절 #1). 세션을 다 읽기 전에는 비활성 */
+function SessionMoreMenu({
+  disabled,
+  onEdit,
+  onDelete,
+}: {
+  disabled: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={T.more}
+        disabled={disabled}
+        className="touch-target flex items-center justify-center rounded-md disabled:opacity-50"
+      >
+        <EllipsisVerticalIcon aria-hidden="true" className="size-6" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={onEdit}>
+          <PencilIcon aria-hidden="true" />
+          {T.edit}
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+          <Trash2Icon aria-hidden="true" />
+          {T.deleteSession}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
