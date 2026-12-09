@@ -1,5 +1,11 @@
 import { addDays } from 'date-fns';
-import { ArrowDownIcon, ArrowUpIcon, BarChart3Icon, ChevronRightIcon, MinusIcon } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  BarChart3Icon,
+  ChevronRightIcon,
+  MinusIcon,
+} from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { PeriodStats } from '@/data/statsService';
@@ -89,13 +95,20 @@ export function StatsPage() {
   return (
     <>
       <PageHeader title={T.title} onBack={onBack} />
-      <div data-screen="S-13" className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-4 py-3">
+      <div
+        data-screen="S-13"
+        className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-4 py-3"
+      >
         {result.status === 'error' ? (
           <EmptyState variant="error" action={{ label: RETRY_LABEL, onClick: retry }} />
         ) : (
           <LoadingRegion loading={result.status === 'loading'} skeleton={<StatsSkeleton />}>
             {result.status === 'empty' && (
-              <EmptyState icon={BarChart3Icon} title={T.emptyTitle} description={T.emptyDescription} />
+              <EmptyState
+                icon={BarChart3Icon}
+                title={T.emptyTitle}
+                description={T.emptyDescription}
+              />
             )}
             {result.status === 'ready' && (
               <div className="flex flex-col gap-4">
@@ -140,12 +153,26 @@ function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
 }
 
 /** `표로 보기` 버튼과 펼친 표 (T7 7.2절: 툴팁과 같은 값) */
-function TableToggle({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
+function TableToggle({
+  caption,
+  head,
+  rows,
+}: {
+  caption: string;
+  head: string[];
+  rows: string[][];
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
           {open ? T.hideTable : T.showTable}
         </Button>
       </div>
@@ -192,7 +219,8 @@ function toBucketData(stats: PeriodStats): BucketDatum[] {
 }
 
 function DeltaIcon({ value }: { value: number }) {
-  const Icon = Math.round(value) > 0 ? ArrowUpIcon : Math.round(value) < 0 ? ArrowDownIcon : MinusIcon;
+  const Icon =
+    Math.round(value) > 0 ? ArrowUpIcon : Math.round(value) < 0 ? ArrowDownIcon : MinusIcon;
   return <Icon aria-hidden="true" className="size-4" />;
 }
 
@@ -220,7 +248,8 @@ function PeriodVolumeCard({ stats, onShowAll }: { stats: PeriodStats; onShowAll:
   } else if (!volume.hasWeightReps) {
     body = <ChartEmptyState title={T.noWeightReps} description={T.noWeightRepsDescription} />;
   } else {
-    const delta = current && previous && previous.volumeKg > 0 ? current.volumeKg - previous.volumeKg : null;
+    const delta =
+      current && previous && previous.volumeKg > 0 ? current.volumeKg - previous.volumeKg : null;
     body = (
       <>
         <div className="flex flex-col gap-0.5 tabular-nums">
@@ -230,7 +259,9 @@ function PeriodVolumeCard({ stats, onShowAll }: { stats: PeriodStats; onShowAll:
           </p>
           {delta !== null && (
             <p className="flex items-center gap-1 text-sm">
-              <span className="text-muted-foreground">{monthly ? T.vsLastMonth : T.vsLastWeek}</span>{' '}
+              <span className="text-muted-foreground">
+                {monthly ? T.vsLastMonth : T.vsLastWeek}
+              </span>{' '}
               <DeltaIcon value={delta} />
               <span>{formatDelta(delta, 'volume')}</span>
             </p>
@@ -241,7 +272,9 @@ function PeriodVolumeCard({ stats, onShowAll }: { stats: PeriodStats; onShowAll:
           metric="volume"
           buckets={data}
           unit={range.bucket}
-          emptyState={<ChartEmptyState title={T.noWeightReps} description={T.noWeightRepsDescription} />}
+          emptyState={
+            <ChartEmptyState title={T.noWeightReps} description={T.noWeightRepsDescription} />
+          }
         />
         <TableToggle
           caption={title}
@@ -292,9 +325,14 @@ function ExerciseVolumeCard({ stats, range }: { stats: PeriodStats; range: Stats
               to={`/exercises/${exerciseId}?metric=volume&range=${range}`}
               className="flex items-center gap-2 px-4 py-2 hover:bg-muted/40"
             >
-              <span className="min-w-0 flex-1 truncate">{exerciseName(stats.exercises, exerciseId)}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {exerciseName(stats.exercises, exerciseId)}
+              </span>
               <span className="shrink-0 tabular-nums">{formatVolume(volumeKg)}</span>
-              <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted-foreground"
+              />
             </Link>
           </li>
         ))}
@@ -361,7 +399,8 @@ function OneRepMaxCard({ stats, selection, range, onSelect }: OneRepMaxCardProps
       </select>
       <p className="flex gap-4 tabular-nums">
         <span>
-          <span className="text-muted-foreground">{T.latest}</span> {formatOneRepMax(summary.latest)}
+          <span className="text-muted-foreground">{T.latest}</span>{' '}
+          {formatOneRepMax(summary.latest)}
         </span>
         <span>
           <span className="text-muted-foreground">{T.best}</span> {formatOneRepMax(summary.best)}

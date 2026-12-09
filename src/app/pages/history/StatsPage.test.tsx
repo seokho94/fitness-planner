@@ -28,14 +28,22 @@ async function tableRows(name: string | RegExp): Promise<string[][]> {
   return within(table)
     .getAllByRole('row')
     .slice(1)
-    .map((row) => within(row).getAllByRole('cell').map((c) => c.textContent ?? ''));
+    .map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((c) => c.textContent ?? ''),
+    );
 }
 
 const SESSION_X = '0193b000-0000-7000-8000-0000000000e1';
 const EXT = '0193a000-0000-7000-8000-0000000000e1';
 
 /** 2.6절 운동만 있는 DB에 세션 하나와 세트를 넣는다 */
-async function dbWith(startedAt: string, sets: (sessionId: string) => WorkoutSet[], extra: Exercise[] = []) {
+async function dbWith(
+  startedAt: string,
+  sets: (sessionId: string) => WorkoutSet[],
+  extra: Exercise[] = [],
+) {
   const db = await createHistoryDb();
   if (extra.length) await db.exercises.bulkAdd(extra);
   await db.workoutSessions.add(statsSession(SESSION_X, { startedAt, endedAt: startedAt }));
@@ -99,7 +107,9 @@ describe('S-13 기간 볼륨 (T7 4.3.5절)', () => {
 
   it('직전 버킷이 0이면 증감 줄을 숨긴다', async () => {
     freeze(STATS_TODAY);
-    const db = await dbWith('2026-09-29T10:00:00.000Z', (id) => [statsSet(id, EX.bench, 0, { weight: 60, reps: 10 })]);
+    const db = await dbWith('2026-09-29T10:00:00.000Z', (id) => [
+      statsSet(id, EX.bench, 0, { weight: 60, reps: 10 }),
+    ]);
     open(db, '/history/stats?range=4w');
 
     const region = await card('주간 볼륨');
@@ -193,7 +203,10 @@ describe('S-13 운동별 볼륨 (T7 4.3.5절)', () => {
     }));
     const db = await dbWith(
       '2026-09-29T10:00:00.000Z',
-      (id) => extra.map((e, i) => statsSet(id, e.id, 0, { weight: 10 * (6 - i), reps: 10, exerciseOrder: i })),
+      (id) =>
+        extra.map((e, i) =>
+          statsSet(id, e.id, 0, { weight: 10 * (6 - i), reps: 10, exerciseOrder: i }),
+        ),
       extra,
     );
     open(db, '/history/stats?range=4w');
@@ -216,13 +229,15 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
     const select = within(region).getByRole('combobox', { name: '운동 선택' });
     expect(select).toHaveValue(EX.squat);
     // 후보 순서: 스쿼트(9/30), 벤치(9/28), 숄더 프레스(9/27). 풀업·플랭크는 없다
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      '바벨 백 스쿼트',
-      '바벨 벤치프레스',
-      '덤벨 숄더 프레스',
-    ]);
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['바벨 백 스쿼트', '바벨 벤치프레스', '덤벨 숄더 프레스']);
     expect(within(region).getByText('최근').parentElement).toHaveTextContent('최근 116.7 kg');
-    expect(await tableRows('추정 1RM 추이')).toEqual([['9월 30일 (수)', '116.7 kg', '100 kg × 5회']]);
+    expect(await tableRows('추정 1RM 추이')).toEqual([
+      ['9월 30일 (수)', '116.7 kg', '100 kg × 5회'],
+    ]);
     expect(within(region).getByText(SINGLE_POINT_NOTE)).toBeInTheDocument();
   });
 
@@ -241,7 +256,9 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
     await waitFor(() =>
       expect(within(region).getByText('최근').parentElement).toHaveTextContent('최근 80.0 kg'),
     );
-    expect(within(region).getByText('기간 최고').parentElement).toHaveTextContent('기간 최고 81.7 kg');
+    expect(within(region).getByText('기간 최고').parentElement).toHaveTextContent(
+      '기간 최고 81.7 kg',
+    );
     expect(await tableRows('추정 1RM 추이')).toEqual([
       ['9월 27일 (일)', '81.7 kg', '70 kg × 5회'],
       ['9월 28일 (월)', '80.0 kg', '60 kg × 10회'],
@@ -264,7 +281,10 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
 
   it('후보에 없는 exercise는 기본 선택으로 바꾼다', async () => {
     freeze(STATS_TODAY);
-    const { router } = open(await createStatsHistoryDb(), `/history/stats?range=4w&exercise=${EX.pullup}`);
+    const { router } = open(
+      await createStatsHistoryDb(),
+      `/history/stats?range=4w&exercise=${EX.pullup}`,
+    );
 
     const region = await card('추정 1RM 추이');
     expect(within(region).getByRole('combobox', { name: '운동 선택' })).toHaveValue(EX.squat);
@@ -288,7 +308,10 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
     const db = await createStatsHistoryDb();
     await db.exercises.add(legExtension);
     await db.workoutSessions.add(
-      statsSession(SESSION_X, { startedAt: '2026-10-01T01:00:00.000Z', endedAt: '2026-10-01T02:00:00.000Z' }),
+      statsSession(SESSION_X, {
+        startedAt: '2026-10-01T01:00:00.000Z',
+        endedAt: '2026-10-01T02:00:00.000Z',
+      }),
     );
     await db.workoutSets.bulkAdd([
       statsSet(SESSION_X, EXT, 0, { weight: 40, reps: 15 }),
@@ -300,14 +323,16 @@ describe('S-13 추정 1RM 카드 (T7 4.4.5절)', () => {
     const options = within(within(region).getByRole('combobox')).getAllByRole('option');
     expect(options.map((o) => o.textContent)).not.toContain('레그 익스텐션');
     // 볼륨에는 들어간다
-    expect(within(await card('운동별 볼륨')).getByRole('link', { name: /레그 익스텐션/ })).toHaveTextContent(
-      '1,200 kg',
-    );
+    expect(
+      within(await card('운동별 볼륨')).getByRole('link', { name: /레그 익스텐션/ }),
+    ).toHaveTextContent('1,200 kg');
   });
 
   it('점이 하나뿐이면 안내 문구를 보인다', async () => {
     freeze(STATS_TODAY);
-    const db = await dbWith('2026-09-29T10:00:00.000Z', (id) => [statsSet(id, EX.bench, 0, { weight: 140, reps: 1 })]);
+    const db = await dbWith('2026-09-29T10:00:00.000Z', (id) => [
+      statsSet(id, EX.bench, 0, { weight: 140, reps: 1 }),
+    ]);
     open(db, `/history/stats?range=4w&exercise=${EX.bench}`);
 
     const region = await card('추정 1RM 추이');
