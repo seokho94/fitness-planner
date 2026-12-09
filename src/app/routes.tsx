@@ -7,6 +7,7 @@ import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
 import { HistoryPage } from './pages/history/HistoryPage';
 import { SessionDetailPage } from './pages/history/SessionDetailPage';
+import { StatsPage } from './pages/history/StatsPage';
 import { HomePage } from './pages/home/HomePage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -147,7 +148,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'history/stats',
-        element: <PlaceholderPage />,
+        element: <StatsPage />,
         handle: screen({ screen: 'S-13', title: '통계', tabBar: true, parent: toHistory }),
       },
       {
