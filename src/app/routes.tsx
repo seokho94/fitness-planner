@@ -3,6 +3,7 @@ import { RouteErrorScreen } from './ErrorBoundary';
 import { AppLayout } from './layout/AppLayout';
 import type { ScreenHandle } from './navigation/screenHandle';
 import { BodyMeasurementFormPage } from './pages/body/BodyMeasurementFormPage';
+import { BodyPage } from './pages/body/BodyPage';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
@@ -154,7 +155,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'body',
-        element: <PlaceholderPage />,
+        element: <BodyPage />,
         handle: screen({ screen: 'S-14', title: '체성분', tabBar: true }),
       },
       {
