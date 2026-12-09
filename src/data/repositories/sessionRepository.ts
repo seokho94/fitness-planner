@@ -35,6 +35,27 @@ export interface RemovedExercise {
   setIds: UUID[];
 }
 
+/** 지난 세션 수정 초안의 세트 1개 (T6 5.3.3절) */
+export interface CompletedSetDraft {
+  /** 기존 세트 id. `null`이면 새로 추가하는 세트 */
+  id: UUID | null;
+  exerciseId: UUID;
+  weight: number | null;
+  reps: number | null;
+  durationSec: number | null;
+  rpe: number | null;
+}
+
+/** `updateCompleted()`에 넘기는 수정 초안 (T6 5.3.2·5.3.3절) */
+export interface CompletedSessionDraft {
+  startedAt: IsoDateTime;
+  endedAt: IsoDateTime;
+  /** 남길 세트. 블록 순서, 블록 안에서는 세트 순서대로 */
+  sets: CompletedSetDraft[];
+  /** 초안에서 지운 기존 세트 id */
+  removedSetIds: UUID[];
+}
+
 export interface SessionDetail {
   session: WorkoutSession;
   /** `exerciseOrder`, `setOrder` 오름차순. 삭제된 세션이면 세션과 같은 `deletedAt`의 세트 */
@@ -102,6 +123,21 @@ export interface SessionRepository {
    * - 세션이 없음: `SessionNotFoundError`
    */
   restore(sessionId: UUID): Promise<WorkoutSession>;
+  /**
+   * 지난 세션을 수정한다(T1 7.1절, T6 5.3.3절). 시각을 바꾸고 세트를 수정·추가·삭제한 뒤 `completedAt`을
+   * 세션 시각 범위에 맞추고 `setOrder`·`exerciseOrder`를 다시 매긴다. 초안에 없는 세트(다른 탭이 추가)는 남기고,
+   * 그사이 지워진 세트의 수정은 건너뛴다.
+   * - 세션이 살아 있는 `COMPLETED`가 아님: `SessionNotEditableError`
+   * - 세트 값이 규칙 밖: `SetValidationError`
+   * - 시각 순서가 틀리거나(`startedAt <= endedAt <= now`) 남는 세트가 없음: `RangeError`(화면이 먼저 막는다)
+   */
+  updateCompleted(sessionId: UUID, draft: CompletedSessionDraft): Promise<WorkoutSession>;
+  /**
+   * 지난 세션과 살아 있는 세트를 같은 `deletedAt`으로 지운다(T6 5.3.4절). `status`는 `COMPLETED`로 남고,
+   * 되살리기는 `restore()`다.
+   * - `SessionNotEditableError`
+   */
+  remove(sessionId: UUID): Promise<WorkoutSession>;
   /** 세션 + 세트 + 운동. 기본은 살아 있는 세션만 (T6 6장, S-12) */
   getDetail(sessionId: UUID, options?: QueryOptions): Promise<SessionDetail | undefined>;
 }

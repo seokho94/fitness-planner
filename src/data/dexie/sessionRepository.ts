@@ -3,6 +3,7 @@ import { DEFAULT_ROUTINE_EXERCISE_TARGETS, RANGES } from '../../domain/constants
 import {
   RoutineNotFoundError,
   SessionAlreadyInProgressError,
+  SessionNotEditableError,
   SessionNotFoundError,
 } from '../../domain/errors';
 import { WorkoutSetBaseSchema } from '../../domain/schemas';
@@ -17,6 +18,8 @@ import type {
 import { isAlive, type NewEntity, type QueryOptions } from '../repositories/common';
 import type {
   AddExercisesResult,
+  CompletedSessionDraft,
+  CompletedSetDraft,
   InProgressSessions,
   RemovedExercise,
   SessionDetail,
@@ -27,6 +30,7 @@ import type {
 import type { FitnessDb } from './db';
 import { EntityStore, type RepositoryDeps } from './entityStore';
 import { aliveSets, renumberSession, requireInProgress, softDeleted } from './sessionSets';
+import { normalizeSetValues, SET_VALUE_FIELDS, validateSet } from './setValidation';
 
 const { shape } = WorkoutSetBaseSchema;
 
@@ -260,6 +264,82 @@ export class DexieSessionRepository implements SessionRepository {
     });
   }
 
+  updateCompleted(sessionId: UUID, draft: CompletedSessionDraft): Promise<WorkoutSession> {
+    const { db } = this;
+    return db.transaction('rw', [db.workoutSessions, db.workoutSets, db.exercises], async () => {
+      const session = await requireCompleted(db, sessionId);
+      const at = this.sessions.now();
+      const { startedAt, endedAt } = draft;
+      if (!(startedAt <= endedAt && endedAt <= at)) {
+        throw new RangeError('세션 시각은 startedAt <= endedAt <= 지금이어야 한다');
+      }
+
+      const stored = await aliveSets(db, sessionId);
+      const byId = new Map(stored.map((set) => [set.id, set]));
+      const removedIds = new Set(draft.removedSetIds);
+      const draftIds = new Set(draft.sets.map((set) => set.id));
+
+      // 초안 순서대로 다음 값을 만들고, 초안에 없는 살아 있는 세트(다른 탭이 추가)는 뒤에 붙인다.
+      const rows: Array<{ next: WorkoutSet; valuesChanged: boolean }> = [];
+      for (const item of draft.sets) {
+        if (item.id === null) {
+          rows.push({
+            next: this.sets.build(addedSet(sessionId, item, endedAt)),
+            valuesChanged: true,
+          });
+          continue;
+        }
+        const current = byId.get(item.id);
+        if (!current || removedIds.has(item.id)) continue; // 그사이 지워진 세트는 건너뛴다
+        const values = normalizeSetValues(valuesOf(item));
+        const valuesChanged = SET_VALUE_FIELDS.some((key) => values[key] !== current[key]);
+        rows.push({ next: { ...current, ...values }, valuesChanged });
+      }
+      for (const set of stored.sort((a, b) => a.setOrder - b.setOrder)) {
+        if (!draftIds.has(set.id) && !removedIds.has(set.id))
+          rows.push({ next: set, valuesChanged: false });
+      }
+      if (rows.length === 0) throw new RangeError('지난 세션에는 세트가 1개 이상 있어야 한다');
+
+      for (const row of rows) if (row.valuesChanged) await validateSet(db, row.next);
+
+      const shift = Date.parse(startedAt) - Date.parse(session.startedAt);
+      const timesChanged = startedAt !== session.startedAt || endedAt !== session.endedAt;
+      const blocks = groupByExercise(rows.map((row) => row.next));
+      const written: WorkoutSet[] = [];
+      blocks.forEach((block, exerciseOrder) => {
+        block.forEach((set, setOrder) => {
+          const original = byId.get(set.id);
+          let { completedAt } = set;
+          if (original && timesChanged && completedAt !== null) {
+            completedAt = clampIso(shiftIso(completedAt, shift), startedAt, endedAt);
+          }
+          const next = { ...set, exerciseOrder, setOrder, completedAt };
+          if (!original || !sameSet(original, next)) written.push({ ...next, updatedAt: at });
+        });
+      });
+
+      const removed = stored
+        .filter((set) => removedIds.has(set.id))
+        .map((set) => softDeleted(set, at));
+      if (removed.length > 0 || written.length > 0)
+        await db.workoutSets.bulkPut([...removed, ...written]);
+
+      if (!timesChanged) return session;
+      const updated: WorkoutSession = { ...session, startedAt, endedAt, updatedAt: at };
+      await db.workoutSessions.put(updated);
+      return updated;
+    });
+  }
+
+  remove(sessionId: UUID): Promise<WorkoutSession> {
+    const { db } = this;
+    return db.transaction('rw', [db.workoutSessions, db.workoutSets], async () => {
+      const session = await requireCompleted(db, sessionId);
+      return this.deleteSession(session, await aliveSets(db, sessionId), this.sessions.now());
+    });
+  }
+
   getDetail(sessionId: UUID, options: QueryOptions = {}): Promise<SessionDetail | undefined> {
     const { db } = this;
     return db.transaction('r', [db.workoutSessions, db.workoutSets, db.exercises], async () => {
@@ -306,6 +386,70 @@ export class DexieSessionRepository implements SessionRepository {
 }
 
 type SetValues = Pick<WorkoutSet, 'weight' | 'reps' | 'durationSec'>;
+
+/** 살아 있는 `COMPLETED` 세션을 읽는다. 아니면 `SessionNotEditableError` (T6 5.3.3절 1번) */
+async function requireCompleted(db: FitnessDb, sessionId: UUID): Promise<WorkoutSession> {
+  const session = await db.workoutSessions.get(sessionId);
+  if (!isAlive(session) || session.status !== 'COMPLETED') throw new SessionNotEditableError();
+  return session;
+}
+
+function valuesOf(
+  item: CompletedSetDraft,
+): Pick<WorkoutSet, 'weight' | 'reps' | 'durationSec' | 'rpe'> {
+  return { weight: item.weight, reps: item.reps, durationSec: item.durationSec, rpe: item.rpe };
+}
+
+/** 수정 모드에서 추가한 세트: 완료 상태, `completedAt=endedAt` (T1 7.1절, T6 5.3.3절 4번) */
+function addedSet(
+  sessionId: UUID,
+  item: CompletedSetDraft,
+  endedAt: IsoDateTime,
+): NewEntity<WorkoutSet> {
+  const values = normalizeSetValues(valuesOf(item));
+  return {
+    sessionId,
+    exerciseId: item.exerciseId,
+    exerciseOrder: 0,
+    setOrder: 0,
+    setType: 'NORMAL',
+    weight: values.weight ?? null,
+    reps: values.reps ?? null,
+    durationSec: values.durationSec ?? null,
+    rpe: values.rpe ?? null,
+    isCompleted: true,
+    completedAt: endedAt,
+  };
+}
+
+/** 처음 나온 순서대로 운동 블록을 묶는다. 블록 안 순서는 넘긴 순서다 */
+function groupByExercise(sets: readonly WorkoutSet[]): WorkoutSet[][] {
+  const blocks = new Map<UUID, WorkoutSet[]>();
+  for (const set of sets) {
+    const block = blocks.get(set.exerciseId);
+    if (block) block.push(set);
+    else blocks.set(set.exerciseId, [set]);
+  }
+  return [...blocks.values()];
+}
+
+function shiftIso(at: IsoDateTime, ms: number): IsoDateTime {
+  return ms === 0 ? at : new Date(Date.parse(at) + ms).toISOString();
+}
+
+/** UTC ISO 문자열은 문자열 순서가 시각 순서와 같다 */
+function clampIso(at: IsoDateTime, min: IsoDateTime, max: IsoDateTime): IsoDateTime {
+  return at < min ? min : at > max ? max : at;
+}
+
+function sameSet(a: WorkoutSet, b: WorkoutSet): boolean {
+  return (
+    a.exerciseOrder === b.exerciseOrder &&
+    a.setOrder === b.setOrder &&
+    a.completedAt === b.completedAt &&
+    SET_VALUE_FIELDS.every((key) => a[key] === b[key])
+  );
+}
 
 function newSet(
   sessionId: UUID,
