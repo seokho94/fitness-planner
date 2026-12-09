@@ -6,6 +6,8 @@ const isCI = Boolean(process.env.CI);
 // E2E는 빌드 결과(dist)를 vite preview로 띄워 실제 배포본과 같은 코드로 확인한다.
 export default defineConfig({
   testDir: './e2e',
+  // 핵심 시나리오는 루틴 만들기부터 세션 종료까지 한 테스트에서 진행해 로컬에서도 20초 가까이 걸린다.
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
