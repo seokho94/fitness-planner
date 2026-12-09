@@ -16,7 +16,7 @@ import {
   STORAGE_WARNING_TEXT,
 } from './bootTexts';
 
-/** 백업 내보내기. 연결 전(T19 비상 내보내기, T9 일반 내보내기)에는 넘기지 않아 버튼이 비활성이다 */
+/** 백업 내보내기. 넘기지 않으면 버튼이 비활성이다 */
 export type ExportHandler = () => Promise<void>;
 
 interface FaultLayoutProps {
@@ -107,7 +107,7 @@ export interface FatalScreenProps {
   onRetry: () => void;
   /** 다시 불러오기(웹 location.reload) */
   onReload: () => void;
-  /** 비상 내보내기 (LC 4.3절). T19에서 연결한다 */
+  /** 비상 내보내기 (LC 4.3절) */
   onEmergencyExport?: ExportHandler;
 }
 

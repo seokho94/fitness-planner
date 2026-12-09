@@ -5,7 +5,9 @@ import { createMemoryPrefs } from '@/domain/platform/localPrefs';
 import { PlatformProvider } from '@/platform';
 import { createFakePlatform, type FakePlatform } from '@/platform/fake';
 import { createTestDbEnv, type TestDbEnv } from '@/test/db';
+import { IDBKeyRange } from 'fake-indexeddb';
 import { App } from '../App';
+import { BACKUP_EXPORT_TEXTS } from '../backup/backupExport';
 import { OPEN_TIMEOUT_MS, type BootEmit, type BootEvent } from '../bootstrap';
 import { createAppRuntime, type AppRuntimeOptions } from '../runtime';
 import { BootGate } from './BootGate';
@@ -121,8 +123,14 @@ describe('App 부트 (LC 2장)', () => {
 
     expect(await findHeading(STORAGE_WARNING_TEXT.title)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { name: STORAGE_WARNING_TEXT.title })).toHaveLength(1);
-    // 일반 내보내기(T9)는 아직 연결 전이라 비활성
-    expect(screen.getByRole('button', { name: BOOT_ACTIONS.export })).toBeDisabled();
+    // 일반 내보내기(T9 2장). 내보낸 뒤에도 이 화면에 머문다(LC 4.7절)
+    fireEvent.click(screen.getByRole('button', { name: BOOT_ACTIONS.export }));
+    expect(await screen.findByText(BACKUP_EXPORT_TEXTS.saved)).toBeInTheDocument();
+    expect(platform.files.exported).toHaveLength(1);
+    expect(platform.files.exported[0]!.fileName).toMatch(
+      /^fitness-planner-backup-\d{8}-\d{6}\.json$/,
+    );
+    expect(heading(STORAGE_WARNING_TEXT.title)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: BOOT_ACTIONS.continue }));
 
@@ -130,6 +138,45 @@ describe('App 부트 (LC 2장)', () => {
     expect(
       screen.queryByRole('heading', { name: STORAGE_WARNING_TEXT.title }),
     ).not.toBeInTheDocument();
+  });
+
+  it('화면 C: 백업 내보내기는 앱 DB 대신 별도 인스턴스로 저장된 데이터를 읽어 내보낸다', async () => {
+    const seeded = env.open();
+    await seeded.routines.add({
+      id: '01990a1d-1a00-7c44-8e21-5b6c7d8e9f02',
+      createdAt: '2026-08-20T10:20:00.000Z',
+      updatedAt: '2026-08-20T10:20:00.000Z',
+      deletedAt: null,
+      name: '상체 A',
+      note: '',
+    });
+    seeded.close();
+
+    const db = env.open();
+    vi.spyOn(db, 'open').mockRejectedValue(
+      Object.assign(new Error('업그레이드 실패'), { name: 'UpgradeError' }),
+    );
+    const prefs = createMemoryPrefs();
+    renderApp({
+      db,
+      prefs,
+      emergencyDb: { dbName: env.name, indexedDB: env.indexedDB, IDBKeyRange },
+    });
+
+    expect(await findHeading(FATAL_TEXTS.UPGRADE_FAILED.title)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: BOOT_ACTIONS.export }));
+
+    // 앞 시험의 토스트가 남아 있을 수 있어 파일을 기다린다
+    await waitFor(() => expect(platform.files.exported).toHaveLength(1));
+    expect(await screen.findAllByText(BACKUP_EXPORT_TEXTS.saved)).not.toHaveLength(0);
+    const file = JSON.parse(platform.files.exported[0]!.content) as {
+      schemaVersion: number;
+      data: { routines: { name: string }[] };
+    };
+    expect(file.schemaVersion).toBe(1);
+    expect(file.data.routines.map((r) => r.name)).toEqual(['상체 A']);
+    expect(prefs.get('fp.lastBackupAt')).not.toBeNull();
+    expect(screen.getByRole('button', { name: BOOT_ACTIONS.export })).toBeEnabled();
   });
 
   it('AC-LC-9: Settings 읽기가 실패해도 장애 화면 없이 홈이 그려진다', async () => {
@@ -273,7 +320,7 @@ describe('BootGate 상태별 화면 (LC 2.4절, 4장)', () => {
     expect(heading('홈')).toBeInTheDocument();
   });
 
-  it('ready 뒤 outdated → 화면 D\'', () => {
+  it("ready 뒤 outdated → 화면 D'", () => {
     const { boot, send } = controlledBoot();
     renderGate(boot);
     send({ type: 'initializing' });
@@ -284,7 +331,7 @@ describe('BootGate 상태별 화면 (LC 2.4절, 4장)', () => {
     expect(screen.queryByRole('heading', { name: '홈' })).not.toBeInTheDocument();
   });
 
-  it('화면 B: 다시 시도를 누르면 1단계부터 다시 부트한다. 비상 내보내기는 연결 전이라 비활성', () => {
+  it('화면 B: 다시 시도를 누르면 1단계부터 다시 부트한다. 비상 내보내기를 넘기지 않으면 비활성', () => {
     const { boot, send } = controlledBoot();
     renderGate(boot);
 

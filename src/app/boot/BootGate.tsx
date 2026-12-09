@@ -25,7 +25,7 @@ export interface BootGateProps {
   /** 스플래시 대신 첫 화면이나 장애 화면을 그린 직후 (Android SplashScreen.hide, LC 3.1절) */
   onSplashDone?: () => void;
   onReload?: () => void;
-  /** 화면 B·C 비상 내보내기 (T19) */
+  /** 화면 B·C 비상 내보내기 (LC 4.3절) */
   onEmergencyExport?: ExportHandler;
   /** 화면 E 일반 내보내기 (T9 2장) */
   onExport?: ExportHandler;

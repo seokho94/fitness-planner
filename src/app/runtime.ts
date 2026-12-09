@@ -1,4 +1,10 @@
-// 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리 (LC 2장, 6장)
+// 앱 실행에 필요한 객체를 한 번 만든다: DB, Repository, 부트, 포그라운드 복귀 처리, 백업 내보내기 (LC 2장, 6장, T9 2장)
+import {
+  emergencyExport,
+  exportBackup,
+  type BackupExportOutcome,
+  type EmergencyExportOptions,
+} from '@/data/backupService';
 import { createDb, type FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
@@ -9,13 +15,19 @@ import { DexieSetRepository } from '@/data/dexie/setRepository';
 import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
-import type { LocalPrefs } from '@/domain/platform/localPrefs';
+import { createLocalStoragePrefs, type LocalPrefs } from '@/domain/platform/localPrefs';
 import { createRestTimerNotifier } from '@/domain/platform/restTimerNotifier';
 import type { Settings } from '@/domain/types';
 import type { Platform, Unsubscribe } from '@/platform/types';
 import { recoverInProgressSession } from '@/state/recoverInProgressSession';
 import type { AppRepositories } from '@/state/repositoriesContext';
-import { bootstrap, type BootDeps, type BootEmit, type BootEvent, type BootSteps } from './bootstrap';
+import {
+  bootstrap,
+  type BootDeps,
+  type BootEmit,
+  type BootEvent,
+  type BootSteps,
+} from './bootstrap';
 import { createForegroundLifecycle, type ForegroundLifecycle } from './lifecycle/foreground';
 
 export interface AppRuntime {
@@ -29,6 +41,10 @@ export interface AppRuntime {
   boot: (emit: BootEmit) => Promise<void>;
   /** 부트 밖에서 생기는 부트 이벤트(복귀 때 DB 다시 열기 실패) 구독 */
   subscribe: (listener: (event: BootEvent) => void) => Unsubscribe;
+  /** 일반 내보내기 (T9 2장). 열린 앱 DB를 읽는다 */
+  exportBackup: () => Promise<BackupExportOutcome>;
+  /** 비상 내보내기 (LC 4.3절). 앱 DB를 열지 못한 화면 B·C에서 별도 인스턴스로 연다 */
+  emergencyExport: () => Promise<BackupExportOutcome>;
 }
 
 export interface AppRuntimeOptions
@@ -38,10 +54,19 @@ export interface AppRuntimeOptions
   /** 기본값: localStorage */
   prefs?: LocalPrefs;
   onSettings?: (settings: Settings) => void;
+  /** 비상 내보내기가 열 DB. 기본값: 앱 DB와 같은 이름, 전역 indexedDB. 테스트는 fake-indexeddb를 넘긴다 */
+  emergencyDb?: Pick<EmergencyExportOptions, 'dbName' | 'indexedDB' | 'IDBKeyRange'>;
 }
 
 export function createAppRuntime(platform: Platform, options: AppRuntimeOptions = {}): AppRuntime {
-  const { db = createDb(), ensureSeed: seed = () => ensureSeed(db), ...bootOptions } = options;
+  const {
+    db = createDb(),
+    ensureSeed: seed = () => ensureSeed(db),
+    prefs = createLocalStoragePrefs(),
+    emergencyDb,
+    ...bootOptions
+  } = options;
+  const exportDeps = { files: platform.files, appInfo: platform.appInfo, prefs };
   const settings = new DexieSettingsRepository(db);
   const sessions = new DexieSessionRepository(db);
   const repositories: AppRepositories = {
@@ -77,6 +102,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
         ...bootOptions,
         ensureSeed: seed,
         recoverInProgressSession: recover,
+        prefs,
         db,
         settings,
         platform,
@@ -88,5 +114,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
         listeners.delete(listener);
       };
     },
+    exportBackup: () => exportBackup(db, exportDeps),
+    emergencyExport: () => emergencyExport({ dbName: db.name, ...emergencyDb, ...exportDeps }),
   };
 }
