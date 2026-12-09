@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-do
 import { RouteErrorScreen } from './ErrorBoundary';
 import { AppLayout } from './layout/AppLayout';
 import type { ScreenHandle } from './navigation/screenHandle';
+import { BodyMeasurementFormPage } from './pages/body/BodyMeasurementFormPage';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
@@ -157,13 +158,13 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'body/new',
-        element: <PlaceholderPage />,
-        handle: screen({ screen: 'S-15', title: '체성분 입력', tabBar: false, parent: toBody }),
+        element: <BodyMeasurementFormPage />,
+        handle: screen({ screen: 'S-15', title: '측정 추가', tabBar: false, parent: toBody }),
       },
       {
         path: 'body/:measurementId/edit',
-        element: <PlaceholderPage />,
-        handle: screen({ screen: 'S-15', title: '체성분 수정', tabBar: false, parent: toBody }),
+        element: <BodyMeasurementFormPage />,
+        handle: screen({ screen: 'S-15', title: '측정 수정', tabBar: false, parent: toBody }),
       },
       {
         path: 'settings',

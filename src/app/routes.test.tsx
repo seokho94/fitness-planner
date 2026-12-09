@@ -29,8 +29,8 @@ const ROUTE_TABLE: Array<[string, string, string | RegExp]> = [
   ['/history/sessions/s-1', 'S-12', '세션 상세'],
   ['/history/stats', 'S-13', '통계'],
   ['/body', 'S-14', '체성분'],
-  ['/body/new', 'S-15', '체성분 입력'],
-  ['/body/m-1/edit', 'S-15', '체성분 수정'],
+  ['/body/new', 'S-15', '측정 추가'],
+  ['/body/m-1/edit', 'S-15', '측정 수정'],
   ['/settings', 'S-16', '설정'],
 ];
 

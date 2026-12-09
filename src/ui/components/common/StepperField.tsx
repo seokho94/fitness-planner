@@ -43,6 +43,8 @@ export interface StepperCommonProps {
   allowEmpty?: boolean;
   /** 직접 입력 값을 min~max로 자른다. false면 자르지 않고 오류 상태로 둔다 */
   clamp?: boolean;
+  /** 빈 칸에서 `-`/`+`를 누를 때 시작할 값. 없으면 min (T8 2.1절: 최근 기록 값) */
+  emptyStart?: number;
   /** 세션 화면(S-08)은 48px 버튼 */
   size?: 'default' | 'lg';
   id?: string;
@@ -72,6 +74,7 @@ export function StepperField({
   error,
   allowEmpty = false,
   clamp = true,
+  emptyStart,
   size = 'default',
   id,
   className,
@@ -117,7 +120,7 @@ export function StepperField({
       return;
     }
     setDraft(null);
-    emit(stepValue(current, direction, range));
+    emit(stepValue(current ?? emptyStart ?? null, direction, range));
   };
 
   const commit = () => {

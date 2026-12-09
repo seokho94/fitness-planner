@@ -37,4 +37,10 @@ export interface BodyMeasurementRepository {
   save(input: BodyMeasurementInput, options?: SaveBodyMeasurementOptions): Promise<BodyMeasurement>;
   /** soft delete. 레코드가 없으면 `undefined`, 이미 삭제됐으면 그대로 돌려준다(T8 5.3절). */
   remove(id: UUID): Promise<BodyMeasurement | undefined>;
+  /**
+   * 삭제 실행 취소: `deletedAt`을 비우고 `updatedAt`을 갱신한다(T8 5.3절). 살아 있으면 그대로 돌려준다.
+   * - 그 사이 같은 날짜에 살아 있는 기록이 생겼으면 되살리지 않고 `DuplicateMeasuredOnError`(T8 3.1절)
+   * - 레코드가 없으면 `BodyMeasurementNotFoundError`
+   */
+  restore(id: UUID): Promise<BodyMeasurement>;
 }
