@@ -82,6 +82,12 @@ async function findCount(text: string, timeout = LIVE_TIMEOUT): Promise<HTMLElem
   const header = () =>
     document.querySelector<HTMLElement>('[data-screen="S-02"] [aria-live="polite"]');
   await waitFor(() => expect(header()?.textContent).toBe(text), { timeout });
+  // 머리줄은 로딩 영역 밖이라 먼저 바뀐다. 읽기가 200ms를 넘겨 스켈레톤이 떴으면 최소 300ms 유지되므로
+  // 목록이 그려질 때(aria-busy 해제)까지 함께 기다린다.
+  await waitFor(
+    () => expect(document.querySelector('[data-screen="S-02"] [aria-busy]')).toBeNull(),
+    { timeout },
+  );
   const found = header();
   if (!found) throw new Error('결과 머리줄이 없음');
   return found;
