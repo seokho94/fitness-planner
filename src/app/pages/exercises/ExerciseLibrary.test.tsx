@@ -4,11 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
+import { normalizeName } from '@/domain/exerciseName';
 import type { Exercise } from '@/domain/types';
 import { createTestDb } from '@/test/db';
 import type { ScreenHandle } from '../../navigation/screenHandle';
 import { createTestRepositories, renderAt, resetViewport, setViewportWidth } from '../../testUtils';
 import type { ExercisePickerContext } from '../PlaceholderPage';
+import { readFilter } from './exerciseFilter';
 import { ExercisePickerRoute } from './ExerciseLibraryPage';
 
 // 시드 141개를 fake-indexeddb에 넣고 전부 그리는 시험이라 기본 5초로는 부족하다.
@@ -511,6 +513,182 @@ describe('S-02 선택 모드 (T3 3.2.2절)', () => {
   it('앱 라우트의 선택 모드(루틴·세션)도 같은 목록을 그린다', async () => {
     await setup(['/routines/new', '/routines/new/exercises']);
     expect(await findCount(`운동 ${SEED.length}개 / 0개 선택됨`)).toBeInTheDocument();
+  });
+});
+
+describe('S-02 운동 이름 검색 (T3 9장)', () => {
+  const input = () => screen.getByLabelText<HTMLInputElement>('운동 이름 검색');
+  const type = (text: string) => fireEvent.change(input(), { target: { value: text } });
+  const matching = (q: string, exercises: readonly Exercise[] = SEED) =>
+    exercises.filter((e) => normalizeName(e.name).includes(normalizeName(q)));
+  const queryOf = (router: { state: { location: { search: string } } }) =>
+    readFilter(new URLSearchParams(search(router))).q;
+
+  it("AC-EX04-01 '벤치'를 검색하면 이름에 '벤치'가 들어간 운동만 보이고 URL에 q가 남는다", async () => {
+    const { router } = await setup(['/exercises']);
+    await findCount(`운동 ${SEED.length}개`);
+
+    type('벤치');
+
+    const expected = SEED.filter((e) => e.name.includes('벤치'));
+    expect(expected.length).toBeGreaterThan(0);
+    await waitFor(() => expect(queryOf(router)).toBe('벤치'));
+    expect(await findCount(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(expected));
+    // 검색어도 조건이라 필터 초기화가 보인다(T3 2.4절).
+    expect(screen.getByText('필터 초기화')).toBeInTheDocument();
+  });
+
+  it('입력은 200ms 디바운스 뒤 URL에 replace로 쓴다', async () => {
+    const { router } = await setup(['/exercises', '/exercises?muscle=CHEST']);
+    await findCount(`운동 ${SEED.filter((e) => e.primaryMuscle === 'CHEST').length}개`);
+
+    type('벤');
+    type('벤치');
+    expect(queryOf(router)).toBe('');
+
+    await waitFor(() =>
+      expect(search(router)).toBe(`?muscle=CHEST&q=${encodeURIComponent('벤치')}`),
+    );
+    // replace라 뒤로 가면 검색 전 상태가 아니라 이전 기록(/exercises)으로 간다.
+    void router.navigate(-1);
+    await waitFor(() => expect(search(router)).toBe(''));
+  });
+
+  it('AC-EX04-02 공백·대소문자를 무시하고 이름 일부로 찾는다(T3 2.2절)', async () => {
+    await setup(['/exercises'], {
+      before: async (repo) => {
+        await repo.save({
+          name: 'Lat Pulldown',
+          primaryMuscle: 'BACK',
+          secondaryMuscles: [],
+          equipment: 'CABLE',
+          trackingType: 'WEIGHT_REPS',
+        });
+      },
+    });
+    await findCount(`운동 ${SEED.length + 1}개`);
+
+    type('벤치 프레스');
+    expect(await findCount(`운동 ${matching('벤치프레스').length}개`)).toBeInTheDocument();
+    expect(within(list()).getByText('바벨 벤치프레스')).toBeInTheDocument();
+
+    type('lat PULL');
+    expect(await findCount('운동 1개')).toBeInTheDocument();
+    expect(rowNames()).toEqual(['Lat Pulldown']);
+  });
+
+  it('AC-EX04-03 검색어와 부위 필터를 함께 쓰면 두 조건을 모두 만족하는 운동만 보인다', async () => {
+    const { router } = await setup(['/exercises?muscle=SHOULDERS']);
+    await findCount(`운동 ${SHOULDER_SEEDS.length}개`);
+
+    type('프레스');
+
+    const expected = matching('프레스', SHOULDER_SEEDS);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(expected.length).toBeLessThan(matching('프레스').length);
+    await waitFor(() => expect(queryOf(router)).toBe('프레스'));
+    expect(await findCount(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(expected));
+
+    // 부위 칩을 바꿔도 검색어는 남는다.
+    fireEvent.click(chip('부위 필터', '가슴'));
+    await waitFor(() =>
+      expect(readFilter(new URLSearchParams(search(router))).muscles).toEqual([
+        'CHEST',
+        'SHOULDERS',
+      ]),
+    );
+    expect(queryOf(router)).toBe('프레스');
+  });
+
+  it('검색어와 장비 필터도 AND', async () => {
+    await setup([`/exercises?equipment=DUMBBELL&q=${encodeURIComponent('프레스')}`]);
+
+    const expected = matching('프레스').filter((e) => e.equipment === 'DUMBBELL');
+    expect(await findCount(`운동 ${expected.length}개`)).toBeInTheDocument();
+    expect(rowNames()).toEqual(sortedNames(expected));
+  });
+
+  it('?q=로 들어오면(새로고침) 입력칸에 검색어가 있고 같은 결과를 보인다', async () => {
+    await setup([`/exercises?q=${encodeURIComponent('벤치')}`]);
+
+    expect(await findCount(`운동 ${matching('벤치').length}개`)).toBeInTheDocument();
+    expect(input()).toHaveValue('벤치');
+  });
+
+  it('AC-EX04-04 결과가 없으면 빈 상태와 새 운동 만들기 안내를 보이고, 필터 초기화로 검색어도 지운다', async () => {
+    const { router } = await setup(['/exercises']);
+    await findCount(`운동 ${SEED.length}개`);
+
+    type('없는운동이름');
+
+    expect(await findCount('운동 0개')).toBeInTheDocument();
+    expect(screen.getByText('조건에 맞는 운동이 없어요')).toBeInTheDocument();
+    expect(screen.getByText("'없는운동이름' 조건을 바꿔 보세요")).toBeInTheDocument();
+    expect(screen.getByText('새 운동 만들기').closest('a')).toHaveAttribute(
+      'href',
+      '/exercises/new',
+    );
+
+    fireEvent.click(button('필터 초기화'));
+
+    await waitFor(() => expect(search(router)).toBe(''));
+    expect(await findCount(`운동 ${SEED.length}개`)).toBeInTheDocument();
+    expect(input()).toHaveValue('');
+  });
+
+  it('AC-EX04-05 초성 검색은 하지 않는다(E-11)', async () => {
+    await setup([`/exercises?q=${encodeURIComponent('ㄹㅍ')}`]);
+
+    expect(await findCount('운동 0개')).toBeInTheDocument();
+    expect(screen.getByText('조건에 맞는 운동이 없어요')).toBeInTheDocument();
+  });
+
+  it('X 버튼은 검색어를 지우고 입력칸에 초점을 둔다. 입력이 없으면 X가 없다', async () => {
+    const { router } = await setup([`/exercises?muscle=CHEST&q=${encodeURIComponent('벤치')}`]);
+    const chestBench = matching('벤치').filter((e) => e.primaryMuscle === 'CHEST');
+    await findCount(`운동 ${chestBench.length}개`);
+
+    fireEvent.click(screen.getByLabelText('검색어 지우기'));
+
+    expect(input()).toHaveValue('');
+    expect(input()).toHaveFocus();
+    await waitFor(() => expect(search(router)).toBe('?muscle=CHEST'));
+    expect(screen.queryByLabelText('검색어 지우기')).not.toBeInTheDocument();
+  });
+
+  it('50자를 넘는 입력은 받지 않는다', async () => {
+    await setup(['/exercises?muscle=SHOULDERS']);
+    await findCount(`운동 ${SHOULDER_SEEDS.length}개`);
+
+    type('가'.repeat(55));
+
+    expect([...input().value]).toHaveLength(50);
+  });
+
+  it('AC-EX04-06 선택 모드에서도 검색하고, 검색을 바꿔도 선택은 유지된다', async () => {
+    const onPick = vi.fn();
+    const { router } = await setup(['/routines/new', '/routines/new/exercises'], {
+      routes: pickerRoutes({ target: 'routine', onPick }),
+    });
+    await findCount(`운동 ${SEED.length}개 / 0개 선택됨`);
+
+    type('벤치');
+    expect(await findCount(`운동 ${matching('벤치').length}개 / 0개 선택됨`)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/routines/new/exercises');
+    expect(queryOf(router)).toBe('벤치');
+    const benchPress = row('바벨 벤치프레스').querySelector('input');
+    if (!benchPress) throw new Error('체크박스를 찾지 못함');
+    fireEvent.click(benchPress);
+
+    type('없는운동이름');
+    expect(await findCount('운동 0개 / 1개 선택됨')).toBeInTheDocument();
+    // 선택 모드 헤더에는 [+]가 없어 빈 결과에서도 새 운동 만들기를 두지 않는다.
+    expect(screen.queryByText('새 운동 만들기')).not.toBeInTheDocument();
+
+    fireEvent.click(button('1개 추가'));
+    expect(onPick).toHaveBeenCalledWith([seedId('바벨 벤치프레스')]);
   });
 });
 

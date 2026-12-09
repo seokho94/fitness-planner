@@ -1,17 +1,20 @@
 // 운동 라이브러리 필터: URL 검색 파라미터 읽기·쓰기와 목록 거르기 (T3 2.3·2.4·4.4·5.4절)
 import { EQUIPMENTS, MUSCLE_GROUPS, type Equipment, type MuscleGroup } from '@/domain/enums';
+import { normalizeName } from '@/domain/exerciseName';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS } from '@/domain/labels';
 import type { Exercise } from '@/domain/types';
 
 export const MUSCLE_PARAM = 'muscle';
 export const EQUIPMENT_PARAM = 'equipment';
 export const QUERY_PARAM = 'q';
+/** 검색어 최대 길이(코드 포인트, T3 9장) */
+export const MAX_QUERY_LENGTH = 50;
 
 export interface ExerciseFilterState {
   /** 빈 배열 = 전체 */
   muscles: MuscleGroup[];
   equipments: Equipment[];
-  /** 검색어(F-EX-04). 이 화면은 읽고 지우기만 한다 */
+  /** 검색어(F-EX-04, T3 9장). 앞뒤 공백을 지운 값. 빈 문자열 = 검색 안 함 */
   q: string;
 }
 
@@ -34,8 +37,14 @@ export function readFilter(params: URLSearchParams): ExerciseFilterState {
   return {
     muscles: readCodes(MUSCLE_GROUPS, params.get(MUSCLE_PARAM)),
     equipments: readCodes(EQUIPMENTS, params.get(EQUIPMENT_PARAM)),
-    q: params.get(QUERY_PARAM) ?? '',
+    q: clampQuery(params.get(QUERY_PARAM) ?? '').trim(),
   };
+}
+
+/** 검색어를 50자(코드 포인트)까지만 남긴다. 넘는 입력은 받지 않는다(T3 9장) */
+export function clampQuery(text: string): string {
+  const chars = [...text];
+  return chars.length > MAX_QUERY_LENGTH ? chars.slice(0, MAX_QUERY_LENGTH).join('') : text;
 }
 
 /** 값이 없으면 파라미터를 지운다. 다른 파라미터는 그대로 둔다 */
@@ -50,9 +59,21 @@ export function withMuscles(params: URLSearchParams, values: readonly string[]):
   return next;
 }
 
-export function withEquipments(params: URLSearchParams, values: readonly string[]): URLSearchParams {
+export function withEquipments(
+  params: URLSearchParams,
+  values: readonly string[],
+): URLSearchParams {
   const next = new URLSearchParams(params);
   setCodes(next, EQUIPMENT_PARAM, normalizeCodes(EQUIPMENTS, values));
+  return next;
+}
+
+/** 검색어를 `q`에 쓴다. 공백뿐이면 파라미터를 지운다 */
+export function withQuery(params: URLSearchParams, text: string): URLSearchParams {
+  const next = new URLSearchParams(params);
+  const q = clampQuery(text).trim();
+  if (q === '') next.delete(QUERY_PARAM);
+  else next.set(QUERY_PARAM, q);
   return next;
 }
 
@@ -90,25 +111,21 @@ export function hasFilter(filter: ExerciseFilterState): boolean {
   return filter.muscles.length > 0 || filter.equipments.length > 0 || filter.q !== '';
 }
 
-/** 부위(주 부위만) AND 장비 AND 검색어. 그룹 안은 OR (T3 2.3절) */
+/** 부위(주 부위만) AND 장비 AND 검색어. 그룹 안은 OR (T3 2.3절, 9장) */
 export function filterExercises(
   exercises: readonly Exercise[],
   filter: ExerciseFilterState,
 ): Exercise[] {
   const muscles = new Set<string>(filter.muscles);
   const equipments = new Set<string>(filter.equipments);
-  const query = searchKey(filter.q);
+  const query = normalizeName(filter.q);
   return exercises.filter(
     (e) =>
       (muscles.size === 0 || muscles.has(e.primaryMuscle)) &&
       (equipments.size === 0 || equipments.has(e.equipment)) &&
-      (query === '' || searchKey(e.name).includes(query)),
+      // 이름 부분 일치. 공백·대소문자 무시(T3 2.2절 중복 판정 키와 같다), 초성 검색은 하지 않는다(T3 9장)
+      (query === '' || normalizeName(e.name).includes(query)),
   );
-}
-
-/** 검색 일치 키: 공백·대소문자 무시 (T3 9장) */
-function searchKey(text: string): string {
-  return text.normalize('NFC').replace(/\s+/g, '').toLocaleLowerCase('ko');
 }
 
 const MAX_CONDITION_LENGTH = 30;
