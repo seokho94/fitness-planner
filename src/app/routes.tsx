@@ -5,6 +5,8 @@ import type { ScreenHandle } from './navigation/screenHandle';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
+import { HistoryPage } from './pages/history/HistoryPage';
+import { SessionDetailPage } from './pages/history/SessionDetailPage';
 import { HomePage } from './pages/home/HomePage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -135,12 +137,12 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'history',
-        element: <PlaceholderPage />,
+        element: <HistoryPage />,
         handle: screen({ screen: 'S-11', title: '히스토리', tabBar: true }),
       },
       {
         path: 'history/sessions/:sessionId',
-        element: <PlaceholderPage />,
+        element: <SessionDetailPage />,
         handle: screen({ screen: 'S-12', title: '세션 상세', tabBar: true, parent: toHistory }),
       },
       {

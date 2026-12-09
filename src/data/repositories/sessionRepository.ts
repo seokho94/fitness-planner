@@ -58,6 +58,8 @@ export interface SessionRepository {
   listCompleted(range: StartedAtRange): Promise<WorkoutSession[]>;
   /** 살아 있는 `COMPLETED` 세션 중 가장 이른 `startedAt`. 없으면 `null` (T7 3.1절 `all` 기간의 시작) */
   getFirstCompletedStartedAt(): Promise<IsoDateTime | null>;
+  /** 살아 있는 `COMPLETED` 세션 중 최근 `limit`개, `startedAt` 내림차순 (T7 4.1.3절 S-11 목록) */
+  listRecentCompleted(limit: number): Promise<WorkoutSession[]>;
   /** id로 세션을 한 번에 읽는다. 없는 id는 빠지고, 삭제된 세션도 돌려준다(집계 판정은 호출하는 쪽) */
   listByIds(ids: readonly UUID[]): Promise<WorkoutSession[]>;
   /**
