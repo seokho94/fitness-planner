@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'docs']),
+  globalIgnores(['dist', 'coverage', 'docs', 'test-results', 'playwright-report', 'blob-report']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -55,10 +55,20 @@ export default defineConfig([
           message: '차트 색은 var(--chart-1)처럼 CSS 변수로만 쓴다 (T9 5.5.6절).',
         },
         {
-          selector: 'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b|hsl\\(var\\(|rgba?\\(|oklch\\(/]',
+          selector:
+            'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b|hsl\\(var\\(|rgba?\\(|oklch\\(/]',
           message: '차트 색은 var(--chart-1)처럼 CSS 변수로만 쓴다 (T9 5.5.6절).',
         },
       ],
+    },
+  },
+  {
+    // Playwright 테스트는 Node에서 돈다. fixture의 use()는 React 훅이 아니다.
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      'react-refresh/only-export-components': 'off',
     },
   },
   prettier,

@@ -12,7 +12,6 @@ import { SessionDetailPage } from './pages/history/SessionDetailPage';
 import { StatsPage } from './pages/history/StatsPage';
 import { HomePage } from './pages/home/HomePage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
 import { RoutineListPage } from './pages/routines/RoutineListPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
