@@ -44,4 +44,11 @@ export interface SetRepository {
    * 찾아, 그 세션에서 같은 운동의 완료 세트를 돌려준다. 없으면 `null`.
    */
   getPrevious(exerciseId: UUID, currentSessionId: UUID | null): Promise<PreviousRecord | null>;
+  /** 세션들의 살아 있는 세트를 한 번에 읽는다(T7 4.1.3절 3번). 세션별 `setOrder` 순서는 보장하지 않는다 */
+  listBySessions(sessionIds: readonly UUID[]): Promise<WorkoutSet[]>;
+  /**
+   * 한 운동의 살아 있는 완료 세트를 `[exerciseId+completedAt]` 인덱스로 `completedAt` 내림차순으로 읽는다
+   * (T7 4.2절 운동별 히스토리). 소속 세션의 상태는 거르지 않는다.
+   */
+  listCompletedByExercise(exerciseId: UUID): Promise<WorkoutSet[]>;
 }

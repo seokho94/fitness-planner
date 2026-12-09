@@ -163,6 +163,21 @@ export class DexieSetRepository implements SetRepository {
     });
   }
 
+  listBySessions(sessionIds: readonly UUID[]): Promise<WorkoutSet[]> {
+    if (sessionIds.length === 0) return Promise.resolve([]);
+    return this.db.workoutSets.where('sessionId').anyOf([...sessionIds]).filter(isAlive).toArray();
+  }
+
+  listCompletedByExercise(exerciseId: UUID): Promise<WorkoutSet[]> {
+    // 완료 세트만 completedAt이 있어 복합 인덱스에 들어간다(T1 3.3절).
+    return this.db.workoutSets
+      .where('[exerciseId+completedAt]')
+      .between([exerciseId, Dexie.minKey], [exerciseId, Dexie.maxKey])
+      .reverse()
+      .filter((set) => isAlive(set) && set.isCompleted)
+      .toArray();
+  }
+
   /**
    * 살아 있는 세트를 읽어 진행 중 세션인지 확인하고, `change`가 만든 값을 저장한다.
    * `extraTables`는 `change`가 더 읽는 테이블이다.

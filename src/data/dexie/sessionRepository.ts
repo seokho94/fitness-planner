@@ -103,6 +103,19 @@ export class DexieSessionRepository implements SessionRepository {
       .toArray();
   }
 
+  async getFirstCompletedStartedAt(): Promise<IsoDateTime | null> {
+    const first = await this.db.workoutSessions
+      .orderBy('startedAt')
+      .filter((session) => isAlive(session) && session.status === 'COMPLETED')
+      .first();
+    return first?.startedAt ?? null;
+  }
+
+  async listByIds(ids: readonly UUID[]): Promise<WorkoutSession[]> {
+    const sessions = await this.db.workoutSessions.bulkGet([...new Set(ids)]);
+    return sessions.filter((session): session is WorkoutSession => session !== undefined);
+  }
+
   addExercises(sessionId: UUID, exerciseIds: readonly UUID[]): Promise<AddExercisesResult> {
     const { db } = this;
     return db.transaction('rw', [db.workoutSessions, db.workoutSets, db.exercises], async () => {
