@@ -9,8 +9,10 @@ import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
 import type { LocalPrefs } from '@/domain/platform/localPrefs';
+import { createRestTimerNotifier } from '@/domain/platform/restTimerNotifier';
 import type { Settings } from '@/domain/types';
 import type { Platform, Unsubscribe } from '@/platform/types';
+import { recoverInProgressSession } from '@/state/recoverInProgressSession';
 import type { AppRepositories } from '@/state/repositoriesContext';
 import { bootstrap, type BootDeps, type BootEmit, type BootEvent, type BootSteps } from './bootstrap';
 import { createForegroundLifecycle, type ForegroundLifecycle } from './lifecycle/foreground';
@@ -40,14 +42,18 @@ export interface AppRuntimeOptions
 export function createAppRuntime(platform: Platform, options: AppRuntimeOptions = {}): AppRuntime {
   const { db = createDb(), ensureSeed: seed = () => ensureSeed(db), ...bootOptions } = options;
   const settings = new DexieSettingsRepository(db);
+  const sessions = new DexieSessionRepository(db);
   const repositories: AppRepositories = {
     exercises: new DexieExerciseRepository(db),
     routines: new DexieRoutineRepository(db),
     weeklyPlans: new DexieWeeklyPlanRepository(db),
-    sessions: new DexieSessionRepository(db),
+    sessions,
     sets: new DexieSetRepository(db),
     ensureSeed: seed,
   };
+  const recover =
+    bootOptions.recoverInProgressSession ??
+    (() => recoverInProgressSession({ sessions, notifier: createRestTimerNotifier(platform) }));
   const listeners = new Set<(event: BootEvent) => void>();
 
   const lifecycle = createForegroundLifecycle({
@@ -65,7 +71,15 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     repositories,
     lifecycle,
     boot: (emit) =>
-      bootstrap(emit, { ...bootOptions, ensureSeed: seed, db, settings, platform, lifecycle }),
+      bootstrap(emit, {
+        ...bootOptions,
+        ensureSeed: seed,
+        recoverInProgressSession: recover,
+        db,
+        settings,
+        platform,
+        lifecycle,
+      }),
     subscribe(listener) {
       listeners.add(listener);
       return () => {
