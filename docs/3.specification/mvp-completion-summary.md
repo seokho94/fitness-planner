@@ -62,7 +62,7 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | F-RT-03 루틴 복제·삭제 | 완료 | S-05 카드·S-06 헤더 `[...]`, `?copyFrom` 복제, 삭제 확인·실행 취소(routine-copy-delete-week-progress) |
 | F-RT-05 주간 완료 현황·놓침 | 완료 | S-07 완료 요약·요일 상태, 홈 블록 ③ 요일 줄(routine-copy-delete-week-progress) |
 | F-WS-07 휴식 ±15초 조절 | 미구현 | S-09에는 `건너뛰기`만 있다 |
-| F-WS-12 지난 세션 수정·삭제 | 미구현 | S-12는 보기 전용 |
+| F-WS-12 지난 세션 수정·삭제 | 완료 | S-12 `[...]` 수정 모드(시각·세트 수정·추가·삭제), 세션 삭제·실행 취소(session-edit-delete) |
 | F-ST-02 캘린더 보기 | 미구현 | S-11에 탭만 있고 "준비 중" 안내 |
 | F-ST-06 부위별 빈도 | 미구현 | `muscleFrequency()`와 차트 컴포넌트는 있으나 화면에서 쓰지 않는다 |
 | F-IO-03 CSV 내보내기 | 미구현 | S-16에서 버튼을 숨겼다 |
@@ -121,7 +121,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 
 ### 6.1 기능
 
-- S 기능 7개: F-EX-04 검색 입력칸, F-WS-07, F-WS-12, F-ST-02, F-ST-06, F-IO-03, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
+- S 기능 6개: F-EX-04 검색 입력칸, F-WS-07, F-ST-02, F-ST-06, F-IO-03, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
 - 휴식 종료를 다른 화면에서 알리기(토스트·소리)와 알림 권한 요청 `ensureRestNotificationPermission` (rest-timer, platform-layer)
 - 차트 모바일 탭 고정 툴팁 (chart-components, stats-screen, exercise-history-screen)
 - 시간 입력을 두 칸으로 나눌지 결정 (workout-session-screen)

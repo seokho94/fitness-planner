@@ -50,6 +50,13 @@ export class SessionNotInProgressError extends DomainError {
   }
 }
 
+/** 수정·삭제할 지난 세션이 살아 있는 COMPLETED가 아님 (T1 7.1절, T6 5.3.3절) */
+export class SessionNotEditableError extends DomainError {
+  constructor(message = '삭제되었거나 수정할 수 없는 세션이에요.') {
+    super(message);
+  }
+}
+
 /** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절). `issues`의 path는 `weight`처럼 필드 이름이다. */
 export class SetValidationError extends DomainError {
   readonly issues: ReadonlyArray<{ path: string; message: string }>;

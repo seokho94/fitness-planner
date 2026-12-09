@@ -516,10 +516,12 @@ Repository가 도메인 규칙 위반 시 던지는 오류를 모은다. 화면�
 | `ExerciseInUseError` | `ExerciseRepository.remove()` | 살아 있는 `IN_PROGRESS` 세션에 이 운동의 살아 있는 WorkoutSet이 있음 | 1.3절 | T3 7.3절 |
 | `BuiltInExerciseReadOnlyError` | `ExerciseRepository.save()`, `ExerciseRepository.remove()` | `isCustom=false`(기본 운동) 수정·삭제 | 1.3절, 4.3절 | T3 7장, 10장 |
 | `SessionNotInProgressError` | `SessionRepository.finish()`, `SessionRepository.cancel()` | 대상 세션이 살아 있는 `IN_PROGRESS`가 아님(이미 종료·삭제) | 7.1절 | T6 6장 |
-| `SetValidationError` | `SetRepository.update()`, `SetRepository.complete()`, `SetRepository.addSet()` | 기록 유형별 필수·`null` 규칙(4.1절) 또는 범위(2.6절, 4.4절) 위반. 완료 시 필수 필드가 `null` | 2.6절, 4.1절, 4.4절 | T6 4.3.3절, 6장 |
+| `SetValidationError` | `SetRepository.update()`, `SetRepository.complete()`, `SetRepository.addSet()`, `SessionRepository.updateCompleted()` | 기록 유형별 필수·`null` 규칙(4.1절) 또는 범위(2.6절, 4.4절) 위반. 완료 시 필수 필드가 `null` | 2.6절, 4.1절, 4.4절 | T6 4.3.3절, 5.3.5절, 6장 |
 | `DuplicateMeasuredOnError` | `BodyMeasurementRepository.save()` | 살아 있는 레코드끼리 `measuredOn` 중복 | 2.7절 | T8 3.1절 |
+| `SessionNotEditableError` | `SessionRepository.updateCompleted()`, `SessionRepository.remove()` | 지난 세션 수정·삭제 대상이 살아 있는 `COMPLETED`가 아님(이미 삭제됨, 진행 중, 없음) | 7.1절 | T6 5.3.3절, 5.3.6절, 6장 |
 
 - v1에서는 `TrackingTypeLockedError`, `SessionAlreadyInProgressError`만 이 문서에 있었고 나머지 6개는 각 기능 명세에만 있었다. 이름 충돌은 없어 이름은 그대로 쓴다.
+- `SessionNotEditableError`는 T6 7장 후속 검토("지난 세션 수정 거부 오류")를 처리하며 추가했다(FP-85).
 
 ---
 

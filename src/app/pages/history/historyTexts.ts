@@ -33,4 +33,43 @@ export const HISTORY_TEXTS = {
   warmupExcluded: '집계 제외',
   /** 운동 블록 헤더 버튼 끝에 화면 읽기 프로그램용으로만 붙이는 안내. 보이는 글자를 이름에 모두 담으려고 aria-label 대신 쓴다(WCAG 2.5.3) */
   exerciseHint: '운동 상세',
+  more: '더보기',
+  edit: '수정',
+  deleteSession: '세션 삭제',
+} as const;
+
+/** S-12 수정 모드·삭제 문구 (T6 3.4절, 5.3절) */
+export const SESSION_EDIT_TEXTS = {
+  title: '세션 수정',
+  cancel: '취소',
+  save: '저장',
+  start: '시작',
+  end: '종료',
+  dateLabel: (which: string) => `${which} 날짜`,
+  timeLabel: (which: string) => `${which} 시각`,
+  setHeader: '세트',
+  deleteHeader: '삭제',
+  removeSet: (n: number | string) => `${n}세트 삭제`,
+  addSet: '세트 추가',
+  readOnlyBlock: '기록 유형을 알 수 없어 고칠 수 없어요',
+
+  timeRequired: '날짜와 시각을 입력해 주세요',
+  futureTime: '지금보다 늦은 시각은 입력할 수 없어요',
+  endBeforeStart: '종료는 시작 이후여야 해요',
+  invalidValue: '입력 범위를 확인해 주세요',
+
+  saved: '저장했어요',
+  setRemoved: '세트를 삭제했어요',
+  deletedWhileEditing: '세션이 삭제되어 변경 사항을 저장하지 못했어요',
+
+  deleteTitle: '세션을 삭제할까요?',
+  deleteDescription: (date: string, name: string, setCount: number) =>
+    `${date} ${name} 세션과 세트 ${setCount}개가 삭제됩니다. 통계에서도 빠집니다.`,
+  deleteConfirm: '삭제',
+  emptyTitle: '기록된 세트가 없어요',
+  emptyDescription: '남은 세트가 없어 이 세션을 삭제해요. 통계에서도 빠져요.',
+  emptyConfirm: '세션 삭제',
+  deleted: '세션을 삭제했어요',
+  restored: '세션을 되살렸어요',
+  restoreFailed: '세션을 되살리지 못했어요',
 } as const;
