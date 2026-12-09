@@ -1,5 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from 'react';
-import { Outlet } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { useOwnScreen } from '../navigation/screenHandle';
 import { useHeaderBack } from '../navigation/useBackNavigation';
 import { PageHeader } from '../layout/PageHeader';
@@ -25,26 +24,8 @@ export function PlaceholderPage({ children }: { children?: ReactNode }) {
 /** 선택 모드 S-02가 부모 화면에 결과를 넘기는 통로 (IA 2.2절) */
 export interface ExercisePickerContext {
   target: 'routine' | 'session';
-  /** 선택한 순서대로 받은 운동 id */
-  onPick: (exerciseIds: string[]) => void;
+  /** 선택한 순서대로 받은 운동 id. `false`로 끝나면(저장 실패) 선택 화면에 머문다 */
+  onPick: (exerciseIds: string[]) => void | Promise<boolean>;
   /** 이미 들어 있어 고를 수 없는 운동 id (T3 3.2.2절 #3) */
   excludedIds?: readonly string[];
-}
-
-/**
- * 선택 모드 S-02를 자식 라우트로 품는 부모(S-06 루틴 편집, S-08 운동 세션).
- * 부모가 언마운트되지 않으므로 편집 중인 폼 상태가 유지된다.
- */
-export function PickerHostPage({ target }: { target: ExercisePickerContext['target'] }) {
-  const onPick = useCallback((exerciseIds: string[]) => {
-    // 화면 작업(S-06, S-08)에서 폼·세션에 운동을 추가한다.
-    void exerciseIds;
-  }, []);
-  const context = useMemo<ExercisePickerContext>(() => ({ target, onPick }), [target, onPick]);
-
-  return (
-    <PlaceholderPage>
-      <Outlet context={context} />
-    </PlaceholderPage>
-  );
 }

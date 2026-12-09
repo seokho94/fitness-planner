@@ -3,6 +3,8 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import type { FitnessDb } from '@/data/dexie/db';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
+import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
+import { DexieSetRepository } from '@/data/dexie/setRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import { PlatformProvider } from '@/platform';
 import { createFakePlatform } from '@/platform/fake';
@@ -19,6 +21,8 @@ export function createTestRepositories(
     exercises: new DexieExerciseRepository(db),
     routines: new DexieRoutineRepository(db),
     weeklyPlans: new DexieWeeklyPlanRepository(db),
+    sessions: new DexieSessionRepository(db),
+    sets: new DexieSetRepository(db),
     ensureSeed: () => Promise.resolve(0),
     ...overrides,
   };

@@ -6,9 +6,10 @@ import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
-import { PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
+import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
 import { RoutineListPage } from './pages/routines/RoutineListPage';
+import { WorkoutSessionPage } from './pages/workout/WorkoutSessionPage';
 
 function screen(handle: ScreenHandle): ScreenHandle {
   return handle;
@@ -90,7 +91,7 @@ export const routes: RouteObject[] = [
       {
         // S-09 휴식 타이머는 경로 없이 이 화면 위 바텀시트로 연다.
         path: 'workout',
-        element: <PickerHostPage target="session" />,
+        element: <WorkoutSessionPage />,
         handle: screen({
           screen: 'S-08',
           title: '운동 세션',
