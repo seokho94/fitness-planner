@@ -1373,7 +1373,7 @@ S 기능이지만 S-12 화면 명세가 이 문서에 있으므로 M 기능과 �
 
 `SessionRepository.updateCompleted(sessionId, draft)`가 **하나의 `rw` 트랜잭션**에서 처리한다(T1 7.1절 "지난 세션 수정").
 
-1. 세션이 살아 있는 `COMPLETED`인지 다시 읽어 확인한다. 아니면(그사이 삭제·가져오기) 아무것도 쓰지 않고 거부한다 → 화면은 3.4절 진입 조건 표의 "화면을 보는 중에 삭제됨"으로 처리.
+1. 세션이 살아 있는 `COMPLETED`인지 다시 읽어 확인한다. 아니면(그사이 삭제·가져오기) 아무것도 쓰지 않고 `SessionNotEditableError`(T1 8.2절)로 거부한다 → 화면은 3.4절 진입 조건 표의 "화면을 보는 중에 삭제됨"으로 처리.
 2. `startedAt`·`endedAt`을 저장한다(바뀐 경우만).
 3. 수정한 세트: `weight`·`reps`·`durationSec`·`rpe`, `updatedAt`. `isCompleted=true`는 그대로, `completedAt`은 아래 시각 규칙 외에는 바꾸지 않는다.
 4. 추가한 세트: `isCompleted=true`, `completedAt=endedAt`(저장할 `endedAt`), `setType='NORMAL'`, 값은 초안 값.
@@ -1547,7 +1547,7 @@ Scenario: 삭제된 세션 주소로 들어오면 히스토리로 대체 이동�
 | `SessionRepository.updateCompleted(sessionId, draft)` | F-WS-12 | 살아 있는 `COMPLETED` 확인 + 시각 + 세트 수정·추가·삭제 + `completedAt` 범위 맞춤 + `setOrder`·`exerciseOrder` 재정렬(5.3.3절) |
 | `SessionRepository.remove(sessionId)` / `restore(sessionId)` | F-WS-12 | `COMPLETED` 세션·세트 같은 `deletedAt`으로 soft delete / `Deleted → COMPLETED` 복원(진행 중 세션 검사 없음, T1 7.1절) |
 
-오류 타입(정의는 T1 8.2절): `SessionAlreadyInProgressError`(`start()`, `restore()`. 화면 처리는 IA 5.7절), `SessionNotInProgressError`(종료·취소 대상이 진행 중이 아님), `SetValidationError`(유형 규칙 위반, 완료 세트의 필수 값 누락·범위 밖), 그 밖의 Dexie 오류(`QuotaExceededError` 등)는 IA 5.5절로 처리한다.
+오류 타입(정의는 T1 8.2절): `SessionAlreadyInProgressError`(`start()`, `restore()`. 화면 처리는 IA 5.7절), `SessionNotInProgressError`(종료·취소 대상이 진행 중이 아님), `SetValidationError`(유형 규칙 위반, 완료 세트의 필수 값 누락·범위 밖), `SessionNotEditableError`(`updateCompleted()`·`remove()` 대상이 살아 있는 `COMPLETED`가 아님, 5.3.3절), 그 밖의 Dexie 오류(`QuotaExceededError` 등)는 IA 5.5절로 처리한다.
 
 ---
 
@@ -1560,5 +1560,5 @@ Scenario: 삭제된 세션 주소로 들어오면 히스토리로 대체 이동�
 | 웹 백그라운드 알림 | Notification API·Service Worker로 웹 휴식 종료 알림을 줄지(R-6) |
 | 화면 꺼짐 방지 | 세션 중 화면 꺼짐 방지([Platform 인터페이스 4.5절](../../1.architectur/mvp-design/platform-interface.md#45-wakelock--화면-꺼짐-방지-e-15) `wakeLock`)를 기본으로 켤지 설정으로 둘지 |
 | 운동별 휴식 시간 | F-RT-06(C) 도입 시 S-06 입력 UI와 4.4.3절 휴식 시간 결정 순서 확인 |
-| 지난 세션 수정 거부 오류 | `updateCompleted()`·`remove()` 대상이 살아 있는 `COMPLETED`가 아닐 때 던질 오류 클래스(가칭 `SessionNotEditableError`)가 T1 8.2절에 없다. T1에 추가한 뒤 5.3.3절·6장에 이름을 적는다 |
+| ~~지난 세션 수정 거부 오류~~ | 처리함(FP-85): `SessionNotEditableError`를 T1 8.2절에 추가하고 5.3.3절·6장에 이름을 적었다 |
 | 지난 세션에 운동 추가 | S-12 수정 모드에서 운동 블록을 추가할지. 채택하면 T1 7.1절 "지난 세션 수정" 범위와 3.4절 수정 모드 와이어프레임을 고친다 |
