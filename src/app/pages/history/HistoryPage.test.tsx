@@ -53,7 +53,7 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual(['이번 주 9월 28일 ~ 10월 4일', '지난주 9월 21일 ~ 9월 27일']);
     expect(sessionLinks().map((a) => a.getAttribute('href'))).not.toContain(`/history/sessions/${SES.C}`);
-    expect(await screen.findByRole('button', { name: '진행 중인 운동 상체 A, 이어하기' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ })).toBeInTheDocument();
   });
 
   it('자정을 넘긴 세션은 시작한 날짜에 속한다', async () => {
@@ -133,7 +133,7 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
 
     expect(await screen.findByText('아직 운동 기록이 없어요')).toBeInTheDocument();
     expect(screen.getByText('운동을 마치면 여기에 쌓여요')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: '진행 중인 운동 상체 A, 이어하기' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ })).toBeInTheDocument();
     // 빈 상태에서도 통계로 갈 수 있다
     expect(screen.getByRole('button', { name: '통계' })).toBeInTheDocument();
 

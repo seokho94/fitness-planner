@@ -7,7 +7,6 @@ export const SESSION_TEXTS = {
   rest: '휴식',
   completed: (done: number, total: number) => `완료 ${done} / ${total}세트`,
   resume: '이어하기',
-  barLabel: (name: string) => `진행 중인 운동 ${name}, 이어하기`,
   /** 세션 취소 (T5 6.3.2절 #2) */
   cancel: '세션 취소',
   cancelTitle: '진행 중인 운동을 취소할까요?',

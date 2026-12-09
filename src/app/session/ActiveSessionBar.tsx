@@ -25,10 +25,11 @@ function Bar({ summary }: { summary: SessionSummary }) {
       <div aria-hidden="true" className="h-12" />
       <button
         type="button"
-        aria-label={SESSION_TEXTS.barLabel(name)}
         onClick={() => void navigate('/workout')}
         className="fixed inset-x-0 bottom-[calc(3.5rem+var(--fp-safe-bottom))] z-30 flex h-12 items-center gap-3 border-t bg-primary px-4 pr-[calc(1rem+var(--fp-safe-right))] pl-[calc(1rem+var(--fp-safe-left))] text-left text-sm text-primary-foreground"
       >
+        {/* 접근성 이름이 보이는 글자(이름·경과·휴식)를 모두 담도록 앞뒤 안내만 화면 밖에 둔다(WCAG 2.5.3) */}
+        <span className="sr-only">{SESSION_TEXTS.bannerTitle} </span>
         <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
         <span aria-live="off" className="tabular-nums">
           {SESSION_TEXTS.elapsed} {formatTimer(elapsedSec)}
@@ -39,6 +40,7 @@ function Bar({ summary }: { summary: SessionSummary }) {
             {SESSION_TEXTS.rest} {formatTimer(restSec)}
           </span>
         )}
+        <span className="sr-only">, {SESSION_TEXTS.resume}</span>
         <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0" />
       </button>
     </>

@@ -19,11 +19,14 @@ export function ItemMenu({
   label,
   actions,
   trigger,
+  triggerLabel = `${label} 메뉴`,
 }: {
   label: string;
   actions: ItemMenuAction[];
   /** 메뉴 버튼 안 내용. 없으면 `...` 아이콘 */
   trigger?: ReactNode;
+  /** 메뉴 버튼의 접근성 이름. `trigger`에 글자가 있으면 그 글자를 한 단어로 담아야 한다(WCAG 2.5.3) */
+  triggerLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -65,7 +68,7 @@ export function ItemMenu({
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={`${label} 메뉴`}
+        aria-label={triggerLabel}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}

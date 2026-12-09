@@ -323,7 +323,7 @@ function ExerciseVolumeCard({ stats, range }: { stats: PeriodStats; range: Stats
           <li key={exerciseId}>
             <Link
               to={`/exercises/${exerciseId}?metric=volume&range=${range}`}
-              className="flex items-center gap-2 px-4 py-2 hover:bg-muted/40"
+              className="flex items-center gap-2 px-4 py-2 hover:bg-accent"
             >
               <span className="min-w-0 flex-1 truncate">
                 {exerciseName(stats.exercises, exerciseId)}

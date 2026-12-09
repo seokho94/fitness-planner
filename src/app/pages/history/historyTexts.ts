@@ -31,5 +31,6 @@ export const HISTORY_TEXTS = {
   unknownExercise: '알 수 없는 운동',
   warmupMark: 'W',
   warmupExcluded: '집계 제외',
-  exerciseLabel: (name: string) => `${name} 운동 상세`,
+  /** 운동 블록 헤더 버튼 끝에 화면 읽기 프로그램용으로만 붙이는 안내. 보이는 글자를 이름에 모두 담으려고 aria-label 대신 쓴다(WCAG 2.5.3) */
+  exerciseHint: '운동 상세',
 } as const;

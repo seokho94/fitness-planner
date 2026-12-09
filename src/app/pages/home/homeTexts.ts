@@ -7,8 +7,11 @@ export const HOME_TEXTS = {
   title: (date: string) => `오늘 ${date}`,
   todayRegion: '오늘 할 운동',
   todayRoutine: '오늘의 루틴',
-  /** 루틴 이름 버튼의 접근성 이름. 누르면 S-06 편집 */
-  editRoutineLabel: (name: string) => `${name} 루틴 편집`,
+  /**
+   * 루틴 이름 버튼 끝에 화면 읽기 프로그램용으로만 붙이는 안내. 누르면 S-06 편집.
+   * 접근성 이름이 보이는 글자(이름·요약·미리보기)를 모두 담아야 해서(WCAG 2.5.3) aria-label 대신 덧붙인다.
+   */
+  editRoutineHint: '루틴 편집',
   preview: (names: readonly string[]) =>
     names.length > PREVIEW_COUNT
       ? `${names.slice(0, PREVIEW_COUNT).join(', ')} 외 ${names.length - PREVIEW_COUNT}개`

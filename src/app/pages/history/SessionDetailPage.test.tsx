@@ -48,7 +48,7 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     ]);
 
     const bench = await block('바벨 벤치프레스');
-    expect(within(bench).getByRole('button', { name: '바벨 벤치프레스 운동 상세' })).toHaveTextContent(
+    expect(within(bench).getByRole('button', { name: /^1\. 바벨 벤치프레스, 운동 상세$/ })).toHaveTextContent(
       '1. 바벨 벤치프레스',
     );
     // 워밍업은 W와 집계 제외, 삭제된 세트(a5)는 보이지 않는다
@@ -62,7 +62,7 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     expect(within(bench).getByText('볼륨 1,830 kg')).toBeInTheDocument();
 
     const pullup = await block('풀업');
-    expect(within(pullup).getByRole('button', { name: '풀업 운동 상세' })).toHaveTextContent('2. 풀업');
+    expect(within(pullup).getByRole('button', { name: /^2\. 풀업, 운동 상세$/ })).toHaveTextContent('2. 풀업');
     expect(rowsOf(pullup)).toEqual(['110회', '28회']);
     expect(within(pullup).getByText('총 횟수 18회')).toBeInTheDocument();
 
@@ -122,7 +122,7 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     const { router } = open(db, id);
 
     const row = await block('내 케이블 로우');
-    const header = within(row).getByRole('button', { name: '내 케이블 로우 운동 상세' });
+    const header = within(row).getByRole('button', { name: /^2\. 내 케이블 로우.*, 운동 상세$/ });
     expect(header).toHaveTextContent('2. 내 케이블 로우삭제된 운동');
     expect(rowsOf(row)).toEqual(['140 kg × 12회']);
     expect(within(row).getByText('볼륨 480 kg')).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     freeze(STATS_TODAY);
     const { router } = open(await createStatsHistoryDb(), SES.A);
 
-    fireEvent.click(await screen.findByRole('button', { name: '풀업 운동 상세' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^2\. 풀업, 운동 상세$/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/exercises/${EX.pullup}`));
   });
 

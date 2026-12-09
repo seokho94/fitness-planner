@@ -394,7 +394,7 @@ describe('S-01 홈 상태 판정과 표시 (T5 6.7절 HOME-AC)', () => {
     });
 
     fireEvent.click(
-      await within(await todayRegion()).findByRole('button', { name: '상체 A 루틴 편집' }),
+      await within(await todayRegion()).findByRole('button', { name: /^상체 A.*, 루틴 편집$/ }),
     );
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/routines/${routineId}/edit`),

@@ -195,7 +195,6 @@ function RoutineToday({
       <h2 className="text-sm font-semibold text-muted-foreground">{T.todayRoutine}</h2>
       <button
         type="button"
-        aria-label={T.editRoutineLabel(routine.name)}
         onClick={() => void navigate(editPath)}
         className="flex flex-col gap-1 rounded-md text-left"
       >
@@ -216,6 +215,7 @@ function RoutineToday({
             {T.preview(exerciseNames)}
           </span>
         )}
+        <span className="sr-only">, {T.editRoutineHint}</span>
       </button>
       {noExercises && (
         <p id={emptyId} className="text-sm text-muted-foreground">
