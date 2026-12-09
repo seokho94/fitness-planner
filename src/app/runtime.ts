@@ -5,6 +5,7 @@ import {
   type BackupExportOutcome,
   type EmergencyExportOptions,
 } from '@/data/backupService';
+import { readDeviceDataSummary } from '@/data/deviceDataSummary';
 import { createDb, type FitnessDb } from '@/data/dexie/db';
 import { applyImport, prepareImport, type ImportMode } from '@/data/importService';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
@@ -17,11 +18,13 @@ import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import type { SettingsRepository } from '@/data/repositories/settingsRepository';
 import type { ValidatedBackup } from '@/domain/backup/importValidation';
+import { readLastBackupAt } from '@/domain/backup/lastBackup';
 import { createLocalStoragePrefs, type LocalPrefs } from '@/domain/platform/localPrefs';
 import { createRestTimerNotifier } from '@/domain/platform/restTimerNotifier';
 import type { Settings } from '@/domain/types';
 import type { Platform, Unsubscribe } from '@/platform/types';
 import { recoverInProgressSession } from '@/state/recoverInProgressSession';
+import type { DataManagement } from '@/state/dataManagementContext';
 import { useRestTimerStore } from '@/state/restTimerStore';
 import type { AppRepositories } from '@/state/repositoriesContext';
 import {
@@ -56,6 +59,8 @@ export interface AppRuntime {
    * 화면 이동과 토스트는 `finishImport`가 맡는다.
    */
   applyImport: (backup: ValidatedBackup, mode?: ImportMode) => Promise<void>;
+  /** S-16 화면이 DataManagementContext로 받는 기능 (T9 5장) */
+  dataManagement: DataManagement;
 }
 
 export interface AppRuntimeOptions
@@ -103,7 +108,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     },
   });
 
-  return {
+  const runtime: AppRuntime = {
     platform,
     db,
     settings,
@@ -145,5 +150,14 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
         console.error('[import] 진행 중 세션 복구 실패', error);
       }
     },
+    dataManagement: {
+      settings,
+      exportBackup: () => runtime.exportBackup(),
+      prepareImport: (file) => runtime.prepareImport(file),
+      applyImport: (backup) => runtime.applyImport(backup),
+      readLastBackupAt: () => readLastBackupAt(prefs),
+      readDeviceSummary: () => readDeviceDataSummary(db),
+    },
   };
+  return runtime;
 }

@@ -48,6 +48,26 @@ describe('createAppRuntime', () => {
     expect(await db.exercises.count()).toBe(0);
   });
 
+  it('dataManagement: 내보내기 뒤 마지막 백업 시각을 읽고, 기기 건수와 Settings 저장소를 준다 (T9 5장)', async () => {
+    const db = env.open();
+    const platform = createFakePlatform();
+    const runtime = createAppRuntime(platform, { db, prefs: createMemoryPrefs() });
+    const data = runtime.dataManagement;
+
+    expect(data.readLastBackupAt()).toBeNull();
+    await data.exportBackup();
+    expect(data.readLastBackupAt()).not.toBeNull();
+    expect(platform.files.exported).toHaveLength(1);
+
+    await data.applyImport(await data.prepareImport(new Blob([JSON.stringify(validV1)])));
+    expect(await data.readDeviceSummary()).toEqual({
+      completedSessions: 1,
+      bodyMeasurements: 1,
+      hasInProgressSession: false,
+    });
+    expect((await data.settings.update({ defaultRestSec: 120 })).defaultRestSec).toBe(120);
+  });
+
   describe('applyImport (T9 3.6·3.7절)', () => {
     const SESSION_ID = validV1.data.workoutSessions[0]!.id;
 

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { DataManagementContext } from '@/state/dataManagementContext';
 import { RepositoriesContext } from '@/state/repositoriesContext';
 import { AppToaster } from '@/ui/components/common/AppToaster';
 import { notifyExportOutcome } from './backup/backupExport';
@@ -40,7 +41,9 @@ export function App({ runtime }: { runtime: AppRuntime }) {
           onExport={exportBackup}
         >
           <RepositoriesContext value={runtime.repositories}>
-            <RouterProvider router={router} />
+            <DataManagementContext value={runtime.dataManagement}>
+              <RouterProvider router={router} />
+            </DataManagementContext>
           </RepositoriesContext>
         </BootGate>
       </ForegroundContext>
