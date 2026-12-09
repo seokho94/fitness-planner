@@ -226,6 +226,79 @@ describe('F-WS-06 휴식 타이머 (T6 4.4.7절)', () => {
     expect(platform.haptics.vibrations).toEqual([]);
   });
 
+  it('남은 01:00에서 +15초를 누르면 restTimerEndsAt이 15초 늦춰지고 01:15가 보인다 (T6 5.2절)', async () => {
+    const { repositories } = await setup((repos) => startSession(repos).then(() => undefined));
+    await complete(`${BENCH} 1세트`);
+    const dialog = await findSheet();
+    await advance(30_000);
+    expect(within(dialog).getByText('01:00')).toBeInTheDocument();
+    const before = (await endsAt(repositories))!;
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '+15초' }));
+
+    await waitFor(async () =>
+      expect(await endsAt(repositories)).toBe(new Date(Date.parse(before) + 15_000).toISOString()),
+    );
+    await waitFor(() => expect(within(dialog).getByText('01:15')).toBeInTheDocument());
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '-15초' }));
+    await waitFor(async () => expect(await endsAt(repositories)).toBe(before));
+    await waitFor(() => expect(within(dialog).getByText('01:00')).toBeInTheDocument());
+  });
+
+  it('저장이 화면에 반영되기 전에 +15초를 두 번 눌러도 30초가 늘어난다', async () => {
+    const { repositories } = await setup((repos) => startSession(repos).then(() => undefined));
+    await complete(`${BENCH} 1세트`);
+    const dialog = await findSheet();
+    const before = (await endsAt(repositories))!;
+
+    const plus = within(dialog).getByRole('button', { name: '+15초' });
+    fireEvent.click(plus);
+    fireEvent.click(plus);
+
+    await waitFor(async () =>
+      expect(await endsAt(repositories)).toBe(new Date(Date.parse(before) + 30_000).toISOString()),
+    );
+    await waitFor(() => expect(within(dialog).getByText('02:00')).toBeInTheDocument());
+  });
+
+  it('남은 시간은 3600초를 넘지 않는다', async () => {
+    const { repositories } = await setup(async (repos) => {
+      const session = await startSession(repos);
+      await repos.sessions.setRestTimer(session.id, new Date(Date.now() + 3590_000).toISOString());
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /^휴식 / }));
+    const dialog = await findSheet();
+    expect(within(dialog).getByText('59:50')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '+15초' }));
+
+    await waitFor(async () =>
+      expect(await endsAt(repositories)).toBe(new Date(Date.now() + 3600_000).toISOString()),
+    );
+    await waitFor(() => expect(within(dialog).getByText('1:00:00')).toBeInTheDocument());
+  });
+
+  it('남은 10초에서 -15초를 누르면 소리 없이 바로 종료하고 restTimerEndsAt을 null로 저장한다 (T6 5.2절)', async () => {
+    const { repositories, platform } = await setup((repos) =>
+      startSession(repos).then(() => undefined),
+    );
+    await complete(`${BENCH} 1세트`);
+    const dialog = await findSheet();
+    await advance(80_000);
+    expect(within(dialog).getByText('00:10')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '-15초' }));
+
+    await waitFor(() => expect(sheet()).not.toBeInTheDocument());
+    await waitFor(async () => expect(await endsAt(repositories)).toBeNull());
+    expect(screen.getByRole('status')).toHaveTextContent('휴식 끝');
+    expect(headerRest()).not.toBeInTheDocument();
+    await advance(10_000);
+    expect(platform.sound.played).toBe(0);
+    expect(platform.haptics.vibrations).toEqual([]);
+  });
+
   it('백그라운드에 있는 동안 끝났으면 복귀 때 소리 없이 정리하고 "휴식 끝"을 보여 준다 (T6 4.4.4절 웹)', async () => {
     const { repositories, platform, lifecycle } = await setup((repos) =>
       startSession(repos).then(() => undefined),

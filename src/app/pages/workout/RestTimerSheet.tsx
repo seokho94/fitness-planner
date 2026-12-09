@@ -17,7 +17,7 @@ interface RestTimerSheetProps {
   onCloseAutoFocus: (event: Event) => void;
 }
 
-/** S-09 휴식 타이머 (T6 3.2절). ±15초 조절(F-WS-07)은 아직 없어 `건너뛰기`만 둔다. */
+/** S-09 휴식 타이머 (T6 3.2절). 실행 중에는 `-15초`·`건너뛰기`·`+15초`(F-WS-07, 5.2절)를 둔다. */
 export function RestTimerSheet({
   timer,
   totalSec,
@@ -40,9 +40,17 @@ export function RestTimerSheet({
             {REST_TEXTS.nextSet}
           </Button>
         ) : (
-          <Button type="button" variant="outline" size="lg" onClick={() => void timer.skip()}>
-            {REST_TEXTS.skip}
-          </Button>
+          <div className="grid w-full grid-cols-3 gap-2">
+            <Button type="button" variant="outline" size="lg" onClick={() => void timer.adjust(-1)}>
+              {REST_TEXTS.minus}
+            </Button>
+            <Button type="button" variant="outline" size="lg" onClick={() => void timer.skip()}>
+              {REST_TEXTS.skip}
+            </Button>
+            <Button type="button" variant="outline" size="lg" onClick={() => void timer.adjust(1)}>
+              {REST_TEXTS.plus}
+            </Button>
+          </div>
         )
       }
     >

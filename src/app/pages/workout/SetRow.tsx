@@ -1,10 +1,14 @@
 import { CheckIcon, CircleAlertIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useState } from 'react';
+import { RPE_STEP } from '@/domain/constants';
 import type { TrackingType } from '@/domain/enums';
+import { formatRpe } from '@/domain/format';
 import type { WorkoutSet } from '@/domain/types';
 import {
   classifySaveError,
   notifySaveFailure,
+  NUMBER_STEPPER_PRESETS,
+  NumberStepper,
   OPEN_SETTINGS_LABEL,
   SAVE_FAILURE_MESSAGES,
   type SaveFailureKind,
@@ -23,6 +27,10 @@ import {
 } from './setValues';
 import { SetValueInput } from './SetValueInput';
 import { WORKOUT_TEXTS } from './workoutTexts';
+
+/** 행에서 바로 저장하는 값. 세트 값 칸과 RPE(T6 5.1절) */
+type RowField = SetValueField | 'rpe';
+type RowValues = Partial<Record<RowField, number | null>>;
 
 /** 저장 중이거나 저장에 실패한 입력 값. 그 사이 DB 값이 바뀌면(`updatedAt`) DB 값을 따른다. */
 interface PendingValue {
@@ -47,7 +55,7 @@ export interface SetRowProps {
   placeholders: Partial<Record<SetValueField, number>>;
   /** 행 그리드 열. 블록 머리줄과 같다 */
   gridClassName: string;
-  onUpdate: (patch: Partial<SetValues>) => Promise<unknown>;
+  onUpdate: (patch: RowValues) => Promise<unknown>;
   onComplete: (values: Partial<SetValues>) => Promise<unknown>;
   onUncomplete: () => Promise<unknown>;
   onRemove: () => void;
@@ -79,11 +87,12 @@ export function SetRow({
   const rowLabel = `${exerciseName} ${number}세트`;
   const messageId = useId();
   const inputIds = useId();
-  const [pending, setPending] = useState<Partial<Record<SetValueField, PendingValue>>>({});
+  const [pending, setPending] = useState<Partial<Record<RowField, PendingValue>>>({});
   const [failure, setFailure] = useState<Failure | null>(null);
   const [missing, setMissing] = useState<SetValueField[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rpeOpen, setRpeOpen] = useState(false);
 
   // 실패 상태를 페이지에 알린다. 행이 사라지면(삭제) 실패도 함께 사라진다.
   const failed = failure !== null;
@@ -93,7 +102,7 @@ export function SetRow({
   }, [failed]);
   useEffect(() => () => reportFailure(false), []);
 
-  const shown = (field: SetValueField): number | null => {
+  const shown = (field: RowField): number | null => {
     const entry = pending[field];
     return entry && (failed || entry.base === set.updatedAt) ? entry.value : set[field];
   };
@@ -122,10 +131,10 @@ export function SetRow({
     }
   };
 
-  const remember = (values: Partial<SetValues>) => {
+  const remember = (values: RowValues) => {
     setPending((prev) => {
       const next = { ...prev };
-      for (const [field, value] of Object.entries(values) as [SetValueField, number | null][]) {
+      for (const [field, value] of Object.entries(values) as [RowField, number | null][]) {
         next[field] = { value, base: set.updatedAt };
       }
       return next;
@@ -144,6 +153,19 @@ export function SetRow({
     remember({ [field]: value });
     void run(() => onUpdate({ [field]: value }));
   };
+
+  // RPE는 선택 입력이라 완료 여부와 관계없이 비울 수 있다. 직접 입력은 0.5 단위로 맞춘다(T6 5.1절).
+  const changeRpe = (raw: number | null) => {
+    const value = raw === null ? null : Math.round(raw / RPE_STEP) * RPE_STEP;
+    setNotice(null);
+    remember({ rpe: value });
+    void run(() => onUpdate({ rpe: value }));
+  };
+  const rpe = shown('rpe');
+  // 메뉴에서 RPE 줄을 열면 그 입력칸으로 포커스를 옮긴다.
+  useEffect(() => {
+    if (rpeOpen) document.getElementById(`${inputIds}-rpe`)?.focus();
+  }, [rpeOpen, inputIds]);
 
   // 지난 열을 누르면 이전 값을 입력칸에 복사해 저장한다. 완료는 하지 않는다(T6 4.5.1절 #2).
   const copyPrevious = () => {
@@ -198,7 +220,13 @@ export function SetRow({
           trigger={<span className="text-base font-semibold tabular-nums">{number}</span>}
           // 버튼에 보이는 세트 번호가 이름 안에 한 단어로 들어가도록 띄어 쓴다
           triggerLabel={`${exerciseName} ${number} 세트 메뉴`}
-          actions={[{ label: '세트 삭제', destructive: true, onSelect: onRemove }]}
+          actions={[
+            {
+              label: rpeOpen ? WORKOUT_TEXTS.rpeClose : WORKOUT_TEXTS.rpeOpen,
+              onSelect: () => setRpeOpen((open) => !open),
+            },
+            { label: '세트 삭제', destructive: true, onSelect: onRemove },
+          ]}
         />
         {copyable ? (
           <button
@@ -246,6 +274,24 @@ export function SetRow({
           <CheckIcon aria-hidden="true" className="size-6" strokeWidth={3} />
         </button>
       </div>
+      {rpeOpen ? (
+        <div className="mt-1 flex items-center gap-2 px-1">
+          <span aria-hidden="true" className="text-sm text-muted-foreground">
+            RPE
+          </span>
+          <NumberStepper
+            {...NUMBER_STEPPER_PRESETS.rpe}
+            id={`${inputIds}-rpe`}
+            label={`${rowLabel} RPE`}
+            value={rpe}
+            allowEmpty
+            onChange={changeRpe}
+            className="min-w-0 flex-1"
+          />
+        </div>
+      ) : (
+        rpe !== null && <p className="mt-1 px-1 text-sm text-muted-foreground">{formatRpe(rpe)}</p>
+      )}
       {message && (
         <p
           id={messageId}

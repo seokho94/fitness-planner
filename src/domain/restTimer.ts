@@ -5,6 +5,8 @@ import type { IsoDateTime } from './types';
 export const REST_MAX_DISPLAY_SEC = 3600;
 /** 화면이 남은 시간을 다시 계산하는 간격(T6 4.4.3절) */
 export const REST_TICK_MS = 250;
+/** S-09 `-15초`·`+15초` 한 번의 조절량(T6 5.2절) */
+export const REST_ADJUST_SEC = 15;
 /** 시트 종료 화면을 저절로 닫기까지(T6 3.2절 종료 #2) */
 export const REST_FINISHED_AUTO_CLOSE_MS = 5000;
 /** 시트가 닫혀 있을 때 헤더 "휴식 끝"을 보이는 시간(T6 3.2절) */

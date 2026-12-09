@@ -19,6 +19,8 @@ export const WORKOUT_TEXTS = {
   firstRecord: '첫 기록',
   previousFailed: '지난 기록을 불러오지 못했어요',
   more: '더보기',
+  rpeOpen: 'RPE 입력',
+  rpeClose: 'RPE 닫기',
 } as const;
 
 /** 세션 종료·취소 문구 (T6 4.6.1·4.6.4절, IA 5.4절) */
@@ -55,6 +57,8 @@ export const REST_TEXTS = {
   remaining: '남은 시간',
   finished: '휴식이 끝났어요',
   skip: '건너뛰기',
+  minus: '-15초',
+  plus: '+15초',
   nextSet: '다음 세트로',
   next: '다음:',
   noNextSet: '남은 세트가 없어요',

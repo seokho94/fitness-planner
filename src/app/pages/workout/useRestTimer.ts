@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createRestTimerNotifier } from '@/domain/platform/restTimerNotifier';
 import {
+  REST_ADJUST_SEC,
   REST_FINISHED_AUTO_CLOSE_MS,
+  REST_MAX_DISPLAY_SEC,
   REST_NOTICE_MS,
   REST_TICK_MS,
   restRemainingSec,
@@ -60,6 +62,11 @@ export interface RestTimerView {
   notice: boolean;
   openSheet(): void;
   closeSheet(): void;
+  /**
+   * ±15초: `restTimerEndsAt`을 미루거나 앞당겨 저장한다. 남은 시간은 최대 3600초이고,
+   * 0 이하가 되면 소리 없이 바로 종료로 처리한다(T6 5.2절).
+   */
+  adjust(direction: 1 | -1): Promise<void>;
   /** 건너뛰기: `restTimerEndsAt=null`, 시트 닫기, 소리 없음(T6 5.2절) */
   skip(): Promise<void>;
   /** 세션 종료·취소 뒤 표시 상태를 지우고 예약 알림을 취소한다(T6 4.6.3·4.6.4절) */
@@ -159,6 +166,40 @@ export function useRestTimer(
     if (target !== null && restRemainingSec(target, Date.now()) === 0) settle(target, false);
   });
 
+  // 저장이 화면에 반영되기 전에 다시 누르면 방금 저장한 값에서 이어 계산한다.
+  const adjusting = useRef<{ from: IsoDateTime; to: IsoDateTime } | null>(null);
+  const adjust = useCallback(
+    async (direction: 1 | -1) => {
+      if (sessionId === null || endsAt === null) return;
+      const pending = adjusting.current;
+      const base = pending?.from === endsAt ? pending.to : endsAt;
+      const nowMs = Date.now();
+      const nextMs = Math.min(
+        Date.parse(base) + direction * REST_ADJUST_SEC * 1000,
+        nowMs + REST_MAX_DISPLAY_SEC * 1000,
+      );
+      if (nextMs <= nowMs) {
+        // 0 이하가 되면 바로 종료한다. 소리·진동 없이 정리하고 `null`을 저장한다(T6 5.2절, 4.4.2절).
+        adjusting.current = null;
+        settle(endsAt, false);
+        return;
+      }
+      const next = new Date(nextMs).toISOString();
+      adjusting.current = { from: endsAt, to: next };
+      try {
+        await sessions.setRestTimer(sessionId, next);
+      } catch (error) {
+        if (adjusting.current?.to === next) adjusting.current = null;
+        onSaveFailure(error, () => {
+          sessions.setRestTimer(sessionId, next).catch((retryError: unknown) => {
+            console.error('[rest] 휴식 시간 조절 다시 저장 실패', retryError);
+          });
+        });
+      }
+    },
+    [sessionId, endsAt, sessions, settle, onSaveFailure],
+  );
+
   const skip = useCallback(async () => {
     if (sessionId === null || endsAt === null) return;
     const target = endsAt;
@@ -199,6 +240,7 @@ export function useRestTimer(
     notice: noticeAt !== null,
     openSheet,
     closeSheet,
+    adjust,
     skip,
     clear,
   };
