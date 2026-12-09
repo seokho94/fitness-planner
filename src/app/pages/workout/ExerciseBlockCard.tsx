@@ -1,17 +1,19 @@
 import { PlusIcon } from 'lucide-react';
+import { formatDate } from '@/domain/format';
 import type { WorkoutSet } from '@/domain/types';
-import type { ExerciseBlock } from '@/state/useWorkoutSession';
+import type { ExerciseBlock, PreviousRecordResult } from '@/state/useWorkoutSession';
 import { usePreviousRecord } from '@/state/useWorkoutSession';
 import { Button } from '@/ui/components/ui/button';
 import { ItemMenu } from '../routines/ItemMenu';
+import { previousCell } from './previousFormat';
 import { SetRow, type SetRowProps } from './SetRow';
 import { placeholderValues, setFieldsOf, type SetValueField } from './setValues';
 import { MAX_SETS_PER_BLOCK, WORKOUT_TEXTS } from './workoutTexts';
 
-/** 세트 표 열: 세트 번호, 입력칸(1~2개), 완료. 입력칸은 360px 폭에서도 44px 이상이다 */
+/** 세트 표 열: 세트 번호, 지난, 입력칸(1~2개), 완료. 입력칸은 360px 폭에서도 44px 이상이다 */
 const GRID_CLASS = {
-  1: 'grid grid-cols-[2.75rem_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
-  2: 'grid grid-cols-[2.75rem_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
+  1: 'grid grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
+  2: 'grid grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
 } as const;
 
 const COLUMN_TITLES: Record<SetValueField, string> = {
@@ -66,11 +68,14 @@ export function ExerciseBlockCard({
         />
       </div>
 
+      <PreviousHeading previous={previous} />
+
       <div
         aria-hidden="true"
         className={`${gridClassName} px-1 text-center text-xs font-medium text-muted-foreground`}
       >
         <span>세트</span>
+        <span>{WORKOUT_TEXTS.previousColumn}</span>
         {fields.map((field) => (
           <span key={field}>{COLUMN_TITLES[field]}</span>
         ))}
@@ -84,6 +89,7 @@ export function ExerciseBlockCard({
             set={set}
             exerciseName={exercise.name}
             trackingType={exercise.trackingType}
+            previous={previousCell(previousSets[index], exercise.trackingType)}
             placeholders={placeholderValues(previousSets[index], exercise.trackingType)}
             gridClassName={gridClassName}
             onOpenSettings={onOpenSettings}
@@ -112,4 +118,16 @@ export function ExerciseBlockCard({
       </div>
     </section>
   );
+}
+
+/** 이전 기록 머리줄 (T6 3.1절 #4, 4.5.1절 #1, 4.5.5절). 조회 중에는 자리만 둔다 */
+function PreviousHeading({ previous }: { previous: PreviousRecordResult }) {
+  let text = '';
+  if (previous.status === 'error') text = WORKOUT_TEXTS.previousFailed;
+  else if (previous.status === 'ready') {
+    text = previous.record
+      ? `${WORKOUT_TEXTS.previousHeading} ${formatDate(previous.record.session.startedAt)}`
+      : WORKOUT_TEXTS.firstRecord;
+  }
+  return <p className="min-h-5 text-sm text-muted-foreground">{text}</p>;
 }

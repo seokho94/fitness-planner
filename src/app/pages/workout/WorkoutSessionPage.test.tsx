@@ -595,6 +595,201 @@ describe('F-WS-03 세트 기록 (T6 4.3.5절)', () => {
   });
 });
 
+describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
+  /** 로컬 시각. 테스트 TZ는 Asia/Seoul */
+  const local = (month: number, day: number, hour = 19) => new Date(2026, month - 1, day, hour);
+
+  /** 시계를 고정한 저장소. 머리줄 날짜 형식(올해 여부)도 같은 시각을 기준으로 한다 */
+  function clocked() {
+    vi.useFakeTimers({ toFake: ['Date'], now: local(10, 7, 18) });
+    const clock = createTestClock(local(10, 7, 18));
+    return {
+      clock,
+      repositories: (db: FitnessDb) => ({
+        sessions: new DexieSessionRepository(db, { clock }),
+        sets: new DexieSetRepository(db, { clock }),
+      }),
+    };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const row = (label: string) => screen.getByRole('listitem', { name: label });
+
+  it.each([
+    {
+      name: BENCH,
+      done: { weight: 57.5, reps: 8 },
+      shown: '57.5 kg × 8',
+      placeholders: { 중량: '57.5', 횟수: '8' },
+    },
+    { name: PULLUP, done: { reps: 12 }, shown: '12회', placeholders: { 횟수: '12' } },
+    { name: PLANK, done: { durationSec: 90 }, shown: '01:30', placeholders: { 시간: '01:30' } },
+  ])(
+    '$name: 머리줄에 지난 세션 날짜, 1세트 지난 열에 $shown과 같은 값의 placeholder가 보인다',
+    async ({ name, done, shown, placeholders }) => {
+      const { clock, repositories } = clocked();
+      await setup({
+        repositories,
+        before: async (repos) => {
+          clock.set(local(9, 29));
+          await finishedSession(repos, name, [done]);
+          clock.set(local(10, 7, 18));
+          await startWith(repos, name);
+        },
+      });
+
+      const card = await screen.findByRole('region', { name });
+      expect(await within(card).findByText('지난 기록 9월 29일 (화)')).toBeInTheDocument();
+      expect(within(row(`${name} 1세트`)).getByText(shown)).toBeInTheDocument();
+      for (const [field, value] of Object.entries(placeholders)) {
+        const input = spin(`${name} 1세트 ${field}`);
+        expect(input).toHaveValue('');
+        expect(input).toHaveAttribute('placeholder', value);
+      }
+    },
+  );
+
+  it('지난 세션에서 60kg×10을 했으면 1세트 지난 열에 "60 kg × 10"이 보이고, 누르면 값이 채워져 저장된다', async () => {
+    const { repositories } = await setup({
+      before: async (repos) => {
+        await finishedSession(repos, BENCH, [{ weight: 60, reps: 10 }]);
+        await startWith(repos, BENCH);
+      },
+    });
+    const previous = await screen.findByRole('button', {
+      name: `${BENCH} 1세트 지난 기록 60킬로그램 10회`,
+    });
+    expect(previous).toHaveTextContent('60 kg × 10');
+
+    fireEvent.click(previous);
+
+    await waitFor(async () =>
+      expect((await liveSets(repositories))[0]).toMatchObject({
+        weight: 60,
+        reps: 10,
+        isCompleted: false,
+      }),
+    );
+    expect(spin(`${BENCH} 1세트 중량`)).toHaveValue('60');
+    expect(spin(`${BENCH} 1세트 횟수`)).toHaveValue('10');
+    expect(check(`${BENCH} 1세트`)).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('이전 기록보다 세트가 많으면 남는 행의 지난 열은 "–"이고 placeholder가 없다', async () => {
+    await setup({
+      before: async (repos) => {
+        await finishedSession(repos, BENCH, [
+          { weight: 60, reps: 10 },
+          { weight: 60, reps: 8 },
+        ]);
+        const session = await startWith(repos, BENCH);
+        await repos.sets.addSet(session.id, seedId(BENCH));
+        await repos.sets.addSet(session.id, seedId(BENCH));
+      },
+    });
+    await waitFor(() =>
+      expect(within(row(`${BENCH} 2세트`)).getByText('60 kg × 8')).toBeInTheDocument(),
+    );
+
+    const third = row(`${BENCH} 3세트`);
+    expect(within(third).getByText('–')).toBeInTheDocument();
+    expect(within(third).queryByRole('button', { name: /지난 기록/ })).toBeNull();
+    expect(spin(`${BENCH} 3세트 중량`)).not.toHaveAttribute('placeholder');
+    expect(spin(`${BENCH} 3세트 횟수`)).not.toHaveAttribute('placeholder');
+  });
+
+  it('처음 하는 운동은 머리줄에 "첫 기록"이 보이고 모든 지난 열이 "–"다', async () => {
+    await setup({
+      before: async (repos) => {
+        const session = await startWith(repos, ROW);
+        await repos.sets.addSet(session.id, seedId(ROW));
+      },
+    });
+
+    expect(
+      await within(await screen.findByRole('region', { name: ROW })).findByText('첫 기록'),
+    ).toBeInTheDocument();
+    for (const n of [1, 2]) {
+      expect(within(row(`${ROW} ${n}세트`)).getByText('–')).toBeInTheDocument();
+      expect(within(row(`${ROW} ${n}세트`)).getByText('지난 기록 없음')).toBeInTheDocument();
+    }
+  });
+
+  it('삭제한 세션의 세트는 이전 기록으로 보이지 않고 그 전 세션 값이 보인다', async () => {
+    const { clock, repositories } = clocked();
+    const { db } = await setup({
+      repositories,
+      before: async (repos) => {
+        clock.set(local(9, 26));
+        await finishedSession(repos, BENCH, [{ weight: 55, reps: 10 }]);
+        clock.set(local(9, 29));
+        await finishedSession(repos, BENCH, [{ weight: 60, reps: 10 }]);
+        clock.set(local(10, 7, 18));
+        await startWith(repos, BENCH);
+      },
+    });
+    const card = await screen.findByRole('region', { name: BENCH });
+    expect(await within(card).findByText('지난 기록 9월 29일 (화)')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).getByText('60 kg × 10')).toBeInTheDocument();
+
+    // 9월 29일 세션 삭제(T1 7.1절): 세션과 세트에 같은 deletedAt을 남긴다.
+    const deletedAt = local(10, 7, 17).toISOString();
+    const deleted = await db.workoutSessions
+      .filter((s) => s.status === 'COMPLETED' && s.startedAt === local(9, 29).toISOString())
+      .first();
+    await db.transaction('rw', [db.workoutSessions, db.workoutSets], async () => {
+      await db.workoutSessions.update(deleted!.id, { deletedAt });
+      await db.workoutSets.where('sessionId').equals(deleted!.id).modify({ deletedAt });
+    });
+
+    expect(await within(card).findByText('지난 기록 9월 26일 (토)')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).getByText('55 kg × 10')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).queryByText('60 kg × 10')).toBeNull();
+  });
+
+  it('현재 세션에서 완료한 세트는 이전 기록이 되지 않는다', async () => {
+    await setup({
+      before: async (repos) => {
+        await finishedSession(repos, BENCH, [
+          { weight: 60, reps: 10 },
+          { weight: 60, reps: 8 },
+        ]);
+        const session = await startWith(repos, BENCH);
+        await repos.sets.addSet(session.id, seedId(BENCH));
+        const [first] = await liveSets(repos);
+        await repos.sets.complete(first!.id, { weight: 100, reps: 5 });
+      },
+    });
+
+    await waitFor(() =>
+      expect(within(row(`${BENCH} 2세트`)).getByText('60 kg × 8')).toBeInTheDocument(),
+    );
+    expect(within(row(`${BENCH} 1세트`)).getByText('60 kg × 10')).toBeInTheDocument();
+  });
+
+  it('조회에 실패하면 머리줄에 실패 문구, 지난 열 "–"가 보이고 입력은 그대로 된다 (T6 4.5.5절)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { repositories } = await setup({
+      repositories: (db) => {
+        const sets: SetRepository = new DexieSetRepository(db);
+        vi.spyOn(sets, 'getPrevious').mockRejectedValue(new Error('disk'));
+        return { sets };
+      },
+      before: async (repos) => void (await startWith(repos, BENCH)),
+    });
+
+    const card = await screen.findByRole('region', { name: BENCH });
+    expect(await within(card).findByText('지난 기록을 불러오지 못했어요')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).getByText('–')).toBeInTheDocument();
+
+    typeInto(spin(`${BENCH} 1세트 중량`), '60');
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.weight).toBe(60));
+  });
+});
+
 describe('360px 터치 대상 (IA 5.6절)', () => {
   it('세트 표의 입력칸과 완료 체크가 44px 이상 터치 대상을 갖는다', async () => {
     setViewportWidth(360);
@@ -605,10 +800,10 @@ describe('360px 터치 대상 (IA 5.6절)', () => {
       expect(input).toHaveClass('min-h-11', 'min-w-11');
     }
     for (const box of screen.getAllByRole('checkbox')) expect(box).toHaveClass('touch-target');
-    // 열 폭: 세트 번호·완료 2.75rem 고정, 입력칸은 최소 2.75rem(44px)
+    // 열 폭: 세트 번호·완료 2.75rem 고정, 지난 열 최소 4.5rem, 입력칸은 최소 2.75rem(44px)
     const row = screen.getByRole('listitem', { name: `${BENCH} 1세트` }).firstElementChild!;
     expect(row.className).toContain(
-      'grid-cols-[2.75rem_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem]',
+      'grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem]',
     );
   });
 });
