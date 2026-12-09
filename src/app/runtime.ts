@@ -5,6 +5,7 @@ import {
   type BackupExportOutcome,
   type EmergencyExportOptions,
 } from '@/data/backupService';
+import { exportCsv } from '@/data/csvExportService';
 import { readDeviceDataSummary } from '@/data/deviceDataSummary';
 import { createDb, type FitnessDb } from '@/data/dexie/db';
 import { applyImport, prepareImport, type ImportMode } from '@/data/importService';
@@ -153,6 +154,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     dataManagement: {
       settings,
       exportBackup: () => runtime.exportBackup(),
+      exportCsv: (target) => exportCsv(db, target, { files: platform.files }),
       prepareImport: (file) => runtime.prepareImport(file),
       applyImport: (backup) => runtime.applyImport(backup),
       readLastBackupAt: () => readLastBackupAt(prefs),

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FitnessDb } from '@/data/dexie/db';
 import { DexieSettingsRepository } from '@/data/dexie/settingsRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
+import { CSV_BOM } from '@/domain/backup/csv';
 import notJsonText from '@/domain/backup/__fixtures__/not-json.json?raw';
 import recordErrors from '@/domain/backup/__fixtures__/record-errors.json';
 import validV1 from '@/domain/backup/__fixtures__/valid-v1.json';
@@ -410,6 +411,57 @@ describe('JSON 내보내기 (T9 2.1절)', () => {
     expect(await screen.findByText('내보내지 못했어요')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
     expect(screen.getByText('아직 백업하지 않았어요')).toBeInTheDocument();
+  });
+});
+
+describe('CSV로 내보내기 (T9 5.1절 #8, 6.1절)', () => {
+  it('시트에서 기본값 운동 기록으로 내보내면 BOM이 붙은 CSV를 저장하고 마지막 백업 시각은 그대로다', async () => {
+    const { platform } = await setup({ before: addCompletedSession });
+
+    fireEvent.click(screen.getByRole('button', { name: 'CSV로 내보내기' }));
+    const sheet = await screen.findByRole('dialog', { name: 'CSV로 내보내기' });
+    expect(within(sheet).getByRole('radio', { name: '운동 기록' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(within(sheet).getByText(/백업·복원에는 JSON 파일을 쓰세요/)).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: '내보내기' }));
+
+    expect(await screen.findByText('CSV 파일을 저장했어요')).toBeInTheDocument();
+    const [file] = platform.files.exported;
+    expect(file!.fileName).toMatch(/^fitness-planner-sets-\d{8}-\d{6}\.csv$/);
+    expect(file!.content.startsWith(CSV_BOM)).toBe(true);
+    expect(file!.content).toContain(
+      ',바벨 벤치프레스,CHEST,WEIGHT_REPS,1,1,NORMAL,60,10,,,600\r\n',
+    );
+    expect(screen.getByText('아직 백업하지 않았어요')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'CSV로 내보내기' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('체성분을 고르면 체성분 CSV를 내보낸다', async () => {
+    const { platform } = await setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'CSV로 내보내기' }));
+    const sheet = await screen.findByRole('dialog', { name: 'CSV로 내보내기' });
+    fireEvent.click(within(sheet).getByRole('radio', { name: '체성분' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: '내보내기' }));
+
+    expect(await screen.findByText('CSV 파일을 저장했어요')).toBeInTheDocument();
+    expect(platform.files.exported[0]!.fileName).toMatch(/^fitness-planner-body-/);
+  });
+
+  it('실패하면 [다시 시도] 토스트를 띄운다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await setup({ platform: { failOn: ['files.exportFile'] } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'CSV로 내보내기' }));
+    const sheet = await screen.findByRole('dialog', { name: 'CSV로 내보내기' });
+    fireEvent.click(within(sheet).getByRole('button', { name: '내보내기' }));
+
+    expect(await screen.findByText('내보내지 못했어요')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
   });
 });
 
