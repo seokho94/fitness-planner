@@ -70,8 +70,14 @@ export async function createRoutine(
   const list = page.getByRole('list', { name: '루틴 운동 목록' });
   await expect(list.getByRole('listitem')).toHaveCount(items.length);
   for (const item of items) {
-    await fillNumber(page.getByRole('spinbutton', { name: `${item.name} 세트`, exact: true }), item.sets);
-    await fillNumber(page.getByRole('spinbutton', { name: `${item.name} 횟수`, exact: true }), item.reps);
+    await fillNumber(
+      page.getByRole('spinbutton', { name: `${item.name} 세트`, exact: true }),
+      item.sets,
+    );
+    await fillNumber(
+      page.getByRole('spinbutton', { name: `${item.name} 횟수`, exact: true }),
+      item.reps,
+    );
     if (item.weight !== undefined) {
       await fillNumber(
         page.getByRole('spinbutton', { name: `${item.name} 중량`, exact: true }),
@@ -101,7 +107,9 @@ export async function assignRoutine(
     .getByRole('dialog', { name: `${day}요일 루틴` })
     .getByRole('radio', { name: new RegExp(`^${routineName}`) })
     .click();
-  await expect(page.getByText(new RegExp(`^${day}요일에 ${routineName}.? 배정했어요$`))).toBeVisible();
+  await expect(
+    page.getByText(new RegExp(`^${day}요일에 ${routineName}.? 배정했어요$`)),
+  ).toBeVisible();
   await expect(days.getByRole('button').filter({ hasText: new RegExp(`^${day}`) })).toContainText(
     routineName,
   );
@@ -136,7 +144,10 @@ export function setInput(
   setNumber: number,
   field: '중량' | '횟수',
 ): Locator {
-  return page.getByRole('spinbutton', { name: `${exercise} ${setNumber}세트 ${field}`, exact: true });
+  return page.getByRole('spinbutton', {
+    name: `${exercise} ${setNumber}세트 ${field}`,
+    exact: true,
+  });
 }
 
 export function completeToggle(page: Page, exercise: string, setNumber: number): Locator {

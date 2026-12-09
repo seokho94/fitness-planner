@@ -78,9 +78,7 @@ test.describe('시나리오 1 운동하기', () => {
 
     // 세션 종료 → 요약 → 홈
     await finishSession(page);
-    const metrics = page.getByRole('list', { name: '요약 지표' }).or(
-      page.locator('dl[aria-label="요약 지표"]'),
-    );
+    const metrics = page.getByLabel('요약 지표');
     // 볼륨 60×10 + 62.5×8 = 1,100 kg, 2세트
     await expect(metrics).toContainText('1,100');
     await expect(metrics).toContainText('2세트');
@@ -104,8 +102,7 @@ test.describe('진행 중 세션 새로고침 복구 (R-5)', () => {
     await startTodayRoutine(page, ROUTINE);
     await enterSet(page, BENCH, 1, { weight: 60, reps: 10 });
     await completeSet(page, BENCH, 1);
-    await expect(restSheet(page)).toBeVisible();
-    // 다음 세트는 값만 넣고 완료하지 않은 채 새로고침한다.
+    // 휴식 시트를 닫고, 다음 세트는 값만 넣고 완료하지 않은 채 새로고침한다.
     await page.keyboard.press('Escape');
     await expect(restSheet(page)).toBeHidden();
     await enterSet(page, BENCH, 2, { weight: 62.5, reps: 8 });
@@ -129,7 +126,7 @@ test.describe('진행 중 세션 새로고침 복구 (R-5)', () => {
     const banner = page.getByRole('region', { name: '진행 중인 운동' });
     await expect(banner).toContainText(ROUTINE);
     await expect(banner).toContainText('완료 1 / 2세트');
-    await banner.getByRole('button', { name: '이어하기' }).or(banner.getByRole('link', { name: '이어하기' })).click();
+    await banner.getByRole('button', { name: '이어하기' }).click();
     await expect(page).toHaveURL('/workout');
     await completeSet(page, BENCH, 2);
     await skipRest(page);

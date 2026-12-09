@@ -68,4 +68,4 @@ pnpm exec playwright show-trace test-results/<폴더>/trace.zip
 ## 7. 남은 일
 
 - GitHub Actions에서 `e2e` 잡이 통과하는지 첫 실행 때 확인한다.
-- 핵심 시나리오 E2E(사전조사 요약 M 완료 기준, T2 5.3절 1~4)는 별도 작업에서 이 기반 위에 추가한다.
+- 핵심 시나리오 E2E(사전조사 요약 M 완료 기준, T2 5.3절 1~4)는 FP-89에서 추가했다. [핵심 사용 시나리오 E2E](./e2e-core-scenarios.md) 참고.
