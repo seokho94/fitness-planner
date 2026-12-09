@@ -552,7 +552,7 @@ describe('F-WS-03 세트 기록 (T6 4.3.5절)', () => {
     });
     await findSpin(`${BENCH} 2세트 중량`);
 
-    fireEvent.click(screen.getByRole('button', { name: `${BENCH} 1세트 메뉴` }));
+    fireEvent.click(screen.getByRole('button', { name: `${BENCH} 1 세트 메뉴` }));
     fireEvent.click(screen.getByRole('menuitem', { name: '세트 삭제' }));
 
     await waitFor(() =>

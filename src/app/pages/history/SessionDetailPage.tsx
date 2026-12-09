@@ -173,11 +173,11 @@ function ExerciseBlockView({ block, session }: { block: ExerciseBlock; session: 
         {exercise ? (
           <button
             type="button"
-            aria-label={T.exerciseLabel(name)}
             onClick={() => void navigate(`/exercises/${block.exerciseId}`)}
             className="flex w-full items-center gap-2 rounded-md text-left"
           >
             {heading}
+            <span className="sr-only">, {T.exerciseHint}</span>
             <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           </button>
         ) : (

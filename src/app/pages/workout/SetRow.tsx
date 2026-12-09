@@ -196,6 +196,8 @@ export function SetRow({
         <ItemMenu
           label={rowLabel}
           trigger={<span className="text-base font-semibold tabular-nums">{number}</span>}
+          // 버튼에 보이는 세트 번호가 이름 안에 한 단어로 들어가도록 띄어 쓴다
+          triggerLabel={`${exerciseName} ${number} 세트 메뉴`}
           actions={[{ label: '세트 삭제', destructive: true, onSelect: onRemove }]}
         />
         {copyable ? (

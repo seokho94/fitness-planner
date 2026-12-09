@@ -179,7 +179,7 @@ function WeekSection({ week, today, routineNames }: WeekSectionProps) {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col">
-      <div className="border-b bg-muted/40 px-4 py-2">
+      <div className="border-b bg-muted px-4 py-2">
         <h2 id={headingId} className="text-sm font-semibold">
           {label && <span className="mr-1">{label}</span>}{' '}
           <span className={cn(label && 'font-normal text-muted-foreground')}>{range}</span>
@@ -212,7 +212,7 @@ function SessionCard({ item, now, routineNames }: SessionCardProps) {
   return (
     <Link
       to={`/history/sessions/${session.id}`}
-      className="flex items-center gap-2 border-b px-4 py-3 hover:bg-muted/40"
+      className="flex items-center gap-2 border-b px-4 py-3 hover:bg-accent"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-muted-foreground tabular-nums">

@@ -314,7 +314,7 @@ export function WorkoutSessionPage() {
         <p
           id="workout-unsaved"
           role="alert"
-          className="flex items-center gap-1 border-b bg-destructive/10 px-4 py-2 text-sm text-destructive"
+          className="flex items-center gap-1 border-b bg-unsaved-soft px-4 py-2 text-sm text-unsaved-soft-foreground"
         >
           <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
           {WORKOUT_TEXTS.unsavedBlocksFinish}

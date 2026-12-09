@@ -185,7 +185,7 @@ export function SetValueInput({
         }}
         onKeyDown={onKeyDown}
         className={cn(
-          'h-11 min-h-11 w-full min-w-11 rounded-md border border-input bg-background px-1 text-center text-base tabular-nums shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+          'h-11 min-h-11 w-full min-w-11 rounded-md border border-input bg-background px-1 text-center text-base tabular-nums shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
         )}
       />
       {focused &&
