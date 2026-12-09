@@ -18,3 +18,23 @@ export function readLastBackupAt(prefs: LocalPrefs): IsoDateTime | null {
 export function recordLastBackupAt(prefs: LocalPrefs, at: Date): void {
   prefs.set(LAST_BACKUP_AT_KEY, at.toISOString());
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 백업 권장 경고 (T9 5.3절). never: 백업 기록 없음, stale: 마지막 백업 후 `days`일 지남 */
+export type BackupReminder = { kind: 'never' } | { kind: 'stale'; days: number };
+
+/**
+ * 살아 있는 완료 세션이나 체성분 기록이 있고, 백업 기록이 없거나 `BACKUP_REMIND_DAYS`일 이상 지났으면 경고한다.
+ * 기록이 없으면 백업할 것도 없으므로 null.
+ */
+export function backupReminder(input: {
+  lastBackupAt: IsoDateTime | null;
+  hasRecords: boolean;
+  now: Date;
+}): BackupReminder | null {
+  if (!input.hasRecords) return null;
+  if (input.lastBackupAt === null) return { kind: 'never' };
+  const days = Math.floor((input.now.getTime() - Date.parse(input.lastBackupAt)) / DAY_MS);
+  return days >= BACKUP_REMIND_DAYS ? { kind: 'stale', days } : null;
+}

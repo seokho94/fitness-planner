@@ -15,6 +15,7 @@ import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
 import { RoutineListPage } from './pages/routines/RoutineListPage';
+import { SettingsPage } from './pages/settings/SettingsPage';
 import { SessionSummaryPage } from './pages/workout/SessionSummaryPage';
 import { WorkoutSessionPage } from './pages/workout/WorkoutSessionPage';
 
@@ -170,7 +171,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'settings',
-        element: <PlaceholderPage />,
+        element: <SettingsPage />,
         handle: screen({ screen: 'S-16', title: '설정', tabBar: true }),
       },
       { path: '*', element: <Navigate to="/" replace /> },

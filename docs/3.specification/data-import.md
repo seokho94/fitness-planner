@@ -72,8 +72,8 @@
 | AC-IO02-10 `DURATION` 세트에 중량 | 완료 | `importValidation.test.ts` |
 | AC-IO02-11 세 번째 테이블 `bulkAdd` 예외 → 롤백, `WRITE_FAILED` | 완료 | `importService.test.ts` |
 | AC-IO02-12 `QuotaExceededError` → 롤백, `QUOTA_EXCEEDED` | 완료 | `importService.test.ts` |
-| AC-IO02-13 덮어쓰기 확인 다이얼로그 | 범위 밖 | S-16 화면 작업 |
-| AC-IO02-14 확인 다이얼로그에서 먼저 내보내기 | 범위 밖 | S-16 화면 작업 |
+| AC-IO02-13 덮어쓰기 확인 다이얼로그 | 완료 | FP-81 [S-16 설정 화면](./settings-screen.md) |
+| AC-IO02-14 확인 다이얼로그에서 먼저 내보내기 | 완료 | FP-81 [S-16 설정 화면](./settings-screen.md) |
 | AC-IO02-15 빠진 기본 운동 채움, 파일 레코드 유지 | 완료 | `importService.test.ts` |
 | AC-IO02-16 빈 settings → 기본값 | 완료 | `importService.test.ts` |
 | AC-IO02-17 51 MB → 파싱하지 않음 | 완료 | 두 테스트 파일 |

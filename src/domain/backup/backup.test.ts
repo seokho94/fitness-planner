@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createMemoryPrefs } from '../platform/localPrefs';
 import validV1 from './__fixtures__/valid-v1.json';
 import { backupFileName } from './fileName';
-import { LAST_BACKUP_AT_KEY, readLastBackupAt, recordLastBackupAt } from './lastBackup';
+import {
+  backupReminder,
+  LAST_BACKUP_AT_KEY,
+  readLastBackupAt,
+  recordLastBackupAt,
+} from './lastBackup';
 import {
   BACKUP_FORMAT,
   BACKUP_TABLE_NAMES,
@@ -86,5 +91,33 @@ describe('마지막 백업 시각 (T9 5.2절)', () => {
 
   it('형식이 틀린 값은 없는 것으로 본다', () => {
     expect(readLastBackupAt(createMemoryPrefs({ [LAST_BACKUP_AT_KEY]: 'yesterday' }))).toBeNull();
+  });
+});
+
+describe('백업 권장 경고 (T9 5.3절)', () => {
+  const now = new Date('2026-10-07T09:00:00.000Z');
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+
+  it('기록이 없으면 백업 기록과 관계없이 경고하지 않는다', () => {
+    expect(backupReminder({ lastBackupAt: null, hasRecords: false, now })).toBeNull();
+    expect(backupReminder({ lastBackupAt: daysAgo(30), hasRecords: false, now })).toBeNull();
+  });
+
+  it('기록이 있고 백업한 적이 없으면 never', () => {
+    expect(backupReminder({ lastBackupAt: null, hasRecords: true, now })).toEqual({
+      kind: 'never',
+    });
+  });
+
+  it('7일 이상 지났으면 지난 일수와 함께 stale, 7일 미만이면 경고하지 않는다', () => {
+    expect(backupReminder({ lastBackupAt: daysAgo(8), hasRecords: true, now })).toEqual({
+      kind: 'stale',
+      days: 8,
+    });
+    expect(backupReminder({ lastBackupAt: daysAgo(7), hasRecords: true, now })).toEqual({
+      kind: 'stale',
+      days: 7,
+    });
+    expect(backupReminder({ lastBackupAt: daysAgo(6.9), hasRecords: true, now })).toBeNull();
   });
 });
