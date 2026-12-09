@@ -1,0 +1,283 @@
+import { CircleAlertIcon, DumbbellIcon, PlusIcon } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { formatTimer } from '@/domain/format';
+import { withObjectParticle } from '@/domain/routineFormat';
+import type { IsoDateTime, UUID, WorkoutSet } from '@/domain/types';
+import { useRepositories } from '@/state/useRepositories';
+import { useWorkoutSession, type ExerciseBlock } from '@/state/useWorkoutSession';
+import {
+  EmptyState,
+  LoadingRegion,
+  notify,
+  notifySaveFailure,
+  RETRY_LABEL,
+} from '@/ui/components/common';
+import { Button } from '@/ui/components/ui/button';
+import { Skeleton } from '@/ui/components/ui/skeleton';
+import { PageHeader } from '../../layout/PageHeader';
+import { useOwnScreen } from '../../navigation/screenHandle';
+import { useHeaderBack } from '../../navigation/useBackNavigation';
+import type { ExercisePickerContext } from '../PlaceholderPage';
+import { ExerciseBlockCard } from './ExerciseBlockCard';
+import { MAX_EXERCISES_PER_SESSION, WORKOUT_TEXTS } from './workoutTexts';
+
+const PICKER_PATH = '/workout/exercises';
+
+/**
+ * S-08 운동 세션 `/workout` (T6 3.1절, 4.1~4.3절). 진행 중 세션이 없으면 홈으로 보낸다.
+ * 모든 변경은 그 자리에서 저장하고 화면은 DB 값을 따른다(T6 2.2절).
+ */
+export function WorkoutSessionPage() {
+  const { sessions, sets, exercises } = useRepositories();
+  const { result, retry } = useWorkoutSession();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const onBack = useHeaderBack();
+  const defaultTitle = useOwnScreen()?.handle.title ?? '';
+  const [failedSetIds, setFailedSetIds] = useState<ReadonlySet<UUID>>(new Set());
+  const scrollTarget = useRef<UUID | null>(null);
+  const pathnameRef = useRef(pathname);
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  // 진행 중 세션이 없으면 홈으로 대체 이동한다(T6 3.1절).
+  const redirected = useRef(false);
+  useEffect(() => {
+    if (result.status !== 'none' || redirected.current) return;
+    redirected.current = true;
+    notify.info(WORKOUT_TEXTS.noSession);
+    void navigate('/', { replace: true });
+  }, [result.status, navigate]);
+
+  const ready = result.status === 'ready' ? result : null;
+  const sessionId = ready?.session.id;
+  const blocks = ready?.blocks;
+
+  // 운동을 추가하고 돌아오면 첫 추가 블록으로 스크롤한다(T6 4.2.1절 #3).
+  useEffect(() => {
+    const target = scrollTarget.current;
+    if (!target || !blocks?.some((block) => block.exercise.id === target)) return;
+    scrollTarget.current = null;
+    document
+      .querySelector(`[data-exercise-id="${target}"]`)
+      ?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  }, [blocks]);
+
+  const openSettings = useCallback(() => void navigate('/settings'), [navigate]);
+
+  const excludedIds = useMemo(() => blocks?.map((block) => block.exercise.id) ?? [], [blocks]);
+
+  // 선택 모드 S-02에서 고른 운동을 블록으로 추가한다. 실패하면 선택 화면에 머문다(T6 4.2.4절).
+  async function addExercises(exerciseIds: UUID[]): Promise<boolean> {
+    if (!sessionId) return false;
+    try {
+      const added = await sessions.addExercises(sessionId, exerciseIds);
+      scrollTarget.current = added.sets[0]?.exerciseId ?? null;
+      if (added.skippedExerciseIds.length > 0) {
+        // 선택 중 다른 탭에서 추가된 운동은 건너뛴다(T6 4.2.4절).
+        const skipped = await Promise.all(
+          added.skippedExerciseIds.map((id) => exercises.getById(id, { includeDeleted: true })),
+        );
+        const names = skipped.flatMap((exercise) => (exercise ? [exercise.name] : []));
+        notify.info(`이미 추가된 운동은 건너뛰었어요: ${names.join(', ')}`);
+      }
+      return true;
+    } catch (error) {
+      console.error(error);
+      notify.error(WORKOUT_TEXTS.addFailed, {
+        action: {
+          label: RETRY_LABEL,
+          onClick: async () => {
+            const ok = await addExercises(exerciseIds);
+            if (ok && pathnameRef.current === PICKER_PATH) void navigate(-1);
+          },
+        },
+      });
+      return false;
+    }
+  }
+  const pickerContext: ExercisePickerContext = {
+    target: 'session',
+    onPick: addExercises,
+    excludedIds,
+  };
+
+  const runOrNotify = async (save: () => Promise<unknown>) => {
+    try {
+      await save();
+      return true;
+    } catch (error) {
+      notifySaveFailure(error, { onRetry: () => void save(), onOpenSettings: openSettings });
+      return false;
+    }
+  };
+
+  const addSet = (block: ExerciseBlock) => {
+    if (!sessionId) return;
+    void runOrNotify(() => sets.addSet(sessionId, block.exercise.id));
+  };
+
+  // 확인 없이 지우고 5초 동안 되돌릴 수 있다(IA 5.4절).
+  const removeExercise = async (block: ExerciseBlock) => {
+    if (!sessionId) return;
+    try {
+      const removed = await sessions.removeExercise(sessionId, block.exercise.id);
+      notify.undoable(`${withObjectParticle(block.exercise.name)} 삭제했어요`, async () => {
+        await sessions.restoreExercise(removed);
+      });
+    } catch (error) {
+      notifySaveFailure(error, { onOpenSettings: openSettings });
+    }
+  };
+
+  const removeSet = async (block: ExerciseBlock, set: WorkoutSet) => {
+    try {
+      await sets.remove(set.id);
+      notify.undoable(`${block.exercise.name} ${set.setOrder + 1}세트를 삭제했어요`, async () => {
+        await sets.restore(set.id);
+      });
+    } catch (error) {
+      notifySaveFailure(error, { onOpenSettings: openSettings });
+    }
+  };
+
+  const setFailed = useCallback((setId: UUID, failed: boolean) => {
+    setFailedSetIds((prev) => {
+      if (prev.has(setId) === failed) return prev;
+      const next = new Set(prev);
+      if (failed) next.add(setId);
+      else next.delete(setId);
+      return next;
+    });
+  }, []);
+
+  const rowHandlers = (block: ExerciseBlock) => (set: WorkoutSet) => ({
+    onUpdate: (patch: Parameters<typeof sets.update>[1]) => sets.update(set.id, patch),
+    onComplete: (values: Parameters<typeof sets.complete>[1]) => sets.complete(set.id, values),
+    onUncomplete: () => sets.uncomplete(set.id),
+    onRemove: () => void removeSet(block, set),
+    onFailureChange: (failed: boolean) => setFailed(set.id, failed),
+  });
+
+  const hasUnsaved = failedSetIds.size > 0;
+  const title = ready ? (ready.routineName ?? WORKOUT_TEXTS.emptySessionTitle) : defaultTitle;
+  const full = (blocks?.length ?? 0) >= MAX_EXERCISES_PER_SESSION;
+
+  return (
+    <section data-screen="S-08" className="flex min-h-svh flex-col pb-24">
+      <PageHeader
+        title={title}
+        onBack={onBack}
+        actions={
+          ready && (
+            <div className="flex items-center gap-2 pr-2">
+              <ElapsedTime startedAt={ready.session.startedAt} />
+              {/* 세션 종료 흐름(T6 4.6절)은 S8 작업에서 연결한다. */}
+              <Button
+                type="button"
+                size="sm"
+                disabled={hasUnsaved}
+                aria-describedby={hasUnsaved ? 'workout-unsaved' : undefined}
+              >
+                {WORKOUT_TEXTS.finish}
+              </Button>
+            </div>
+          )
+        }
+      />
+      {hasUnsaved && (
+        <p
+          id="workout-unsaved"
+          role="alert"
+          className="flex items-center gap-1 border-b bg-destructive/10 px-4 py-2 text-sm text-destructive"
+        >
+          <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
+          {WORKOUT_TEXTS.unsavedBlocksFinish}
+        </p>
+      )}
+
+      <LoadingRegion
+        loading={result.status === 'loading' || result.status === 'none'}
+        skeleton={<SessionSkeleton />}
+      >
+        {result.status === 'error' ? (
+          <EmptyState variant="error" action={{ label: '다시 시도', onClick: retry }} />
+        ) : ready && ready.blocks.length === 0 ? (
+          <EmptyState
+            icon={DumbbellIcon}
+            title={WORKOUT_TEXTS.emptyTitle}
+            description={WORKOUT_TEXTS.emptyDescription}
+            action={{
+              label: WORKOUT_TEXTS.addExercise,
+              onClick: () => void navigate('exercises'),
+            }}
+          />
+        ) : ready ? (
+          <>
+            {ready.blocks.map((block) => (
+              <ExerciseBlockCard
+                key={block.exercise.id}
+                block={block}
+                sessionId={ready.session.id}
+                onAddSet={() => addSet(block)}
+                onRemoveExercise={() => void removeExercise(block)}
+                rowHandlers={rowHandlers(block)}
+                onOpenSettings={openSettings}
+              />
+            ))}
+            <div className="flex flex-col items-center gap-1 px-4 py-4">
+              {full ? (
+                <>
+                  <Button type="button" variant="outline" disabled aria-describedby="workout-limit">
+                    <PlusIcon aria-hidden="true" />
+                    {WORKOUT_TEXTS.addExercise}
+                  </Button>
+                  <p id="workout-limit" className="text-sm text-muted-foreground">
+                    {WORKOUT_TEXTS.exerciseLimit}
+                  </p>
+                </>
+              ) : (
+                <Button asChild variant="outline">
+                  <Link to="exercises">
+                    <PlusIcon aria-hidden="true" />
+                    {WORKOUT_TEXTS.addExercise}
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </>
+        ) : null}
+      </LoadingRegion>
+      <Outlet context={pickerContext} />
+    </section>
+  );
+}
+
+/** 경과 시간 `now - startedAt`, 1초마다 갱신. 스크린리더는 매초 읽지 않는다(IA 5.6절) */
+function ElapsedTime({ startedAt }: { startedAt: IsoDateTime }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span aria-live="off" className="text-sm tabular-nums">
+      <span className="sr-only">경과 시간 </span>
+      {formatTimer((now - Date.parse(startedAt)) / 1000)}
+    </span>
+  );
+}
+
+function SessionSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4">
+      <Skeleton className="h-5 w-1/3" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-5 w-1/3" />
+      <Skeleton className="h-11 w-full" />
+    </div>
+  );
+}

@@ -43,8 +43,8 @@ export function ExercisePickerRoute() {
         <ExerciseLibrary
           mode="select"
           excludedIds={excludedIds}
-          onConfirm={(exerciseIds) => {
-            onPick(exerciseIds);
+          onConfirm={async (exerciseIds) => {
+            if ((await onPick(exerciseIds)) === false) return;
             onBack?.();
           }}
         />

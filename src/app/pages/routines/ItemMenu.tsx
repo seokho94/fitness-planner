@@ -1,5 +1,5 @@
 import { EllipsisIcon } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/ui/components/ui/button';
 import { cn } from '@/ui/lib/utils';
 import { useOverlay } from '../../navigation/overlayStack';
@@ -15,7 +15,16 @@ export interface ItemMenuAction {
  * 운동 항목 `[...]` 메뉴 (T5 4.1절 #4). 바깥을 누르거나 ESC로 닫는다.
  * 열면 첫 활성 항목에 포커스하고 ↑/↓로 항목 사이를 옮긴다.
  */
-export function ItemMenu({ label, actions }: { label: string; actions: ItemMenuAction[] }) {
+export function ItemMenu({
+  label,
+  actions,
+  trigger,
+}: {
+  label: string;
+  actions: ItemMenuAction[];
+  /** 메뉴 버튼 안 내용. 없으면 `...` 아이콘 */
+  trigger?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +71,7 @@ export function ItemMenu({ label, actions }: { label: string; actions: ItemMenuA
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <EllipsisIcon aria-hidden="true" />
+        {trigger ?? <EllipsisIcon aria-hidden="true" />}
       </Button>
       {open && (
         <div

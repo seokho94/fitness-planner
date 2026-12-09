@@ -5,6 +5,8 @@ import type { FitnessDb } from '@/data/dexie/db';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
 import { DexieRoutineRepository } from '@/data/dexie/routineRepository';
+import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
+import { DexieSetRepository } from '@/data/dexie/setRepository';
 import { DexieWeeklyPlanRepository } from '@/data/dexie/weeklyPlanRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { ExerciseInput } from '@/data/repositories/exerciseRepository';
@@ -29,6 +31,8 @@ function setup(db: FitnessDb = createTestDb()) {
     exercises,
     routines: new DexieRoutineRepository(db),
     weeklyPlans: new DexieWeeklyPlanRepository(db),
+    sessions: new DexieSessionRepository(db),
+    sets: new DexieSetRepository(db),
     ensureSeed: () => Promise.resolve(0),
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
