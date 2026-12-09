@@ -19,6 +19,8 @@ export interface RestTimerState {
   finish(endsAt: IsoDateTime, at: number): void;
   /** 복귀·진입 때 이미 지나 있음. 소리 없이 정리하고 헤더 "휴식 끝" */
   expire(endsAt: IsoDateTime, at: number): void;
+  /** 앱 시작 복구에서 지난 값을 정리했는데 `null` 저장이 실패함. 안내 없이 대기로 본다(T6 4.7.5절) */
+  markHandled(endsAt: IsoDateTime): void;
   /** 건너뛰기: 저장을 기다리지 않고 대기로 보인다 */
   dismiss(endsAt: IsoDateTime): void;
   /** 건너뛰기 저장 실패: 다시 실행 중으로 보인다 */
@@ -41,6 +43,7 @@ export const useRestTimerStore = create<RestTimerState>()((set) => ({
     ),
   expire: (endsAt, at) =>
     set({ handledEndsAt: endsAt, sheetOpen: false, finishedAt: null, noticeAt: at }),
+  markHandled: (endsAt) => set({ handledEndsAt: endsAt }),
   dismiss: (endsAt) => set({ handledEndsAt: endsAt, sheetOpen: false, finishedAt: null }),
   undoDismiss: (endsAt) =>
     set((state) => (state.handledEndsAt === endsAt ? { handledEndsAt: null } : {})),

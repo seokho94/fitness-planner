@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useHasInProgressSession } from '@/state/useInProgressSession';
 import { cn } from '@/ui/lib/utils';
 import { activeNavItem, NAV_ITEMS, type NavItem } from './navItems';
 
@@ -12,6 +13,24 @@ function useNavItemClick() {
       window.scrollTo({ top: 0 });
     }
   };
+}
+
+/** 진행 중 세션이 있으면 홈 탭 아이콘에 점 배지 (IA 1.1절). 바·배너가 같은 정보를 주므로 장식으로 둔다 */
+function NavIcon({ item, className }: { item: NavItem; className: string }) {
+  const hasSession = useHasInProgressSession();
+  const badge = hasSession && item.to === '/';
+  return (
+    <span className="relative inline-flex">
+      <item.Icon aria-hidden="true" className={className} />
+      {badge && (
+        <span
+          data-testid="session-badge"
+          aria-hidden="true"
+          className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive"
+        />
+      )}
+    </span>
+  );
 }
 
 /** 모바일·태블릿 하단 탭 바. 높이 56px + 안전 영역 (IA 1.3절) */
@@ -39,7 +58,7 @@ export function BottomTabBar() {
                   isActive ? 'text-primary' : 'text-muted-foreground',
                 )}
               >
-                <item.Icon aria-hidden="true" className="size-6" />
+                <NavIcon item={item} className="size-6" />
                 {item.label}
               </Link>
             </li>
@@ -78,7 +97,7 @@ export function SideNav() {
                     : 'hover:bg-sidebar-accent/60',
                 )}
               >
-                <item.Icon aria-hidden="true" className="size-5" />
+                <NavIcon item={item} className="size-5" />
                 {item.label}
               </Link>
             </li>

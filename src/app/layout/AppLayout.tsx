@@ -6,8 +6,9 @@ import { DESKTOP_QUERY, useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { overlayStack } from '../navigation/overlayStack';
 import { useCurrentScreen } from '../navigation/screenHandle';
 import { useNavigateBack } from '../navigation/useBackNavigation';
+import { ActiveSessionBar } from '../session/ActiveSessionBar';
 import { BottomTabBar, SideNav } from './NavLinks';
-import { ActiveSessionBar, ToasterSlot } from './slots';
+import { ToasterSlot } from './slots';
 
 /** 모든 화면을 감싸는 틀: 하단 탭/사이드 내비, 진행 중 세션 바, 토스트 자리 (IA 1장) */
 export function AppLayout() {

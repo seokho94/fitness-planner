@@ -5,6 +5,7 @@ import type { ScreenHandle } from './navigation/screenHandle';
 import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
 import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
+import { HomePage } from './pages/home/HomePage';
 import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
@@ -38,7 +39,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <PlaceholderPage />,
+        element: <HomePage />,
         handle: screen({ screen: 'S-01', title: '홈', tabBar: true }),
       },
       {
