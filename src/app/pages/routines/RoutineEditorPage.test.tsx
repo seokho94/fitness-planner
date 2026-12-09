@@ -1,4 +1,4 @@
-import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RoutineExerciseInput } from '@/data/repositories/routineRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
@@ -6,9 +6,6 @@ import type { AppRepositories } from '@/state/repositoriesContext';
 import { createTestDb } from '@/test/db';
 import { AppToaster, notify } from '@/ui/components/common';
 import { createTestRepositories, renderAt } from '../../testUtils';
-
-vi.setConfig({ testTimeout: 20_000 });
-configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   act(() => notify.dismiss());

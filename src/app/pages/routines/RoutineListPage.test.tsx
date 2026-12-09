@@ -1,12 +1,9 @@
-import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { AppRepositories } from '@/state/repositoriesContext';
 import { createTestDb } from '@/test/db';
 import { createTestRepositories, renderAt } from '../../testUtils';
-
-vi.setConfig({ testTimeout: 20_000 });
-configure({ asyncUtilTimeout: 5_000 });
 
 const SEED = seedExercises();
 const seedId = (name: string) => SEED.find((e) => e.name === name)!.id;

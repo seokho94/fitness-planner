@@ -12,6 +12,7 @@ import {
 import { Button } from '@/ui/components/ui/button';
 import { cn } from '@/ui/lib/utils';
 import { ItemMenu } from '../routines/ItemMenu';
+import type { PreviousCell } from './previousFormat';
 import {
   completionDraft,
   MISSING_VALUE_MESSAGES,
@@ -40,7 +41,9 @@ export interface SetRowProps {
   set: WorkoutSet;
   exerciseName: string;
   trackingType: TrackingType;
-  /** 같은 순번의 이전 기록 값 (T6 4.5절) */
+  /** 같은 순번의 이전 기록 지난 열 (T6 4.5.3절) */
+  previous: PreviousCell;
+  /** 같은 순번의 이전 기록 값 중 입력 규칙 범위 안의 값 (T6 4.5절) */
   placeholders: Partial<Record<SetValueField, number>>;
   /** 행 그리드 열. 블록 머리줄과 같다 */
   gridClassName: string;
@@ -61,6 +64,7 @@ export function SetRow({
   set,
   exerciseName,
   trackingType,
+  previous,
   placeholders,
   gridClassName,
   onUpdate,
@@ -141,6 +145,15 @@ export function SetRow({
     void run(() => onUpdate({ [field]: value }));
   };
 
+  // 지난 열을 누르면 이전 값을 입력칸에 복사해 저장한다. 완료는 하지 않는다(T6 4.5.1절 #2).
+  const copyPrevious = () => {
+    setNotice(null);
+    setMissing([]);
+    remember(placeholders);
+    void run(() => onUpdate(placeholders));
+  };
+  const copyable = fields.some((field) => placeholders[field] !== undefined);
+
   const toggleComplete = async () => {
     if (busy) return;
     setNotice(null);
@@ -185,6 +198,21 @@ export function SetRow({
           trigger={<span className="text-base font-semibold tabular-nums">{number}</span>}
           actions={[{ label: '세트 삭제', destructive: true, onSelect: onRemove }]}
         />
+        {copyable ? (
+          <button
+            type="button"
+            aria-label={`${rowLabel} ${previous.label}`}
+            onClick={copyPrevious}
+            className="touch-target truncate rounded-md px-1 text-center text-sm text-muted-foreground tabular-nums transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {previous.text}
+          </button>
+        ) : (
+          <span className="truncate text-center text-sm text-muted-foreground tabular-nums">
+            <span aria-hidden="true">{previous.text}</span>
+            <span className="sr-only">{previous.label}</span>
+          </span>
+        )}
         {fields.map((field) => (
           <SetValueInput
             key={field}
