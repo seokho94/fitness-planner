@@ -39,6 +39,8 @@ export interface BottomSheetProps {
   /** 본문 위 인라인 오류 문구. 시트는 닫지 않는다 */
   error?: string;
   className?: string;
+  /** 닫힌 뒤 포커스를 돌려줄 때. `preventDefault()`하면 연 요소로 돌려주지 않는다 */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 const FOCUSABLE =
@@ -59,6 +61,7 @@ export function BottomSheet({
   busy = false,
   error,
   className,
+  onCloseAutoFocus,
 }: BottomSheetProps) {
   const isDesktop = useMediaQuery(MD_UP_QUERY);
   const canClose = dismissible && !busy;
@@ -104,6 +107,7 @@ export function BottomSheet({
           closeDisabled={busy}
           onEscapeKeyDown={blockIfLocked}
           onInteractOutside={blockIfLocked}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn('max-h-[85svh] grid-rows-[auto_1fr_auto]', className)}
         >
           <DialogHeader>
@@ -124,6 +128,7 @@ export function BottomSheet({
         {...describedBy}
         aria-busy={busy || undefined}
         onEscapeKeyDown={blockIfLocked}
+        onCloseAutoFocus={onCloseAutoFocus}
         onOpenAutoFocus={(event) => {
           // 포커스를 시트 안 첫 조작 요소로 옮긴다(IA 5.6절). vaul 설정과 무관하게 직접 옮긴다.
           event.preventDefault();

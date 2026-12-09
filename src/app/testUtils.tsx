@@ -10,6 +10,8 @@ import { PlatformProvider } from '@/platform';
 import { createFakePlatform } from '@/platform/fake';
 import { RepositoriesContext, type AppRepositories } from '@/state/repositoriesContext';
 import { createTestDb } from '@/test/db';
+import { createForegroundLifecycle } from './lifecycle/foreground';
+import { ForegroundContext } from './lifecycle/foregroundContext';
 import { routes } from './routes';
 
 /** 빈 테스트 DB 위의 Repository. 시드는 넣지 않는다 */
@@ -28,25 +30,36 @@ export function createTestRepositories(
   };
 }
 
-/** 앱 라우트를 메모리 라우터로 그린다. 마지막 항목에서 시작하므로 앞 항목은 앱 안 이동 기록이 된다 */
+/**
+ * 앱 라우트를 메모리 라우터로 그린다. 마지막 항목에서 시작하므로 앞 항목은 앱 안 이동 기록이 된다.
+ * 포그라운드 복귀 처리는 가짜 Platform의 `appState.emitForeground()`로 실행되고, `lifecycle`로도 기다릴 수 있다.
+ */
 export function renderAt(
   entries: string[],
   options: { routes?: RouteObject[]; repositories?: AppRepositories } = {},
 ) {
   const platform = createFakePlatform();
   const repositories = options.repositories ?? createTestRepositories();
+  const lifecycle = createForegroundLifecycle({
+    appState: platform.appState,
+    db: { open: async () => undefined, isOpen: () => true },
+    onDbReopenFailed: () => {},
+  });
+  lifecycle.start();
   const router = createMemoryRouter(options.routes ?? routes, {
     initialEntries: entries,
     initialIndex: entries.length - 1,
   });
   const result = render(
     <PlatformProvider value={platform}>
-      <RepositoriesContext value={repositories}>
-        <RouterProvider router={router} />
-      </RepositoriesContext>
+      <ForegroundContext value={lifecycle}>
+        <RepositoriesContext value={repositories}>
+          <RouterProvider router={router} />
+        </RepositoriesContext>
+      </ForegroundContext>
     </PlatformProvider>,
   );
-  return { ...result, router, platform, repositories };
+  return { ...result, router, platform, repositories, lifecycle };
 }
 
 /** matchMedia가 없는 jsdom에서 화면 폭을 흉내 낸다. min-width 쿼리만 계산한다 */

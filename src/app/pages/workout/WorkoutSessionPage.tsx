@@ -5,6 +5,7 @@ import { formatTimer } from '@/domain/format';
 import { withObjectParticle } from '@/domain/routineFormat';
 import type { IsoDateTime, UUID, WorkoutSet } from '@/domain/types';
 import { useRepositories } from '@/state/useRepositories';
+import { useRestTimerStore } from '@/state/restTimerStore';
 import { useWorkoutSession, type ExerciseBlock } from '@/state/useWorkoutSession';
 import {
   EmptyState,
@@ -20,6 +21,8 @@ import { useOwnScreen } from '../../navigation/screenHandle';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
 import type { ExercisePickerContext } from '../PlaceholderPage';
 import { ExerciseBlockCard } from './ExerciseBlockCard';
+import { RestIndicator, RestTimerSheet } from './RestTimerSheet';
+import { useRestTimer } from './useRestTimer';
 import { MAX_EXERCISES_PER_SESSION, WORKOUT_TEXTS } from './workoutTexts';
 
 const PICKER_PATH = '/workout/exercises';
@@ -66,6 +69,40 @@ export function WorkoutSessionPage() {
   }, [blocks]);
 
   const openSettings = useCallback(() => void navigate('/settings'), [navigate]);
+
+  // 휴식 타이머 (T6 4.4절). 다음 세트는 화면 순서상 첫 번째 미완료 세트(T6 3.2절 #5).
+  const nextSet = useMemo(() => findNextSet(blocks), [blocks]);
+  const nextSetLabel = nextSet
+    ? `${nextSet.block.exercise.name} ${nextSet.set.setOrder + 1}세트`
+    : null;
+  const restTotalSec = useMemo(
+    () => restTotal(ready?.session.restTimerEndsAt ?? null, blocks),
+    [ready?.session.restTimerEndsAt, blocks],
+  );
+  const onRestSaveFailure = useCallback(
+    (error: unknown, onRetry: () => void) =>
+      notifySaveFailure(error, { onRetry, onOpenSettings: openSettings }),
+    [openSettings],
+  );
+  const rest = useRestTimer(ready?.session ?? null, nextSetLabel, onRestSaveFailure);
+  const openRestSheet = useRestTimerStore((state) => state.openSheet);
+  const focusAfterRest = useRef<UUID | null>(null);
+
+  // 다음 세트로: 시트를 닫고 다음 미완료 세트 행으로 스크롤·포커스(T6 3.2절 종료 #2).
+  const goToNextSet = () => {
+    focusAfterRest.current = nextSet?.set.id ?? null;
+    rest.closeSheet();
+  };
+  const onRestSheetClosed = (event: Event) => {
+    const target = focusAfterRest.current;
+    focusAfterRest.current = null;
+    if (!target) return;
+    const row = document.querySelector<HTMLElement>(`[data-set-id="${target}"]`);
+    if (!row) return;
+    event.preventDefault();
+    row.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    (row.querySelector<HTMLElement>('input, [role="checkbox"]') ?? row).focus();
+  };
 
   const excludedIds = useMemo(() => blocks?.map((block) => block.exercise.id) ?? [], [blocks]);
 
@@ -155,7 +192,12 @@ export function WorkoutSessionPage() {
 
   const rowHandlers = (block: ExerciseBlock) => (set: WorkoutSet) => ({
     onUpdate: (patch: Parameters<typeof sets.update>[1]) => sets.update(set.id, patch),
-    onComplete: (values: Parameters<typeof sets.complete>[1]) => sets.complete(set.id, values),
+    // 완료하면 휴식 타이머가 시작되고 시트가 열린다(T6 4.4.3절).
+    onComplete: async (values: Parameters<typeof sets.complete>[1]) => {
+      const completed = await sets.complete(set.id, values, block.restSec);
+      openRestSheet();
+      return completed;
+    },
     onUncomplete: () => sets.uncomplete(set.id),
     onRemove: () => void removeSet(block, set),
     onFailureChange: (failed: boolean) => setFailed(set.id, failed),
@@ -187,6 +229,7 @@ export function WorkoutSessionPage() {
           )
         }
       />
+      <RestIndicator timer={rest} />
       {hasUnsaved && (
         <p
           id="workout-unsaved"
@@ -250,9 +293,38 @@ export function WorkoutSessionPage() {
           </>
         ) : null}
       </LoadingRegion>
+      <RestTimerSheet
+        timer={rest}
+        totalSec={restTotalSec}
+        nextSetLabel={nextSetLabel}
+        onNextSet={goToNextSet}
+        onCloseAutoFocus={onRestSheetClosed}
+      />
       <Outlet context={pickerContext} />
     </section>
   );
+}
+
+function findNextSet(blocks: readonly ExerciseBlock[] | undefined) {
+  for (const block of blocks ?? []) {
+    const set = block.sets.find((s) => !s.isCompleted);
+    if (set) return { block, set };
+  }
+  return null;
+}
+
+/** 이번 휴식 길이: 종료 예정 시각 - 마지막 세트 완료 시각. 진행 링 비율에만 쓴다 */
+function restTotal(endsAt: IsoDateTime | null, blocks: readonly ExerciseBlock[] | undefined) {
+  if (endsAt === null || !blocks) return null;
+  let last = Number.NEGATIVE_INFINITY;
+  for (const block of blocks) {
+    for (const set of block.sets) {
+      if (set.completedAt) last = Math.max(last, Date.parse(set.completedAt));
+    }
+  }
+  if (!Number.isFinite(last)) return null;
+  const sec = (Date.parse(endsAt) - last) / 1000;
+  return sec > 0 ? sec : null;
 }
 
 /** 경과 시간 `now - startedAt`, 1초마다 갱신. 스크린리더는 매초 읽지 않는다(IA 5.6절) */

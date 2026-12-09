@@ -20,6 +20,20 @@ export const WORKOUT_TEXTS = {
   previousFailed: '지난 기록을 불러오지 못했어요',
 } as const;
 
+/** S-09 휴식 타이머 문구 (T6 3.2절, AN-6) */
+export const REST_TEXTS = {
+  title: '휴식',
+  headerLabel: '휴식',
+  headerFinished: '휴식 끝',
+  remaining: '남은 시간',
+  finished: '휴식이 끝났어요',
+  skip: '건너뛰기',
+  nextSet: '다음 세트로',
+  next: '다음:',
+  noNextSet: '남은 세트가 없어요',
+  notificationNoNext: '운동을 이어가세요',
+} as const;
+
 /** 블록당 세트 수, 세션당 운동 블록 수 상한 (T6 3.1절 #7, 4.2.3절) */
 export const MAX_SETS_PER_BLOCK = 20;
 export const MAX_EXERCISES_PER_SESSION = 30;
