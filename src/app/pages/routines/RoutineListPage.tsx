@@ -7,13 +7,18 @@ import { EmptyState, LoadingRegion } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import { PageHeader } from '../../layout/PageHeader';
+import { copyPath } from './copyParam';
+import { RoutineMoreMenu } from './RoutineMoreMenu';
+import { ROUTINE_MENU_TEXTS } from './routineEditorTexts';
+import { useRoutineDelete } from './useRoutineDelete';
 
 const SKELETON_CARDS = 3;
 
-/** S-05 루틴 목록 `/routines` (T5 3장). 복제·삭제 메뉴(F-RT-03)는 S18 작업에서 붙인다. */
+/** S-05 루틴 목록 `/routines` (T5 3장). 카드 `[...]`에 편집·복제·삭제(F-RT-03, T5 7.1절) */
 export function RoutineListPage() {
   const navigate = useNavigate();
   const { result, retry } = useRoutineList();
+  const { requestDelete, dialog } = useRoutineDelete();
   const routines = result.status === 'ready' ? result.routines : undefined;
   const empty = routines?.length === 0;
 
@@ -32,7 +37,11 @@ export function RoutineListPage() {
     body = (
       <ul aria-label="루틴 목록" className="flex flex-col gap-3 px-4">
         {routines.map((summary) => (
-          <RoutineCard key={summary.routine.id} summary={summary} />
+          <RoutineCard
+            key={summary.routine.id}
+            summary={summary}
+            onDelete={() => void requestDelete(summary.routine)}
+          />
         ))}
       </ul>
     );
@@ -66,6 +75,7 @@ export function RoutineListPage() {
           </Button>
         </div>
       )}
+      {dialog}
     </section>
   );
 }
@@ -82,15 +92,14 @@ function Shortcut({ to, icon, children }: { to: string; icon: ReactNode; childre
   );
 }
 
-/** 카드 탭 → S-06 편집. 이름, `운동 N개, M세트`, 배정 요일 (T5 3.1절 #3·#4) */
-function RoutineCard({ summary }: { summary: RoutineSummary }) {
+/** 카드 탭 → S-06 편집. 이름, `운동 N개, M세트`, 배정 요일, `[...]` 메뉴 (T5 3.1절 #3·#4) */
+function RoutineCard({ summary, onDelete }: { summary: RoutineSummary; onDelete: () => void }) {
+  const navigate = useNavigate();
   const { routine, exerciseCount, setCount, days } = summary;
+  const editPath = `/routines/${routine.id}/edit`;
   return (
-    <li>
-      <Link
-        to={`/routines/${routine.id}/edit`}
-        className="flex min-w-0 items-center gap-2 rounded-lg border p-4 hover:bg-accent"
-      >
+    <li className="flex min-w-0 items-center gap-1 rounded-lg border pr-1 hover:bg-accent">
+      <Link to={editPath} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg p-4">
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{routine.name}</p>
           <p className="text-sm text-muted-foreground">
@@ -98,8 +107,13 @@ function RoutineCard({ summary }: { summary: RoutineSummary }) {
           </p>
           <p className="text-sm text-muted-foreground">{formatAssignedDays(days)}</p>
         </div>
-        <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </Link>
+      <RoutineMoreMenu
+        label={ROUTINE_MENU_TEXTS.trigger(routine.name)}
+        onEdit={() => void navigate(editPath)}
+        onCopy={() => void navigate(copyPath(routine.id))}
+        onDelete={onDelete}
+      />
     </li>
   );
 }

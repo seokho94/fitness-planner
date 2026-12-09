@@ -170,6 +170,53 @@ export class DexieRoutineRepository implements RoutineRepository {
     });
   }
 
+  restore(id: UUID, deletedAt: IsoDateTime): Promise<Routine> {
+    const { db } = this;
+    return db.transaction(
+      'rw',
+      [db.routines, db.routineExercises, db.weeklyPlans, db.exercises],
+      async () => {
+        const current = await db.routines.get(id);
+        if (!current) throw new RoutineNotFoundError('루틴을 찾을 수 없어요.');
+        if (current.deletedAt === null) return current;
+        if (current.deletedAt !== deletedAt) throw new RoutineNotFoundError('되돌릴 루틴이 없어요.');
+
+        const at = this.routines.now();
+        const restored: Routine = { ...current, deletedAt: null, updatedAt: at };
+        await db.routines.put(restored);
+
+        // 함께 지워진(같은 deletedAt) 항목만 되살린다. 그 사이 삭제된 운동의 항목은 두지 않는다(T1 2.3절).
+        const items = await db.routineExercises
+          .where('routineId')
+          .equals(id)
+          .filter((item) => item.deletedAt === deletedAt)
+          .toArray();
+        const exercises = await db.exercises.bulkGet(items.map((item) => item.exerciseId));
+        await db.routineExercises.bulkPut(
+          items
+            .filter((_, i) => isAlive(exercises[i]))
+            .map((item) => ({ ...item, deletedAt: null, updatedAt: at })),
+        );
+
+        // 그 사이 같은 요일에 다른 배정이 생겼으면 그 요일은 되살리지 않는다(요일당 1개, T5 7.1절).
+        const plans = await db.weeklyPlans
+          .where('routineId')
+          .equals(id)
+          .filter((plan) => plan.deletedAt === deletedAt)
+          .toArray();
+        const taken = new Set(
+          (await db.weeklyPlans.filter(isAlive).toArray()).map((plan) => plan.dayOfWeek),
+        );
+        await db.weeklyPlans.bulkPut(
+          plans
+            .filter((plan) => !taken.has(plan.dayOfWeek))
+            .map((plan) => ({ ...plan, deletedAt: null, updatedAt: at })),
+        );
+        return restored;
+      },
+    );
+  }
+
   /**
    * 항목이 가리키는 운동이 모두 살아 있는지 확인하고 id → 운동 맵을 돌려준다(T1 2.3절).
    * `exerciseId` 중복은 운동 상태보다 먼저 검사한다.

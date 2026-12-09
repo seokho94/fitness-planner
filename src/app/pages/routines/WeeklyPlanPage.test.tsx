@@ -453,3 +453,90 @@ describe('S-07 주간 계획 (T5 5장, F-RT-04)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/routines/new'));
   });
 });
+
+describe('S-07 완료 현황 (T5 7.2절, F-RT-05)', () => {
+  let db: FitnessDb;
+  let upperA: UUID;
+  let lowerA: UUID;
+
+  /** 로컬 시각에 시작해 끝난 세션 */
+  async function addCompleted(startedAt: string, routineId: UUID | null) {
+    const at = new Date(startedAt).toISOString();
+    await db.workoutSessions.add({
+      id: nextId(),
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+      routineId,
+      status: 'COMPLETED',
+      startedAt: at,
+      endedAt: at,
+      note: '',
+      restTimerEndsAt: null,
+    });
+  }
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    db = createTestDb();
+    upperA = await addRoutine(db, '상체 A', 5, '2026-09-03T00:00:00.000Z');
+    lowerA = await addRoutine(db, '하체 A', 4, '2026-09-02T00:00:00.000Z');
+    // 월·화·목·토 배정, 월·화 완료 (T5 7.2절 예시)
+    await addPlan(db, 1, upperA);
+    await addPlan(db, 2, lowerA);
+    await addPlan(db, 4, upperA);
+    await addPlan(db, 6, lowerA);
+    await addCompleted('2026-09-28T19:00:00+09:00', upperA);
+    await addCompleted('2026-09-29T19:00:00+09:00', lowerA);
+  });
+
+  afterEach(() => {
+    act(() => {
+      notify.dismiss();
+    });
+    vi.useRealTimers();
+  });
+
+  it('예시 데이터: `이번 주 2/4 완료`, 월·화 완료, 목 오늘, 토 예정', async () => {
+    draw(db);
+    expect(await screen.findByText('2/4 완료')).toBeInTheDocument();
+    expect(screen.getByText('이번 주')).toBeInTheDocument();
+    await waitFor(async () => expect(await row('월')).toHaveTextContent('완료'));
+    expect(await row('화')).toHaveTextContent('하체 A완료');
+    expect(await row('목')).toHaveTextContent('상체 A오늘');
+    expect(await row('토')).toHaveTextContent('하체 A예정');
+    for (const day of ['수', '금', '일'] as const) {
+      expect(await row(day)).toHaveTextContent('휴식');
+    }
+  });
+
+  it('오늘이 금요일이고 목요일 운동을 하지 않았으면 목요일은 놓침', async () => {
+    vi.setSystemTime(new Date('2026-10-02T10:00:00+09:00'));
+    draw(db);
+    await waitFor(async () => expect(await row('목')).toHaveTextContent('상체 A놓침'));
+  });
+
+  it('지난주 미완료 요일에는 놓침을 표시하지 않고 `이 주 N/M 완료`를 보인다', async () => {
+    draw(db, '/routines/plan?week=2026-09-21');
+    expect(await screen.findByText('0/4 완료')).toBeInTheDocument();
+    expect(screen.getByText('이 주')).toBeInTheDocument();
+    expect(await row('월')).toHaveTextContent(/상체 A$/);
+    expect(screen.queryByText('놓침')).not.toBeInTheDocument();
+  });
+
+  it('다음 주는 배정 있는 날을 모두 예정으로 보인다', async () => {
+    draw(db, '/routines/plan?week=2026-10-05');
+    expect(await screen.findByText('0/4 완료')).toBeInTheDocument();
+    for (const day of ['월', '화', '목', '토'] as const) {
+      await waitFor(async () => expect(await row(day)).toHaveTextContent('예정'));
+    }
+  });
+
+  it('휴식일에 한 운동은 완료로 보이지만 분자에 넣지 않는다', async () => {
+    await addCompleted('2026-09-30T19:00:00+09:00', null);
+    draw(db);
+    expect(await screen.findByText('2/4 완료')).toBeInTheDocument();
+    await waitFor(async () => expect(await row('수')).toHaveTextContent('완료'));
+  });
+});

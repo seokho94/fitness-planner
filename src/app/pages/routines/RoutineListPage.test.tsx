@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { AppRepositories } from '@/state/repositoriesContext';
@@ -93,5 +93,45 @@ describe('S-05 루틴 목록 (T5 3장)', () => {
     ]);
     expect(await screen.findByText('하체 A')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '새 루틴' })).toBeInTheDocument();
+  });
+});
+
+describe('S-05 카드 메뉴 (T5 3.1절 #3, 7.1절)', () => {
+  const bench = {
+    exerciseId: seedId('바벨 벤치프레스'),
+    targetSets: 3,
+    targetReps: 10,
+    targetWeight: null,
+    targetDurationSec: null,
+  };
+
+  it('`편집`·`복제`는 S-06으로, 배정 없는 루틴 삭제는 요일 문장 없이 묻는다', async () => {
+    let id = '';
+    const { router } = await setup(async ({ routines }) => {
+      id = (await routines.save({ name: '팔 집중' }, [bench])).routine.id;
+    });
+    const trigger = await screen.findByRole('button', { name: '팔 집중 더보기' });
+
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: '복제' }));
+    await waitFor(() => expect(router.state.location.search).toBe(`?copyFrom=${id}`));
+    expect(router.state.location.pathname).toBe('/routines/new');
+
+    await act(() => router.navigate(-1));
+    fireEvent.keyDown(await screen.findByRole('button', { name: '팔 집중 더보기' }), {
+      key: 'Enter',
+    });
+    fireEvent.click(await screen.findByRole('menuitem', { name: '편집' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/routines/${id}/edit`));
+
+    await act(() => router.navigate(-1));
+    fireEvent.keyDown(await screen.findByRole('button', { name: '팔 집중 더보기' }), {
+      key: 'Enter',
+    });
+    fireEvent.click(await screen.findByRole('menuitem', { name: '삭제' }));
+    const dialog = await screen.findByRole('alertdialog', { name: '루틴을 삭제할까요?' });
+    expect(dialog).toHaveTextContent("'팔 집중' 루틴이 삭제돼요. 지난 운동 기록은 남아요.");
+    fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('아직 루틴이 없어요')).toBeInTheDocument();
   });
 });

@@ -32,6 +32,7 @@ export const HOME_TEXTS = {
   viewPlan: '주간 계획 보기',
 
   week: '이번 주',
+  weekDays: '이번 주 요일별 완료 현황',
 
   body: '최근 체중',
   bodyValue: (weight: string, date: string) => `${weight} (${date})`,

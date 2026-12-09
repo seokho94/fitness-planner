@@ -45,7 +45,11 @@ async function createDb() {
   return db;
 }
 
-async function saveRoutine(repos: AppRepositories, name: string, items = UPPER_A) {
+async function saveRoutine(
+  repos: AppRepositories,
+  name: string,
+  items: readonly (readonly [string, number])[] = UPPER_A,
+) {
   const { routine } = await repos.routines.save(
     { name },
     items.map(([exercise, sets]) => ({
@@ -494,7 +498,12 @@ describe('S-01 로딩·오류 (T5 6.6절, T6 4.7.5절)', () => {
     freeze(local(10, 1));
     const db = await createDb();
     const repos = createTestRepositories(db);
-    vi.spyOn(repos.routines, 'list').mockRejectedValueOnce(new Error('조회 실패'));
+    // 블록 ③도 루틴 목록을 읽으므로 횟수가 아니라 `다시 시도` 전까지 실패시킨다.
+    let failing = true;
+    const list = repos.routines.list.bind(repos.routines);
+    vi.spyOn(repos.routines, 'list').mockImplementation(() =>
+      failing ? Promise.reject(new Error('조회 실패')) : list(),
+    );
     renderAt(['/'], { repositories: repos });
 
     const region = await todayRegion();
@@ -505,7 +514,100 @@ describe('S-01 로딩·오류 (T5 6.6절, T6 4.7.5절)', () => {
       ),
     ).toBeInTheDocument();
 
+    failing = false;
     fireEvent.click(within(region).getByRole('button', { name: '다시 시도' }));
     expect(await within(region).findByText('아직 루틴이 없어요')).toBeInTheDocument();
+  });
+});
+
+describe('S-01 블록 ③ 이번 주 완료 현황 (T5 7.2절, F-RT-05)', () => {
+  const weekRegion = () => screen.findByRole('region', { name: '이번 주' });
+  const weekDays = async () =>
+    within(
+      await within(await weekRegion()).findByRole('list', { name: '이번 주 요일별 완료 현황' }),
+    ).getAllByRole('listitem');
+
+  /** 월·화·목·토 배정, 월·화 완료 (T5 7.2절 예시) */
+  async function exampleWeek(repos: AppRepositories, db: FitnessDb) {
+    const upper = await saveRoutine(repos, '상체 A');
+    const lower = await saveRoutine(repos, '하체 A', UPPER_A.slice(0, 2));
+    await repos.weeklyPlans.assign(1, upper);
+    await repos.weeklyPlans.assign(2, lower);
+    await repos.weeklyPlans.assign(4, upper);
+    await repos.weeklyPlans.assign(6, lower);
+    await db.workoutSessions.bulkAdd([
+      completedSession('0192d000-0000-7000-8000-000000000101', local(9, 28, 19), upper),
+      completedSession('0192d000-0000-7000-8000-000000000102', local(9, 29, 19), lower),
+    ]);
+  }
+
+  it('예시 데이터: `2/4 완료`와 월·화 완료, 목 오늘, 토 예정, 나머지 휴식', async () => {
+    freeze(local(10, 1));
+    await setup(exampleWeek);
+
+    expect(await within(await weekRegion()).findByText('2/4 완료')).toBeInTheDocument();
+    const days = await weekDays();
+    expect(days.map((d) => d.textContent)).toEqual([
+      '월완료',
+      '화완료',
+      '수휴식',
+      '목오늘',
+      '금휴식',
+      '토예정',
+      '일휴식',
+    ]);
+    expect(days[3]).toHaveAttribute('aria-current', 'date');
+  });
+
+  it('오늘이 금요일이고 목요일을 하지 않았으면 목요일은 놓침', async () => {
+    freeze(local(10, 2));
+    await setup(exampleWeek);
+
+    const days = await weekDays();
+    expect(days[3]).toHaveTextContent('목놓침');
+    expect(within(await weekRegion()).getByText('2/4 완료')).toBeInTheDocument();
+  });
+
+  it('지난주 미완료 요일은 이번 주 현황에 들어가지 않는다', async () => {
+    freeze(local(10, 5));
+    await setup(exampleWeek);
+
+    // 10/5(월)부터 새 주: 지난주 목·토 미완료는 보이지 않고 이번 주 월은 오늘이다.
+    expect(await within(await weekRegion()).findByText('0/4 완료')).toBeInTheDocument();
+    const days = await weekDays();
+    expect(days.map((d) => d.textContent)).toEqual([
+      '월오늘',
+      '화예정',
+      '수휴식',
+      '목예정',
+      '금휴식',
+      '토예정',
+      '일휴식',
+    ]);
+    expect(screen.queryByText('놓침')).not.toBeInTheDocument();
+  });
+
+  it('HOME-AC-13 오늘 완료한 목요일은 완료로 보인다', async () => {
+    freeze(local(10, 1, 20));
+    await setup(async (repos, db) => {
+      const routineId = await assignUpperA(repos);
+      await db.workoutSessions.add(
+        completedSession('0192d000-0000-7000-8000-000000000103', local(10, 1, 9), routineId),
+      );
+    });
+
+    expect(await within(await weekRegion()).findByText('1/1 완료')).toBeInTheDocument();
+    expect((await weekDays())[3]).toHaveTextContent('목완료');
+  });
+
+  it('배정이 없으면 `운동 N회`, 운동하지 않았으면 요일 줄을 숨긴다', async () => {
+    freeze(local(10, 1));
+    await setup(async (repos) => {
+      await saveRoutine(repos, '상체 A');
+    });
+
+    const region = await weekRegion();
+    expect(await within(region).findByText('운동 0회')).toBeInTheDocument();
+    expect(within(region).queryByRole('list')).not.toBeInTheDocument();
   });
 });

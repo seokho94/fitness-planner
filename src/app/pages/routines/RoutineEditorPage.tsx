@@ -12,10 +12,10 @@ import {
   type RefObject,
 } from 'react';
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form';
-import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TEXT_LIMITS } from '@/domain/constants';
 import { RoutineNotFoundError } from '@/domain/errors';
-import { formatRoutineSummary, withObjectParticle } from '@/domain/routineFormat';
+import { copyRoutineName, formatRoutineSummary, withObjectParticle } from '@/domain/routineFormat';
 import {
   EMPTY_ROUTINE_FORM,
   newRoutineFormItem,
@@ -45,21 +45,43 @@ import { useOwnScreen } from '../../navigation/screenHandle';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
 import { useUnsavedChangesBlocker } from '../../navigation/useUnsavedChangesBlocker';
 import type { ExercisePickerContext } from '../PlaceholderPage';
+import { COPY_FROM_PARAM, copyPath } from './copyParam';
 import { ReorderHelp } from './ReorderHandle';
 import { RoutineItemCard } from './RoutineItemCard';
-import { ROUTINE_EDITOR_TEXTS } from './routineEditorTexts';
+import { RoutineMoreMenu } from './RoutineMoreMenu';
+import { ROUTINE_EDITOR_TEXTS, ROUTINE_MENU_TEXTS } from './routineEditorTexts';
+import { useRoutineDelete } from './useRoutineDelete';
 
-/** S-06 루틴 생성 `/routines/new`·편집 `/routines/:routineId/edit` (T5 4장). 복제(`?copyFrom`)는 S18 작업 */
+/**
+ * S-06 루틴 생성 `/routines/new`·편집 `/routines/:routineId/edit` (T5 4장).
+ * 복제는 `/routines/new?copyFrom=:id`로 원본 값을 채운 새 루틴 폼이다(T5 7.1절).
+ */
 export function RoutineEditorPage() {
   const { routineId } = useParams();
-  return <RoutineEditor key={routineId ?? 'new'} routineId={routineId} />;
+  const [searchParams] = useSearchParams();
+  const copyFrom =
+    routineId === undefined ? (searchParams.get(COPY_FROM_PARAM) ?? undefined) : undefined;
+  return (
+    <RoutineEditor
+      key={routineId ?? `new:${copyFrom ?? ''}`}
+      routineId={routineId}
+      copyFrom={copyFrom}
+    />
+  );
 }
 
 type LoadState = 'loading' | 'ready' | 'error';
 /** 저장 뒤 떠나는 방식. 정해지면 이동 확인을 끄고 이동한다 */
 type Exit = null | 'back' | 'list';
 
-function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
+function RoutineEditor({
+  routineId,
+  copyFrom,
+}: {
+  routineId: UUID | undefined;
+  /** 복제할 원본 루틴 id. 새 루틴일 때만 */
+  copyFrom: UUID | undefined;
+}) {
   const { routines, exercises } = useRepositories();
   const navigate = useNavigate();
   const onBack = useHeaderBack();
@@ -77,7 +99,10 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
   const items = useWatch({ control, name: 'items' });
   const note = useWatch({ control, name: 'note' });
 
-  const [load, setLoad] = useState<LoadState>(isNew ? 'ready' : 'loading');
+  const sourceId = routineId ?? copyFrom;
+  const [load, setLoad] = useState<LoadState>(sourceId === undefined ? 'ready' : 'loading');
+  /** 저장된 루틴 이름. 삭제 확인 문구에 쓴다 */
+  const [savedName, setSavedName] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [exit, setExit] = useState<Exit>(null);
@@ -89,16 +114,22 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
   const noteId = useId();
 
   // 편집: 루틴과 항목의 운동 정보를 한 번 읽어 폼을 채운다. 없거나 삭제됐으면 목록으로(T5 4.7절).
+  // 복제: 원본 값으로 채우되 이름에 ` (사본)`을 붙이고 항목 id는 비운다. 원본이 없으면 빈 새 루틴(T5 7.1절).
   useEffect(() => {
-    if (routineId === undefined) return;
+    if (sourceId === undefined) return;
     let cancelled = false;
     void (async () => {
       try {
-        const found = await routines.getWithExercises(routineId);
+        const found = await routines.getWithExercises(sourceId);
         if (cancelled) return;
         if (!found) {
-          notify.info(ROUTINE_EDITOR_TEXTS.missingRoutine);
-          void navigate('/routines', { replace: true });
+          if (routineId === undefined) {
+            notify.info(ROUTINE_EDITOR_TEXTS.missingCopySource);
+            void navigate('/routines/new', { replace: true });
+          } else {
+            notify.info(ROUTINE_EDITOR_TEXTS.missingRoutine);
+            void navigate('/routines', { replace: true });
+          }
           return;
         }
         const metas = await Promise.all(
@@ -108,7 +139,17 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
         );
         if (cancelled) return;
         const byId = new Map(metas.filter((e) => e !== undefined).map((e) => [e.id, e]));
-        reset(toRoutineFormValues(found.routine, found.exercises, byId));
+        const values = toRoutineFormValues(found.routine, found.exercises, byId);
+        if (routineId === undefined) {
+          reset({
+            ...values,
+            name: copyRoutineName(values.name),
+            items: values.items.map((item) => ({ ...item, itemId: null })),
+          });
+        } else {
+          reset(values);
+          setSavedName(found.routine.name);
+        }
         setLoad('ready');
       } catch (error) {
         console.error('[routines] 루틴 불러오기 실패', error);
@@ -118,7 +159,7 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
     return () => {
       cancelled = true;
     };
-  }, [routineId, routines, exercises, navigate, reset, attempt]);
+  }, [sourceId, routineId, routines, exercises, navigate, reset, attempt]);
 
   // 다른 곳에서 삭제된 운동을 표시한다(T5 4.7절).
   const { result: exerciseList } = useExerciseList();
@@ -227,7 +268,24 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
 
   const itemsError = formState.errors.items?.root?.message ?? formState.errors.items?.message;
   const nameError = formState.errors.name?.message;
-  const header = <PageHeader title={title} onBack={onBack} />;
+  // 편집 헤더 `[...]`: 복제·삭제(T5 7.1절). 삭제하면 이동 확인 없이 목록으로 replace한다.
+  const { requestDelete, dialog: deleteDialog } = useRoutineDelete(() => setExit('list'));
+  const header = (
+    <PageHeader
+      title={title}
+      onBack={onBack}
+      actions={
+        routineId !== undefined &&
+        load === 'ready' && (
+          <RoutineMoreMenu
+            label={ROUTINE_MENU_TEXTS.headerTrigger}
+            onCopy={() => void navigate(copyPath(routineId))}
+            onDelete={() => void requestDelete({ id: routineId, name: savedName })}
+          />
+        )
+      }
+    />
+  );
 
   if (load !== 'ready') {
     return (
@@ -346,6 +404,7 @@ function RoutineEditor({ routineId }: { routineId: UUID | undefined }) {
       </form>
       <Outlet context={pickerContext} />
       <DiscardChangesDialog blocker={blocker} />
+      {deleteDialog}
     </section>
   );
 }

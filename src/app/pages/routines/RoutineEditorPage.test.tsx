@@ -439,3 +439,113 @@ describe('S-06 예외 처리 (T5 4.7절)', () => {
     expect(nameInput()).toHaveValue('어깨 A');
   });
 });
+
+describe('S-06 복제·삭제 (T5 7.1절, F-RT-03)', () => {
+  const openMenu = async (name = '더보기') => {
+    fireEvent.keyDown(await screen.findByRole('button', { name }), { key: 'Enter' });
+    return screen.findByRole('menu');
+  };
+
+  it('헤더 `복제`는 ?copyFrom으로 원본 값을 채운 새 루틴을 열고, 저장해야 새 루틴이 생긴다', async () => {
+    const { router, db, id } = await setupSaved();
+    await db.weeklyPlans.add({
+      id: '01999a3c-5555-7000-8000-000000000001',
+      createdAt: '2026-09-01T00:00:00.000Z',
+      updatedAt: '2026-09-01T00:00:00.000Z',
+      deletedAt: null,
+      dayOfWeek: 1,
+      routineId: id,
+    });
+    const menu = await openMenu();
+    // 편집 헤더에는 `편집`이 없다
+    expect(within(menu).queryByRole('menuitem', { name: '편집' })).not.toBeInTheDocument();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: '복제' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/routines/new'));
+    expect(router.state.location.search).toBe(`?copyFrom=${id}`);
+    await waitFor(() => expect(nameInput().value).toBe('상체 B (사본)'));
+    expect(itemNames()).toEqual([BENCH, PULLUP, ROW]);
+    expect(screen.getByLabelText('메모 (선택)')).toHaveValue('가슴과 등 위주');
+    // 저장하기 전에는 아무것도 만들지 않는다
+    expect(await db.routines.count()).toBe(1);
+
+    save();
+    await waitFor(async () => expect(await db.routines.count()).toBe(2));
+    const copy = (await db.routines.toArray()).find((r) => r.id !== id)!;
+    expect(copy).toMatchObject({ name: '상체 B (사본)', note: '가슴과 등 위주' });
+    const items = await db.routineExercises.where('routineId').equals(copy.id).sortBy('orderIndex');
+    expect(items.map((i) => [i.exerciseId, i.targetSets, i.targetReps, i.targetWeight])).toEqual([
+      [seedId(BENCH), 4, 8, 60],
+      [seedId(PULLUP), 3, 10, null],
+      [seedId(ROW), 3, 12, 40],
+    ]);
+    // 원본 항목은 그대로이고, 배정은 복사하지 않는다
+    expect(await db.routineExercises.where('routineId').equals(id).count()).toBe(3);
+    expect(await db.weeklyPlans.where('routineId').equals(copy.id).count()).toBe(0);
+  });
+
+  it('50자 이름의 루틴을 복제하면 원래 이름을 잘라 50자 이내 이름이 된다', async () => {
+    const longName = '가나다라마바사아자차'.repeat(5);
+    let id = '';
+    await setup(['/routines'], async ({ routines }) => {
+      id = (await routines.save({ name: longName }, [target(BENCH, 3, 10)])).routine.id;
+    });
+    const trigger = await screen.findByRole('button', { name: `${longName} 더보기` });
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: '복제' }));
+
+    await waitFor(() => expect(nameInput().value).toBe(`${longName.slice(0, 45)} (사본)`));
+    expect(nameInput().value).toHaveLength(50);
+    expect(id).not.toBe('');
+  });
+
+  it('없는 루틴을 복제하려 하면 알리고 빈 새 루틴으로 바꾼다', async () => {
+    render(<AppToaster />);
+    const { router } = await setup(['/routines/new?copyFrom=0192a000-0000-7000-8000-0000000000ff']);
+    expect(await screen.findByText('복제할 루틴이 없어요')).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(router.state.location.pathname).toBe('/routines/new');
+    expect(await screen.findByLabelText('루틴 이름')).toHaveValue('');
+  });
+
+  it('헤더 `삭제`는 배정 요일을 안내하고, 삭제 뒤 실행 취소하면 항목·배정이 함께 되살아난다', async () => {
+    render(<AppToaster />);
+    const { router, db, id } = await setupSaved();
+    for (const [n, dayOfWeek] of [
+      [1, 1],
+      [2, 4],
+    ] as const) {
+      await db.weeklyPlans.add({
+        id: `01999a3c-5555-7000-8000-00000000000${n}`,
+        createdAt: '2026-09-01T00:00:00.000Z',
+        updatedAt: '2026-09-01T00:00:00.000Z',
+        deletedAt: null,
+        dayOfWeek,
+        routineId: id,
+      });
+    }
+    // 저장하지 않은 변경이 있어도 삭제는 이동 확인 없이 목록으로 간다
+    typeInto(nameInput(), '바꾼 이름');
+    fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: '삭제' }));
+
+    const dialog = await screen.findByRole('alertdialog', { name: '루틴을 삭제할까요?' });
+    expect(dialog).toHaveTextContent("'상체 B'와 월, 목 요일 배정이 삭제돼요. 지난 운동 기록은 남아요.");
+    fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/routines'));
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    const toast = (await screen.findByText('루틴을 삭제했어요')).closest('li') as HTMLElement;
+    expect(await db.weeklyPlans.filter((p) => p.deletedAt === null).count()).toBe(0);
+
+    fireEvent.click(within(toast).getByRole('button', { name: '실행 취소' }));
+    await waitFor(async () => expect((await db.routines.get(id))?.deletedAt).toBeNull());
+    expect(
+      await db.routineExercises.filter((i) => i.routineId === id && i.deletedAt === null).count(),
+    ).toBe(3);
+    expect(
+      (await db.weeklyPlans.filter((p) => p.deletedAt === null).toArray()).map((p) => p.dayOfWeek).sort(),
+    ).toEqual([1, 4]);
+    expect(await screen.findByText('매주 월, 목')).toBeInTheDocument();
+  });
+});

@@ -5,7 +5,9 @@ import { DISPLAY_DAY_ORDER, toLocalDate, weekDatesOf, weekStartOf } from '@/doma
 import { RoutineNotFoundError } from '@/domain/errors';
 import { formatDateRange, formatShortDate } from '@/domain/format';
 import type { DayOfWeek, LocalDate, UUID, WeeklyPlan } from '@/domain/types';
+import { judgeWeek, type WeekProgress } from '@/domain/weekStatus';
 import { useRepositories } from '@/state/useRepositories';
+import { useWeekCompletions, type WeekCompletionsResult } from '@/state/useWeekCompletions';
 import { useWeeklyPlan, type RoutineOption } from '@/state/useWeeklyPlan';
 import {
   EmptyState,
@@ -22,13 +24,19 @@ import { PageHeader } from '../../layout/PageHeader';
 import { useOverlay } from '../../navigation/overlayStack';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
 import { AssignSheet } from './AssignSheet';
+import { DayStatusIcon } from './DayStatusIcon';
 import { resolveWeek, shiftWeek, WEEK_PARAM } from './weekParam';
-import { DAY_SHORT_NAMES, WEEKLY_PLAN_TEXTS as T } from './weeklyPlanTexts';
+import {
+  DAY_SHORT_NAMES,
+  DAY_STATUS_LABELS,
+  formatWeekSummary,
+  WEEKLY_PLAN_TEXTS as T,
+} from './weeklyPlanTexts';
 
 /**
  * S-07 주간 계획 `/routines/plan?week=` (T5 5장, F-RT-04).
  * 월요일부터 7일을 보여 주고, 요일을 누르면 배정 시트를 연다. 배정은 매주 같다(T5 5.1절).
- * 완료 현황(F-RT-05, T5 7.2절)은 아직 그리지 않는다.
+ * 완료 요약과 요일 상태(F-RT-05)는 그 주 실제 세션으로 판단한다(T5 7.2절).
  */
 export function WeeklyPlanPage() {
   const onBack = useHeaderBack();
@@ -57,6 +65,7 @@ export function WeeklyPlanPage() {
   };
 
   const dates = weekDatesOf(monday);
+  const completions = useWeekCompletions(monday);
 
   return (
     <section data-screen="S-07" className="flex flex-col">
@@ -108,6 +117,9 @@ export function WeeklyPlanPage() {
               todayDate={todayDate}
               routines={result.routines}
               plans={result.plans}
+              isThisWeek={isThisWeek}
+              completions={completions.result}
+              onRetryCompletions={completions.retry}
               onRoutinesChanged={retry}
             />
           ))}
@@ -127,27 +139,57 @@ interface WeekBoardProps {
   todayDate: LocalDate;
   routines: RoutineOption[];
   plans: WeeklyPlan[];
+  isThisWeek: boolean;
+  completions: WeekCompletionsResult;
+  onRetryCompletions: () => void;
   onRoutinesChanged: () => void;
 }
 
 /** 요일 행 7개와 배정 시트 (T5 5.3·5.4절) */
-function WeekBoard({ dates, todayDate, routines, plans, onRoutinesChanged }: WeekBoardProps) {
+function WeekBoard({
+  dates,
+  todayDate,
+  routines,
+  plans,
+  isThisWeek,
+  completions,
+  onRetryCompletions,
+  onRoutinesChanged,
+}: WeekBoardProps) {
   const navigate = useNavigate();
   const assignment = useAssignment(onRoutinesChanged);
   const { sheetDay } = assignment;
   const names = new Map(routines.map(({ routine }) => [routine.id, routine.name]));
   const planOf = (day: DayOfWeek) => plans.find((p) => p.dayOfWeek === day);
   const sheetPlan = sheetDay === null ? undefined : planOf(sheetDay);
+  // 완료 세션을 읽기 전에는 상태를 그리지 않는다. 읽고 나서 바뀌어 보이지 않게 하려는 것이다.
+  const progress =
+    completions.status === 'ready'
+      ? judgeWeek(
+          dates[0]!,
+          todayDate,
+          plans.map((p) => p.dayOfWeek),
+          completions.dates,
+        )
+      : null;
 
   return (
     <>
-      {plans.length === 0 && <p className="px-4 pb-2 text-sm text-muted-foreground">{T.noPlans}</p>}
+      <WeekSummary
+        hasPlans={plans.length > 0}
+        isThisWeek={isThisWeek}
+        progress={progress}
+        failed={completions.status === 'error'}
+        onRetry={onRetryCompletions}
+      />
       <ul aria-label="요일 목록" className="divide-y border-y">
         {DISPLAY_DAY_ORDER.map((day, index) => {
           const date = dates[index];
           const plan = planOf(day);
           const routineName = plan && names.get(plan.routineId);
           const isToday = date === todayDate;
+          const status = progress?.days[index]?.status;
+          const statusLabel = status && status !== 'rest' ? DAY_STATUS_LABELS[status] : '';
           return (
             <li key={day}>
               <button
@@ -173,7 +215,22 @@ function WeekBoard({ dates, todayDate, routines, plans, onRoutinesChanged }: Wee
                     {T.unassigned}
                   </span>
                 )}
-                {isToday && <span className="shrink-0 text-sm text-primary">{T.today}</span>}
+                {statusLabel && status && (
+                  <span
+                    className={cn(
+                      'flex shrink-0 items-center gap-1 text-sm',
+                      status === 'missed' ? 'text-destructive' : 'text-muted-foreground',
+                      status === 'today' && 'text-primary',
+                    )}
+                  >
+                    <DayStatusIcon status={status} />
+                    {statusLabel}
+                  </span>
+                )}
+                {/* 오늘이 상태 `오늘`이 아니어도(휴식, 완료) 오늘 행임을 글자로 보인다(T5 5.3절 #4) */}
+                {isToday && status !== 'today' && (
+                  <span className="shrink-0 text-sm text-primary">{T.today}</span>
+                )}
                 <ChevronRightIcon
                   aria-hidden="true"
                   className="size-5 shrink-0 text-muted-foreground"
@@ -203,6 +260,37 @@ function WeekBoard({ dates, todayDate, routines, plans, onRoutinesChanged }: Wee
         }}
       />
     </>
+  );
+}
+
+interface WeekSummaryProps {
+  hasPlans: boolean;
+  isThisWeek: boolean;
+  progress: WeekProgress | null;
+  failed: boolean;
+  onRetry: () => void;
+}
+
+/** 완료 요약 `이번 주  2/4 완료` (T5 5.3절 #3, 7.2절). 배정이 없으면 배정 안내를 대신 보인다 */
+function WeekSummary({ hasPlans, isThisWeek, progress, failed, onRetry }: WeekSummaryProps) {
+  if (!hasPlans) return <p className="px-4 pb-2 text-sm text-muted-foreground">{T.noPlans}</p>;
+  if (failed) {
+    return (
+      <div className="flex items-center gap-2 px-4 pb-2 text-sm text-muted-foreground">
+        <span>{T.completionsFailed}</span>
+        <Button type="button" variant="ghost" size="sm" onClick={onRetry}>
+          {RETRY_LABEL}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <p className="flex h-7 items-center gap-3 px-4 pb-2 text-sm">
+      <span className="text-muted-foreground">{isThisWeek ? T.thisWeek : T.otherWeek}</span>
+      {progress && (
+        <span className="font-semibold tabular-nums">{formatWeekSummary(progress)}</span>
+      )}
+    </p>
   );
 }
 

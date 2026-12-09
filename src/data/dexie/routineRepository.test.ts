@@ -322,4 +322,81 @@ describe('DexieRoutineRepository (T1 2.2·2.3절, T5 4.5~4.7절)', () => {
       );
     });
   });
+
+  describe('restore (T5 7.1절)', () => {
+    const plan = (dayOfWeek: WeeklyPlan['dayOfWeek'], routineId: UUID, n: number): WeeklyPlan => ({
+      id: `01999a3c-3333-7000-8000-${String(n).padStart(12, '0')}`,
+      createdAt: SEED_AT,
+      updatedAt: SEED_AT,
+      deletedAt: null,
+      dayOfWeek,
+      routineId,
+    });
+
+    it('삭제 후 실행 취소하면 RoutineExercise와 WeeklyPlan이 함께 되살아난다', async () => {
+      const saved = await repo.save({ name: '상체 A' }, [bench(), pullup()]);
+      await db.weeklyPlans.bulkAdd([plan(1, saved.routine.id, 1), plan(4, saved.routine.id, 2)]);
+      // 편집 때 이미 빠진 항목은 되살리지 않는다.
+      clock.advance(1000);
+      await repo.save({ id: saved.routine.id, name: '상체 A' }, [
+        { ...bench(), id: saved.exercises[0]!.id },
+      ]);
+      clock.set(LATER);
+      const deleted = await repo.remove(saved.routine.id);
+
+      const restored = await repo.restore(saved.routine.id, deleted.deletedAt!);
+
+      expect(restored.deletedAt).toBeNull();
+      expect((await repo.list()).map((r) => r.id)).toEqual([saved.routine.id]);
+      const detail = await repo.getWithExercises(saved.routine.id);
+      expect(detail?.exercises.map((i) => i.exerciseId)).toEqual([BENCH_ID]);
+      const plans = await db.weeklyPlans.where('routineId').equals(saved.routine.id).toArray();
+      expect(plans.map((p) => [p.dayOfWeek, p.deletedAt])).toEqual([
+        [1, null],
+        [4, null],
+      ]);
+    });
+
+    it('그 사이 같은 요일에 다른 배정이 생겼으면 그 요일은 되살리지 않는다', async () => {
+      const saved = await repo.save({ name: 'A' }, [bench()]);
+      const other = await repo.save({ name: 'B' }, [pullup()]);
+      await db.weeklyPlans.bulkAdd([plan(1, saved.routine.id, 1), plan(4, saved.routine.id, 2)]);
+      clock.set(LATER);
+      const deleted = await repo.remove(saved.routine.id);
+      await db.weeklyPlans.add(plan(4, other.routine.id, 3));
+
+      await repo.restore(saved.routine.id, deleted.deletedAt!);
+
+      const alive = (await db.weeklyPlans.toArray()).filter((p) => p.deletedAt === null);
+      expect(alive.map((p) => [p.dayOfWeek, p.routineId]).sort()).toEqual(
+        [
+          [1, saved.routine.id],
+          [4, other.routine.id],
+        ].sort(),
+      );
+    });
+
+    it('그 사이 삭제된 운동의 항목은 되살리지 않는다', async () => {
+      const saved = await repo.save({ name: 'A' }, [bench(), pullup()]);
+      const deleted = await repo.remove(saved.routine.id);
+      await db.exercises.update(PULLUP_ID, { deletedAt: LATER });
+
+      await repo.restore(saved.routine.id, deleted.deletedAt!);
+
+      const detail = await repo.getWithExercises(saved.routine.id);
+      expect(detail?.exercises.map((i) => i.exerciseId)).toEqual([BENCH_ID]);
+    });
+
+    it('살아 있는 루틴은 그대로, deletedAt이 다르거나 없는 루틴은 RoutineNotFoundError', async () => {
+      const saved = await repo.save({ name: 'A' }, [bench()]);
+      expect(await repo.restore(saved.routine.id, LATER)).toEqual(saved.routine);
+      await repo.remove(saved.routine.id);
+      await expect(repo.restore(saved.routine.id, LATER)).rejects.toBeInstanceOf(
+        RoutineNotFoundError,
+      );
+      await expect(
+        repo.restore('0192a000-0000-7000-8000-0000000000ff', LATER),
+      ).rejects.toBeInstanceOf(RoutineNotFoundError);
+    });
+  });
 });
