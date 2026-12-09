@@ -54,4 +54,4 @@
 
 ## 5. 남은 일
 
-- AC-BM-01-1의 S-14 목록 표시, AC-BM-02-3, AC-BM-04-7(S-14 행 메뉴 삭제), AC-BM-03-7은 S-14 화면이 생긴 뒤 확인한다. S-14는 `useBodyMeasurementDelete`를 그대로 쓰면 된다.
+- AC-BM-01-1의 S-14 목록 표시, AC-BM-02-3, AC-BM-04-7(S-14 행 메뉴 삭제), AC-BM-03-7은 FP-78에서 확인했다([S-14 개발 명세](./body-trend-screen.md) 4장).

@@ -32,4 +32,39 @@ export const BODY_TEXTS = {
   restoreConflict: '같은 날짜에 새 기록이 있어 되돌릴 수 없어요',
   undoFailed: '되돌리지 못했어요',
   deletedRecord: '삭제된 기록이에요',
+  // S-14 (T8 5.1절)
+  screenTitle: '체성분',
+  add: '측정 추가',
+  rangeFilter: '기간',
+  metricTabs: '지표',
+  emptyTitle: '측정 기록이 없어요',
+  emptyDescription: '체중만 입력해도 그래프가 그려져요',
+  rangeEmpty: '이 기간에 측정 기록이 없어요',
+  showAllRange: '전체 기간 보기',
+  metricEmpty: (label: string) => `이 기간에 ${label} 기록이 없어요`,
+  change: (period: string) => `${period} 변화`,
+  decrease: '감소',
+  increase: '증가',
+  noChange: '변화 없음',
+  measuredCount: (count: number) => `측정 ${count}회`,
+  records: (count: number) => `측정 기록 ${count}건`,
+  recordList: '측정 기록 목록',
+  rowMenu: (date: string) => `${date} 기록 메뉴`,
+  edit: '수정',
+  delete: '삭제',
+  legend: '계열 보이기',
+  noRecord: '(기록 없음)',
+} as const;
+
+export const BODY_RANGE_LABELS = {
+  '1m': '1개월',
+  '3m': '3개월',
+  '1y': '1년',
+  all: '전체',
+} as const;
+
+export const BODY_METRIC_LABELS = {
+  weight: '체중',
+  composition: '골격근/지방',
+  fatPercent: '체지방률',
 } as const;
