@@ -6,7 +6,7 @@ import { useOwnScreen, type ScreenMatch } from './screenHandle';
  * 앱 안 이동 기록이 있는지. 브라우저 라우터는 history.state.idx(0부터)를 쓰고,
  * 그 값이 없으면(메모리 라우터) 첫 위치의 key가 'default'인 점으로 판단한다.
  */
-function hasAppHistory(location: Location): boolean {
+export function hasAppHistory(location: Location): boolean {
   const idx = (window.history.state as { idx?: unknown } | null)?.idx;
   if (typeof idx === 'number') return idx > 0;
   return location.key !== 'default';
