@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import validV1 from '@/domain/backup/__fixtures__/valid-v1.json';
 import { createMemoryPrefs } from '@/domain/platform/localPrefs';
+import type { Settings } from '@/domain/types';
 import { createFakePlatform } from '@/platform/fake';
+import { useRestTimerStore } from '@/state/restTimerStore';
 import { createTestDbEnv, type TestDbEnv } from '@/test/db';
 import type { BootEvent } from './bootstrap';
 import { createAppRuntime } from './runtime';
@@ -43,5 +46,58 @@ describe('createAppRuntime', () => {
 
     expect(events.at(-1)).toEqual({ type: 'ready', warnings: ['SEED_FAILED'] });
     expect(await db.exercises.count()).toBe(0);
+  });
+
+  describe('applyImport (T9 3.6·3.7절)', () => {
+    const SESSION_ID = validV1.data.workoutSessions[0]!.id;
+
+    /** 진행 중 세션이 있고 휴식 타이머 종료 시각이 이미 지난 파일 */
+    function inProgressFile(): Blob {
+      const file = structuredClone(validV1);
+      Object.assign(file.data.workoutSessions[0]!, {
+        status: 'IN_PROGRESS',
+        endedAt: null,
+        restTimerEndsAt: '2026-09-21T10:15:00.000Z',
+      });
+      return new Blob([JSON.stringify(file)]);
+    }
+
+    afterEach(() => {
+      useRestTimerStore.getState().reset();
+    });
+
+    it('AC-IO02-18: 커밋 뒤 휴식 타이머 상태를 초기화하고 Settings를 다시 알리며, 지난 restTimerEndsAt을 지운다', async () => {
+      const db = env.open();
+      const onSettings = vi.fn<(settings: Settings) => void>();
+      const runtime = createAppRuntime(createFakePlatform(), {
+        db,
+        prefs: createMemoryPrefs(),
+        onSettings,
+      });
+      useRestTimerStore.getState().openSheet();
+
+      await runtime.applyImport(await runtime.prepareImport(inProgressFile()));
+
+      expect(useRestTimerStore.getState().sheetOpen).toBe(false);
+      expect(onSettings).toHaveBeenCalledWith(validV1.data.settings[0]);
+      const session = await db.workoutSessions.get(SESSION_ID);
+      expect(session).toMatchObject({ status: 'IN_PROGRESS', restTimerEndsAt: null });
+      // 홈 이어하기 배너가 읽는 조회
+      expect((await runtime.repositories.sessions.getInProgress())?.session.id).toBe(SESSION_ID);
+    });
+
+    it('쓰기에 실패하면 Zustand 상태를 그대로 둔다', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const db = env.open();
+      const runtime = createAppRuntime(createFakePlatform(), { db, prefs: createMemoryPrefs() });
+      const backup = await runtime.prepareImport(inProgressFile());
+      useRestTimerStore.getState().openSheet();
+      vi.spyOn(db.workoutSets, 'bulkAdd').mockRejectedValue(new Error('쓰기 실패'));
+
+      await expect(runtime.applyImport(backup)).rejects.toMatchObject({ code: 'WRITE_FAILED' });
+
+      expect(useRestTimerStore.getState().sheetOpen).toBe(true);
+      expect(await db.workoutSessions.count()).toBe(0);
+    });
   });
 });
