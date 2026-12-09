@@ -1,4 +1,4 @@
-import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FitnessDb } from '@/data/dexie/db';
 import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
@@ -12,9 +12,6 @@ import { createTestClock, TEST_NOW } from '@/test/clock';
 import { createTestDb } from '@/test/db';
 import { AppToaster, notify } from '@/ui/components/common';
 import { createTestRepositories, renderAt, resetViewport, setViewportWidth } from '../../testUtils';
-
-vi.setConfig({ testTimeout: 20_000 });
-configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   act(() => notify.dismiss());
