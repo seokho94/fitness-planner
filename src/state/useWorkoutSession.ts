@@ -1,13 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useState } from 'react';
 import type { PreviousRecord } from '@/data/repositories/setRepository';
-import type { Exercise, UUID, WorkoutSession, WorkoutSet } from '@/domain/types';
+import type { Exercise, RoutineExercise, UUID, WorkoutSession, WorkoutSet } from '@/domain/types';
 import { useRepositories } from './useRepositories';
 
 /** S-08 운동 블록: 운동 하나와 그 세트 (T6 1.2절) */
 export interface ExerciseBlock {
   exercise: Exercise;
   exerciseOrder: number;
+  /** 루틴 항목의 휴식 시간. 빈 세션·루틴에 없는 운동이면 `null`(기본 휴식 시간을 쓴다, T6 4.4.5절) */
+  restSec: number | null;
   /** `setOrder` 오름차순 */
   sets: WorkoutSet[];
 }
@@ -50,7 +52,7 @@ export function useWorkoutSession(): { result: WorkoutSessionResult; retry: () =
           status: 'ready',
           session,
           routineName: routine?.routine.name ?? null,
-          blocks: toBlocks(sets, exercises),
+          blocks: toBlocks(sets, exercises, routine?.exercises ?? []),
         };
       } catch (error) {
         console.error('[workout] 진행 중 세션 조회 실패', error);
@@ -65,8 +67,13 @@ export function useWorkoutSession(): { result: WorkoutSessionResult; retry: () =
 }
 
 /** 세트를 `exerciseOrder`로 묶는다. 운동 레코드가 없는 블록(데이터 손상)은 그리지 않는다. */
-function toBlocks(sets: readonly WorkoutSet[], exercises: readonly Exercise[]): ExerciseBlock[] {
+function toBlocks(
+  sets: readonly WorkoutSet[],
+  exercises: readonly Exercise[],
+  routineItems: readonly RoutineExercise[],
+): ExerciseBlock[] {
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+  const restById = new Map(routineItems.map((item) => [item.exerciseId, item.restSec]));
   const blocks: ExerciseBlock[] = [];
   for (const set of sets) {
     const last = blocks.at(-1);
@@ -75,7 +82,9 @@ function toBlocks(sets: readonly WorkoutSet[], exercises: readonly Exercise[]): 
       continue;
     }
     const exercise = byId.get(set.exerciseId);
-    if (exercise) blocks.push({ exercise, exerciseOrder: set.exerciseOrder, sets: [set] });
+    if (!exercise) continue;
+    const restSec = restById.get(exercise.id) ?? null;
+    blocks.push({ exercise, exerciseOrder: set.exerciseOrder, restSec, sets: [set] });
   }
   return blocks;
 }

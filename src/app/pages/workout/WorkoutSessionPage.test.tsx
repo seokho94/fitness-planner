@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FitnessDb } from '@/data/dexie/db';
 import { DexieSessionRepository } from '@/data/dexie/sessionRepository';
@@ -8,6 +8,7 @@ import type { SetRepository } from '@/data/repositories/setRepository';
 import { seedExercises } from '@/data/seed/exerciseSeed';
 import type { WorkoutSet } from '@/domain/types';
 import type { AppRepositories } from '@/state/repositoriesContext';
+import { useRestTimerStore } from '@/state/restTimerStore';
 import { createTestClock, TEST_NOW } from '@/test/clock';
 import { createTestDb } from '@/test/db';
 import { AppToaster, notify } from '@/ui/components/common';
@@ -15,6 +16,10 @@ import { createTestRepositories, renderAt, resetViewport, setViewportWidth } fro
 
 afterEach(() => {
   act(() => notify.dismiss());
+  // 휴식 타이머 표시 상태(Zustand)는 테스트 사이에 남는다. 화면을 내린 뒤 지운다.
+  cleanup();
+  vi.useRealTimers();
+  useRestTimerStore.getState().reset();
   vi.restoreAllMocks();
   resetViewport();
 });
@@ -89,8 +94,11 @@ async function startWith(repos: AppRepositories, ...names: string[]) {
 const spin = (label: string) => screen.getByRole('spinbutton', { name: label }) as HTMLInputElement;
 const findSpin = async (label: string) =>
   (await screen.findByRole('spinbutton', { name: label })) as HTMLInputElement;
-const check = (label: string) => screen.getByRole('checkbox', { name: `${label} 완료` });
-const finishButton = () => screen.getByRole('button', { name: '종료' });
+/** 세트를 완료하면 휴식 시트(S-09)가 열려 뒤 화면이 aria-hidden이 되므로 숨은 요소도 찾는다 */
+const check = (label: string) =>
+  screen.getByRole('checkbox', { name: `${label} 완료`, hidden: true });
+/** 휴식 시트가 열리면 헤더가 aria-hidden이 되어 접근성 이름이 비므로 글자로 찾는다 */
+const finishButton = () => screen.getByText('종료', { selector: 'button' });
 
 /** 직접 입력: 포커스 → 값 → blur */
 function typeInto(input: HTMLInputElement, value: string) {
@@ -310,6 +318,8 @@ describe('F-WS-03 세트 기록 (T6 4.3.5절)', () => {
   ])(
     '$name 세트를 완료하면 즉시 저장되고 휴식 종료 예정 시각이 +90초다',
     async ({ name, inputs, expected }) => {
+      // 화면의 휴식 타이머도 같은 시각을 보게 한다. 아니면 지난 종료 예정 시각으로 보고 바로 정리한다.
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(TEST_NOW) });
       const clock = createTestClock();
       const { repositories } = await setup({
         repositories: (db) => ({
