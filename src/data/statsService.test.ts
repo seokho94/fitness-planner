@@ -59,6 +59,17 @@ describe('Repository 조회 메서드', () => {
     expect(await sessions.getFirstCompletedStartedAt()).toBeNull();
   });
 
+  it('listRecentCompleted: 진행 중·삭제된 세션은 빼고 startedAt 내림차순으로 limit개', async () => {
+    await db.workoutSessions.add(
+      statsSession('deleted', {
+        startedAt: '2026-09-30T20:00:00.000Z',
+        deletedAt: '2026-10-01T00:00:00.000Z',
+      }),
+    );
+    expect((await sessions.listRecentCompleted(2)).map((s) => s.id)).toEqual([SES.B, SES.A]);
+    expect((await sessions.listRecentCompleted(10)).map((s) => s.id)).toEqual([SES.B, SES.A, SES.P]);
+  });
+
   it('listByIds: 없는 id는 빠지고 중복은 한 번', async () => {
     const found = await sessions.listByIds([SES.A, SES.A, 'missing', SES.C]);
     expect(found.map((s) => s.id).sort()).toEqual([SES.A, SES.C].sort());
@@ -140,5 +151,20 @@ describe('StatsService', () => {
     expect(points[0]!.localDate).toBe('2026-09-30');
     expect(points[0]!.value).toBeCloseTo(116.6667, 4);
     expect(points[0]!.basisSet?.id).toBe(S.b1!.id);
+  });
+});
+
+describe('recentSessionWeeks (T7 4.1.3절)', () => {
+  it('한도 안이면 전부 읽고 더 없음', async () => {
+    const page = await service.recentSessionWeeks(30);
+    expect(page.hasMore).toBe(false);
+    expect(page.weeks.map((w) => w.items.map((i) => i.session.id))).toEqual([[SES.B, SES.A], [SES.P]]);
+  });
+
+  it('한도에서 끊긴 주는 끝까지 읽고, 이전 주가 남아 있으면 더 있음', async () => {
+    const page = await service.recentSessionWeeks(1);
+    expect(page.weeks.map((w) => w.items.map((i) => i.session.id))).toEqual([[SES.B, SES.A]]);
+    expect(page.weeks[0]!.sessionCount).toBe(2);
+    expect(page.hasMore).toBe(true);
   });
 });

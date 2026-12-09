@@ -20,6 +20,7 @@ import {
   type StatsRange,
   type TrendPoint,
 } from '../domain/stats';
+import { parseLocalDate, sessionLocalDate, weekStartOf } from '../domain/date';
 import type { Exercise, UUID, WorkoutSession, WorkoutSet } from '../domain/types';
 import type { ExerciseRepository } from './repositories/exerciseRepository';
 import type { SessionRepository, StartedAtRange } from './repositories/sessionRepository';
@@ -27,7 +28,10 @@ import type { SetRepository } from './repositories/setRepository';
 
 export interface StatsRepositories {
   exercises: Pick<ExerciseRepository, 'getById'>;
-  sessions: Pick<SessionRepository, 'listCompleted' | 'getFirstCompletedStartedAt' | 'listByIds'>;
+  sessions: Pick<
+    SessionRepository,
+    'listCompleted' | 'getFirstCompletedStartedAt' | 'listByIds' | 'listRecentCompleted'
+  >;
   sets: Pick<SetRepository, 'listBySessions' | 'listCompletedByExercise'>;
 }
 
@@ -45,6 +49,13 @@ export interface PeriodStats {
   exercises: ReadonlyMap<UUID, Exercise>;
   /** 화면이 운동 하나의 추이를 더 계산할 때 쓰는 세트 */
   sets: WorkoutSet[];
+}
+
+export interface SessionWeekPage {
+  /** 읽은 세션의 주별 묶음 (S-11 목록) */
+  weeks: SessionWeekGroup[];
+  /** 마지막 주보다 이전에 집계 대상 세션이 더 있다 */
+  hasMore: boolean;
 }
 
 export interface ExerciseStats {
@@ -102,6 +113,29 @@ export class StatsService {
     const sets = await this.repos.sets.listBySessions(sessions.map((s) => s.id));
     const exercises = await loadExercises(this.repos.exercises, sets);
     return groupSessionsByWeek(sessions, sets, exercises);
+  }
+
+  /**
+   * S-11 목록의 앞쪽 묶음 (T7 4.1.3절). 최근 세션을 `limit`개 읽고, 마지막 세션이 속한 주의 남은 세션도
+   * 끝까지 읽어 주 머리글의 세션 수·볼륨이 잘리지 않게 한다.
+   */
+  async recentSessionWeeks(limit: number): Promise<SessionWeekPage> {
+    const { sessions: repo } = this.repos;
+    const recent = await repo.listRecentCompleted(limit + 1);
+    let sessions = recent.slice(0, limit);
+    let hasMore = false;
+    const last = sessions.at(-1);
+    if (recent.length > limit && last) {
+      const from = parseLocalDate(weekStartOf(sessionLocalDate(last))).toISOString();
+      const rest = await repo.listCompleted({ from, to: last.startedAt });
+      const seen = new Set(sessions.map((s) => s.id));
+      sessions = [...sessions, ...rest.filter((s) => !seen.has(s.id))];
+      const first = await repo.getFirstCompletedStartedAt();
+      hasMore = first !== null && first < from;
+    }
+    const sets = await this.repos.sets.listBySessions(sessions.map((s) => s.id));
+    const exercises = await loadExercises(this.repos.exercises, sets);
+    return { weeks: groupSessionsByWeek(sessions, sets, exercises), hasMore };
   }
 
   /** S-03 운동별 히스토리 (T7 4.2절). 기록 목록은 기간과 무관하게 전체다 */
