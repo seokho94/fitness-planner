@@ -603,6 +603,107 @@ describe('F-WS-03 세트 기록 (T6 4.3.5절)', () => {
   });
 });
 
+describe('F-WS-04 RPE 기록 (T6 5.1절)', () => {
+  /** 세트 메뉴에서 RPE 입력 줄을 연다 */
+  async function openRpe(label: string) {
+    const [name, number] = label.split(/ (\d+)세트$/);
+    fireEvent.click(await screen.findByRole('button', { name: `${name} ${number} 세트 메뉴` }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'RPE 입력' }));
+    return findSpin(`${label} RPE`);
+  }
+
+  /** 완료한 벤치프레스 1세트(60kg×10)가 있는 세션. 휴식 시트가 열리지 않게 화면 밖에서 완료한다 */
+  async function startCompleted(repos: AppRepositories) {
+    await startWith(repos, BENCH);
+    const [set] = await liveSets(repos);
+    await repos.sets.complete(set!.id, { weight: 60, reps: 10 });
+    await repos.sessions.setRestTimer(set!.sessionId, null);
+  }
+
+  it('RPE 입력 줄은 기본으로 접혀 있고, 메뉴에서 열면 입력칸에 포커스가 간다', async () => {
+    await setup({ before: startCompleted });
+    await findSpin(`${BENCH} 1세트 중량`);
+    expect(screen.queryByRole('spinbutton', { name: `${BENCH} 1세트 RPE` })).not.toBeInTheDocument();
+
+    const rpe = await openRpe(`${BENCH} 1세트`);
+
+    await waitFor(() => expect(rpe).toHaveFocus());
+  });
+
+  it('완료한 세트에 RPE 8.5를 입력하면 저장되고 새로고침해도 행에 "RPE 8.5"가 보인다', async () => {
+    const { repositories, unmount } = await setup({ before: startCompleted });
+
+    typeInto(await openRpe(`${BENCH} 1세트`), '8.5');
+
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.rpe).toBe(8.5));
+    expect((await liveSets(repositories))[0]).toMatchObject({ isCompleted: true, weight: 60 });
+
+    unmount();
+    renderAt(['/workout'], { repositories });
+
+    const row = await screen.findByRole('listitem', { name: `${BENCH} 1세트` });
+    expect(await within(row).findByText('RPE 8.5')).toBeInTheDocument();
+    expect(check(`${BENCH} 1세트`)).toHaveAttribute('aria-checked', 'true');
+    expect(await openRpe(`${BENCH} 1세트`)).toHaveValue('8.5');
+  });
+
+  it('미완료 세트에 RPE를 입력해도 완료되지 않는다', async () => {
+    const { repositories } = await setup({
+      before: async (repos) => void (await startWith(repos, BENCH)),
+    });
+
+    typeInto(await openRpe(`${BENCH} 1세트`), '7');
+
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.rpe).toBe(7));
+    expect((await liveSets(repositories))[0]?.isCompleted).toBe(false);
+  });
+
+  it.each([
+    ['11', 10],
+    ['3', 6],
+    ['8.3', 8.5],
+  ])('범위·단위 밖 값 %s는 그대로 저장되지 않고 스테퍼가 %s로 맞춘다', async (typed, saved) => {
+    const { repositories } = await setup({ before: startCompleted });
+    const rpe = await openRpe(`${BENCH} 1세트`);
+
+    typeInto(rpe, typed);
+
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.rpe).toBe(saved));
+    await waitFor(() => expect(rpe).toHaveValue(String(saved)));
+  });
+
+  it('스테퍼 +는 0.5씩 늘려 저장한다', async () => {
+    const { repositories } = await setup({
+      before: async (repos) => {
+        await startCompleted(repos);
+        const [set] = await liveSets(repos);
+        await repos.sets.update(set!.id, { rpe: 8.5 });
+      },
+    });
+    await openRpe(`${BENCH} 1세트`);
+
+    fireEvent.click(screen.getByRole('button', { name: `${BENCH} 1세트 RPE 0.5 늘리기` }));
+
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.rpe).toBe(9));
+  });
+
+  it('RPE 칸을 비우면 null로 저장한다', async () => {
+    const { repositories } = await setup({
+      before: async (repos) => {
+        await startCompleted(repos);
+        const [set] = await liveSets(repos);
+        await repos.sets.update(set!.id, { rpe: 9 });
+      },
+    });
+    const rpe = await openRpe(`${BENCH} 1세트`);
+    await waitFor(() => expect(rpe).toHaveValue('9'));
+
+    typeInto(rpe, '');
+
+    await waitFor(async () => expect((await liveSets(repositories))[0]?.rpe).toBeNull());
+  });
+});
+
 describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
   /** 로컬 시각. 테스트 TZ는 Asia/Seoul */
   const local = (month: number, day: number, hour = 19) => new Date(2026, month - 1, day, hour);

@@ -128,6 +128,20 @@ describe('DexieSetRepository (T1 2.6·3.3·4.1·4.4절, T6 4.3~4.5절)', () => {
       expect(await db.workoutSets.get(first[0]!.id)).toEqual(first[0]);
     });
 
+    it('RPE는 6~10 사이 0.5 단위만 저장하고 완료 여부는 바꾸지 않는다 (T6 5.1절)', async () => {
+      const { first } = await startWith(BENCH_ID);
+      const done = await repo.complete(first[0]!.id, { weight: 60, reps: 10 });
+
+      for (const rpe of [5.5, 10.5, 8.3]) {
+        await expect(repo.update(done.id, { rpe })).rejects.toBeInstanceOf(SetValidationError);
+      }
+      expect((await db.workoutSets.get(done.id))?.rpe).toBeNull();
+
+      const updated = await repo.update(done.id, { rpe: 8.5 });
+      expect(updated).toMatchObject({ rpe: 8.5, isCompleted: true, completedAt: done.completedAt });
+      expect((await repo.update(done.id, { rpe: null })).rpe).toBeNull();
+    });
+
     it('완료한 세트의 필수 값을 비우면 거부하고 completedAt은 바꾸지 않는다 (T6 4.3.2절)', async () => {
       const { first } = await startWith(BENCH_ID);
       const done = await repo.complete(first[0]!.id, { weight: 60, reps: 10 });

@@ -83,6 +83,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 | 세션 | 세트 시간은 두 칸이 아니라 `mm:ss` 한 칸 `DurationInput`. 세트 삭제는 밀기 대신 메뉴 | workout-session-screen |
 | 세션 | 지난 열을 `60 kg × 10`으로 쓴다(T6 예시는 `60 x 10`) | workout-previous-record |
 | 휴식 타이머 | 종료 화면은 띄운 뒤 5초에 닫힌다. 다른 화면에서 0초가 될 때의 소리·토스트는 없다 | rest-timer |
+| 세션 | RPE 줄(F-WS-04, T6 5.1절)은 길게 누르기 대신 세트 번호 메뉴 `RPE 입력`으로 연다. S-09에 `-15초`·`+15초`(F-WS-07)를 넣었다 | rpe-rest-adjust |
 | 세션 복구 | 앱 복귀 때 복구 흐름을 다시 돌리지 않는다(휴식 끝 안내와 겹침). 홈 탭 점 배지는 장식 | workout-session-recovery |
 | 세션 요약 | 기존 `sessionSummary()`를 다시 쓰고, 집계 대상 세트가 없는 운동은 운동별 줄에서 뺀다 | workout-session-end-summary |
 | 통계 | 운동 선택은 네이티브 `select`. 불러오기 실패는 카드별이 아니라 화면 하나로 보인다 | stats-screen |
