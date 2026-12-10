@@ -170,7 +170,7 @@ export function ImportBackup({ onExported }: { onExported: () => void }) {
     <>
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         className="w-full"
         disabled={step.kind !== 'idle'}
         onClick={() => void start()}

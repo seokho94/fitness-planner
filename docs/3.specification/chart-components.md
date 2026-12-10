@@ -57,3 +57,9 @@
 - `표로 보기`(같은 데이터 표)와 모바일 탭 고정 툴팁 동작은 각 화면(S-03, S-13) 작업에서 붙인다.
 - shadcn/ui `Chart`(`ChartContainer`) 컴포넌트는 아직 생성되지 않아 같은 역할을 `ChartFrame`이 맡는다. 다계열 차트(S-15 체성분)에서 범례가 필요해지면 shadcn `Chart`를 추가하고 `ChartFrame`과 합친다.
 - 이 작업 환경에는 의존성이 설치되어 있지 않아(`node_modules` 없음, 설치 명령 불가) 테스트·타입 검사·lint를 직접 돌려 보지 못했다. 처음 설치한 환경에서 `npm test`, `npm run lint`, `npm run build`로 확인한다.
+
+## UI 개선 (FP-105)
+
+- 툴팁 상자를 테두리 대신 `shadow-float`와 반경 12px로 바꿨다(다크 모드는 테두리 유지).
+- 볼륨 축 눈금을 `formatInteger`로 바꿨다. `formatCompact`는 남겨 둔다.
+- 대비: 차트 계열 색(`chart-1~5`, `chart-weight/muscle/fat`)과 부위 색 13개는 `src/styles/tokens.test.ts`가 라이트·다크 모두에서 `card` 면 대비 3:1 이상을 검증한다. 이번 작업에서 색 값은 바꾸지 않았다.

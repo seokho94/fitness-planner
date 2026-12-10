@@ -113,7 +113,7 @@ export function BarTrendChart(props: BarTrendChartProps) {
           stroke={CHART_COLORS.grid}
         />
         <YAxis
-          width={44}
+          width={52}
           tickCount={4}
           allowDecimals={spec.allowDecimals}
           domain={[0, 'auto']}

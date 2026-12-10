@@ -10,6 +10,9 @@ import type { MuscleDatum } from './types';
 
 /** 부위 1개당 높이 (T7 7.2절) */
 const ROW_HEIGHT = 32;
+/** 축 글자 12px 기준 한 글자 폭과 여백. 이름이 긴 부위도 잘리지 않게 Y축 폭을 이름 길이에 맞춘다 */
+const LABEL_CHAR_WIDTH = 13;
+const LABEL_PADDING = 16;
 
 type MusclePoint = MuscleDatum & { label: string };
 
@@ -46,6 +49,7 @@ export function MuscleSetsChart({
     peak: `최다 ${peak.label} ${formatMuscleSets(peak)}`,
   });
   const height = points.length * ROW_HEIGHT;
+  const labelWidth = Math.max(...points.map((p) => p.label.length)) * LABEL_CHAR_WIDTH + LABEL_PADDING;
 
   return (
     <ChartFrame
@@ -67,7 +71,7 @@ export function MuscleSetsChart({
         <YAxis
           type="category"
           dataKey="label"
-          width={64}
+          width={labelWidth}
           tickLine={false}
           axisLine={false}
           tick={AXIS_TICK}
