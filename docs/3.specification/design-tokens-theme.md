@@ -57,3 +57,7 @@
 - **Platform `systemUi` 연결**: `SystemUiPort`가 아직 없어 `themeController`는 웹 `setStatusBarStyle`을 기본으로 쓴다. Platform 작업에서 `createThemeController({ setStatusBarStyle: platform.systemUi.setStatusBarStyle })`로 바꾼다. 웹 구현은 `src/platform/web/systemUi.ts`의 함수를 그대로 쓴다.
 - ~~**차트 색 lint 규칙(T9 5.5.6절)**~~: FP-72에서 추가했다([공통 차트 컴포넌트](chart-components.md) 3장).
 - 이 작업 환경에는 의존성이 설치되어 있지 않아(`node_modules` 없음, 설치 명령 불가) 테스트·빌드를 직접 돌려 보지 못했다. 처음 설치한 환경에서 `npm test`, `npm run build`로 확인한다.
+
+## 변경 이력
+
+- 2026-12-10 FP-99: 색·반경·그림자·글꼴 토큰 값을 [ui-tokens-v2.md](ui-tokens-v2.md)로 바꿨다. 이 문서의 값 표는 이전 값이고, 현재 값은 `globals.css`와 새 문서를 따른다. Pretendard self-host도 적용됐다(5절 "남은 일"의 글꼴 항목 해소).
