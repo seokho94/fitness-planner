@@ -8,7 +8,12 @@ import {
 import { exportCsv } from '@/data/csvExportService';
 import { readDeviceDataSummary } from '@/data/deviceDataSummary';
 import { createDb, type FitnessDb } from '@/data/dexie/db';
-import { applyImport, prepareImport, type ImportMode } from '@/data/importService';
+import {
+  applyImport,
+  prepareImport,
+  type ImportMode,
+  type ImportResult,
+} from '@/data/importService';
 import { ensureSeed } from '@/data/dexie/ensureSeed';
 import { DexieBodyMeasurementRepository } from '@/data/dexie/bodyMeasurementRepository';
 import { DexieExerciseRepository } from '@/data/dexie/exerciseRepository';
@@ -59,7 +64,7 @@ export interface AppRuntime {
    * Settings를 다시 읽고 진행 중 세션을 복구한다. 쓰기에 실패하면 ImportError를 던지고 아무것도 바꾸지 않는다.
    * 화면 이동과 토스트는 `finishImport`가 맡는다.
    */
-  applyImport: (backup: ValidatedBackup, mode?: ImportMode) => Promise<void>;
+  applyImport: (backup: ValidatedBackup, mode?: ImportMode) => Promise<ImportResult>;
   /** S-16 화면이 DataManagementContext로 받는 기능 (T9 5장) */
   dataManagement: DataManagement;
 }
@@ -137,7 +142,7 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
     emergencyExport: () => emergencyExport({ dbName: db.name, ...emergencyDb, ...exportDeps }),
     prepareImport,
     async applyImport(backup, mode = 'overwrite') {
-      await applyImport(db, backup, mode);
+      const result = await applyImport(db, backup, mode);
       // 아래는 커밋 뒤라 실패해도 가져오기는 끝난 것이다. 기록만 남긴다
       useRestTimerStore.getState().reset();
       try {
@@ -150,13 +155,14 @@ export function createAppRuntime(platform: Platform, options: AppRuntimeOptions 
       } catch (error) {
         console.error('[import] 진행 중 세션 복구 실패', error);
       }
+      return result;
     },
     dataManagement: {
       settings,
       exportBackup: () => runtime.exportBackup(),
       exportCsv: (target) => exportCsv(db, target, { files: platform.files }),
       prepareImport: (file) => runtime.prepareImport(file),
-      applyImport: (backup) => runtime.applyImport(backup),
+      applyImport: (backup, mode) => runtime.applyImport(backup, mode),
       readLastBackupAt: () => readLastBackupAt(prefs),
       readDeviceSummary: () => readDeviceDataSummary(db),
     },

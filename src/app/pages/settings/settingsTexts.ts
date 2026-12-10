@@ -1,4 +1,5 @@
 // S-16 설정·데이터 관리 문구 (T9 3.8~3.10절, 5장)
+import type { ImportMode } from '@/data/importService';
 import type { CsvTarget } from '@/domain/backup/csv';
 import type { ImportErrorAction } from '@/domain/backup/importErrors';
 import type { PersistenceStatus } from '@/platform/types';
@@ -56,6 +57,8 @@ export const SETTINGS_TEXTS = {
   importSheetTitle: '백업 파일 가져오기',
   exportedOn: '내보낸 날',
   importStart: '가져오기',
+  importMode: '가져오는 방식',
+  importModeMerge: '기존 기록은 두고, 같은 항목은 최근에 수정된 쪽을 남겨요.',
   importModeOverwrite: '기기의 데이터를 모두 지우고 파일 내용으로 바꿔요.',
 
   overwriteTitle: '현재 데이터를 모두 바꿀까요?',
@@ -67,6 +70,12 @@ export const SETTINGS_TEXTS = {
   copied: '오류 내용을 복사했어요',
   copyFailed: '오류 내용을 복사하지 못했어요',
 } as const;
+
+/** 가져오기 방식 세그먼트 (T9 3.10절 A #3). 앞쪽이 기본값 */
+export const IMPORT_MODE_OPTIONS: readonly { value: ImportMode; label: string }[] = [
+  { value: 'merge', label: '병합' },
+  { value: 'overwrite', label: '덮어쓰기' },
+];
 
 export const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
   { value: 'system', label: '시스템' },

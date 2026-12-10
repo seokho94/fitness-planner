@@ -545,6 +545,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
     expect(within(preview).getByText(/루틴 1개, 체성분 1건/)).toBeInTheDocument();
     expect(within(preview).getByText('9월 24일 (목) 21:10')).toBeInTheDocument();
 
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
     fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
     const confirm = await screen.findByRole('alertdialog', {
       name: '현재 데이터를 모두 바꿀까요?',
@@ -575,6 +576,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
     const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
     fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
     const confirm = await screen.findByRole('alertdialog');
     fireEvent.click(within(confirm).getByRole('button', { name: '취소' }));
@@ -591,6 +593,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
     const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
     fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
 
     const confirm = await screen.findByRole('alertdialog');
@@ -602,6 +605,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
     const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
     fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
     const confirm = await screen.findByRole('alertdialog');
 
@@ -676,7 +680,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
     const applyImport = vi
       .fn<DataManagement['applyImport']>()
       .mockRejectedValueOnce(new ImportError('WRITE_FAILED'))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce({ mode: 'overwrite' });
     const { router } = await setup({
       platform: { importFile: jsonFile(validV1) },
       dataManagement: { applyImport },
@@ -684,6 +688,7 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
     const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
     fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
     fireEvent.click(await screen.findByRole('button', { name: '덮어쓰기' }));
 
@@ -697,5 +702,72 @@ describe('백업 파일 가져오기 (T9 3.8~3.10절)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(applyImport).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('백업 파일 가져오기 — 병합 (T9 3.10절 A, 6.2절)', () => {
+  it('방식 선택 기본값은 병합이고, 덮어쓰기를 고르면 설명이 바뀐다', async () => {
+    await setup({ platform: { importFile: jsonFile(validV1) } });
+
+    fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
+    const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+
+    expect(within(preview).getByRole('radio', { name: '병합' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(
+      within(preview).getByText('기존 기록은 두고, 같은 항목은 최근에 수정된 쪽을 남겨요.'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(preview).getByRole('radio', { name: '덮어쓰기' }));
+
+    expect(
+      within(preview).getByText('기기의 데이터를 모두 지우고 파일 내용으로 바꿔요.'),
+    ).toBeInTheDocument();
+  });
+
+  it('병합은 확인 다이얼로그 없이 쓰고 홈으로 replace 이동하며 추가·갱신 건수 토스트를 띄운다', async () => {
+    const { router, db } = await setup({
+      platform: { importFile: jsonFile(validV1) },
+      before: addCompletedSession,
+    });
+    const deviceSessions = await db.workoutSessions.count();
+
+    fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
+    const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/^가져오기를 마쳤어요\. 추가 \d+건, 갱신 \d+건$/),
+    ).toBeInTheDocument();
+    // 기기 기록은 두고 파일 기록을 더한다
+    expect(await db.workoutSessions.count()).toBe(deviceSessions + 1);
+  });
+
+  it('AC-IO05-4: 기기에 진행 중 세션이 있으면 SESSION_IN_PROGRESS 시트가 뜨고 세션으로 이동하면 S-08로 간다', async () => {
+    const { router, db } = await setup({
+      platform: { importFile: jsonFile(validV1) },
+      before: (repos) => repos.sessions.start({ routineId: null }).then(() => undefined),
+    });
+    const before = await db.routines.toArray();
+
+    fireEvent.click(screen.getByRole('button', { name: '백업 파일 가져오기' }));
+    const preview = await screen.findByRole('dialog', { name: '백업 파일 가져오기' });
+    fireEvent.click(within(preview).getByRole('button', { name: '가져오기' }));
+
+    const sheet = await screen.findByRole('dialog', { name: '가져오지 못했어요' });
+    expect(
+      within(sheet).getByText(
+        '진행 중인 운동 세션이 있어요. 세션을 끝내거나 취소한 뒤 다시 가져와 주세요.',
+      ),
+    ).toBeInTheDocument();
+    expect(await db.routines.toArray()).toEqual(before);
+
+    fireEvent.click(within(sheet).getByRole('button', { name: '세션으로 이동' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/workout'));
   });
 });
