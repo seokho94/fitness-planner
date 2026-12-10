@@ -119,3 +119,34 @@
 - 이 작업 환경에서는 의존성을 설치할 수 없어 test·lint·typecheck를 직접 실행하지 못했다. 첫 `pnpm install` 뒤 실행해 확인한다. 특히 jsdom에서 vaul Drawer(`BottomSheet.test.tsx`의 md 미만 경우)와 sonner 토스트 렌더링이 그대로 동작하는지 본다.
 - 토스트 위치(`bottom-center`)는 하단 탭 바와 겹칠 수 있다. 앱 셸(탭 바) 작업에서 `offset`을 맞춘다.
 - Android 뒤로 버튼으로 시트·다이얼로그 닫기는 Platform `backButton` 연결 작업에서 붙인다.
+
+## 12. 시각 개선 변경 (FP-100)
+
+기준: [ui-redesign.md](../5.improvements/ui-redesign.md) 4장. 공개 props와 접근성 역할·라벨은 바꾸지 않았다. 토큰은 [ui-tokens-v2.md](ui-tokens-v2.md)를 쓴다.
+
+| 항목 | 반영 |
+| --- | --- |
+| Button | `shadow-xs` 제거, 반경 12px(`rounded-xl`), 아이콘 선 굵기 1.75. 높이(기본 44, lg 48, sm 36 + 히트 영역 44)는 그대로 |
+| Input | `shadow-xs` 제거, 반경 12px. `input` 테두리 유지 |
+| Dialog·AlertDialog·Drawer·ToastCard | 반경 16px, 테두리 대신 `shadow-float`(다크는 1px 테두리), 오버레이 `black/40`, 면은 `card` |
+| FilterChipGroup | 선택 칩을 primary 채움에서 `accent` 면 + `accent-foreground` 글자로. 체크 아이콘은 그대로 |
+| NumberStepper·StepperField | ± 버튼을 `secondary` 면으로, 입력칸은 `surface-2` 면. 버튼 크기 44/48px 그대로 |
+| EmptyState | `surface-2` 원 64px 안에 아이콘 32px(오류는 `destructive-soft` 원). 오류의 다시 시도 버튼은 `secondary` |
+| PageHeader | 뒤로 버튼·leading이 없으면 탭 루트로 보고 왼쪽 정렬 `text-xl` 700 제목. 하위 화면은 가운데 제목 유지. 하단 구분선은 스크롤했을 때만 보인다 |
+| 하단 탭 | 면 `card`, 활성 탭 아이콘 뒤 `accent` pill, 활성 아이콘 굵기 2.25, 비활성 1.75. 체성분 아이콘 `Scale`에서 `Activity`로 |
+| 사이드 내비 | 상단에 이니셜 원 + 앱 이름, 항목 pill 모양 |
+| `Card`(신규) | `default`·`accent`·`primary` 변형. 테두리·그림자 없음 |
+| `ListRow`(신규) | 최소 높이 56px, 왼쪽 시각 요소·제목·보조·오른쪽 값, 행 사이 구분선 |
+
+보류
+
+- `ProgressRing`·`ProgressBar`: 쓰는 화면(S-01, S-09, 루틴 진행)이 화면 작업(S2·S3)이라 그 작업에서 만든다.
+- 카드·리스트 행을 호출부 화면에 적용하는 일(`rounded-lg border p-4` 교체)은 화면 작업에서 한다. 이 작업은 컴포넌트와 셸만 바꿨다.
+- 사이드 내비 본문 최대 폭 880px(3.3절)은 탭 루트와 폼 화면을 나누는 기준이 화면별이라 보류한다.
+- `outline` 변형 제거는 하지 않았다. 호출부 용도 정리는 화면 작업에서 한다.
+
+확인
+
+- `pnpm lint`, `typecheck`, `test`(104개 파일, 1588개), `build` 통과.
+- 터치 대상: 버튼 높이 클래스(`h-11`, `h-12`, `size-11`, `size-12`, `hit-area`)와 탭·사이드 내비의 `touch-target`·`h-14`는 바꾸지 않았다. 새 `Card.test.tsx`는 Card·ListRow의 면 클래스와 내용을 확인한다.
+- e2e/a11y(axe)는 이 작업 환경에서 실행하지 못했다.

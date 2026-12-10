@@ -1,4 +1,4 @@
-import { CalendarDays, House, ListChecks, Scale, Settings, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarDays, House, ListChecks, Settings, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -13,7 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: '홈', Icon: House, prefixes: ['/workout'] },
   { to: '/routines', label: '루틴', Icon: ListChecks, prefixes: ['/routines', '/exercises'] },
   { to: '/history', label: '히스토리', Icon: CalendarDays, prefixes: ['/history'] },
-  { to: '/body', label: '체성분', Icon: Scale, prefixes: ['/body'] },
+  { to: '/body', label: '체성분', Icon: Activity, prefixes: ['/body'] },
   { to: '/settings', label: '설정', Icon: Settings, prefixes: ['/settings'] },
 ];
 

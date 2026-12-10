@@ -66,7 +66,13 @@ describe('FilterChipGroup', () => {
     expect(chip('하체')).toBeDisabled();
 
     rerender(
-      <FilterChipGroup label="부위 필터" options={MUSCLES} value={[]} onChange={onChange} disabled />,
+      <FilterChipGroup
+        label="부위 필터"
+        options={MUSCLES}
+        value={[]}
+        onChange={onChange}
+        disabled
+      />,
     );
     expect(chip('가슴')).toBeDisabled();
     expect(chip('등')).toBeDisabled();

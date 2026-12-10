@@ -191,7 +191,7 @@ export function StepperField({
       <div className="flex items-stretch gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size={buttonSize}
           aria-label={`${label} ${stepLabel} 줄이기`}
           disabled={disabled || !canStep(value, -1, range)}
@@ -231,7 +231,7 @@ export function StepperField({
             onBlur={commit}
             onKeyDown={onKeyDown}
             className={cn(
-              'h-full w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-center text-base tabular-nums shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+              'h-full w-full min-w-0 rounded-xl border border-input bg-surface-2 px-3 text-center text-base tabular-nums outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
               size === 'lg' ? 'min-h-12 text-num-lg' : 'min-h-11',
               unit && 'pr-10',
             )}
@@ -247,7 +247,7 @@ export function StepperField({
         </div>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size={buttonSize}
           aria-label={`${label} ${stepLabel} 늘리기`}
           disabled={disabled || !canStep(value, 1, range)}
