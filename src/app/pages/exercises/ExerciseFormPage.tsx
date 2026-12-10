@@ -24,6 +24,7 @@ import { useRepositories } from '@/state/useRepositories';
 import {
   BusyButton,
   EmptyState,
+  ExerciseThumb,
   FilterChipGroup,
   LoadingRegion,
   notify,
@@ -168,6 +169,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
   const { control, formState } = form;
   const name = useWatch({ control, name: 'name' });
   const primaryMuscle = useWatch({ control, name: 'primaryMuscle' });
+  const trackingTypeValue = useWatch({ control, name: 'trackingType' });
 
   // 저장·삭제가 끝나 화면을 떠날 때는 변경 확인을 건너뛴다. 막기 조건이 풀린 뒤 이동하도록 Effect에서 이동한다.
   const [leave, setLeave] = useState<(() => void) | null>(null);
@@ -328,6 +330,16 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       />
       <form noValidate onSubmit={submit} className="flex flex-1 flex-col">
         <div className="flex flex-col gap-6 px-4 py-4">
+          <ExerciseThumb
+            className="size-24 self-center"
+            exercise={{
+              id: exercise?.id ?? '',
+              name: name || '새 운동',
+              isCustom: true,
+              primaryMuscle: primaryMuscle === '' ? 'FULL_BODY' : primaryMuscle,
+              trackingType: trackingTypeValue,
+            }}
+          />
           <Field label="운동 이름" required htmlFor="exercise-name">
             <Controller
               control={control}

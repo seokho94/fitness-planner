@@ -85,3 +85,5 @@
 - 테스트에서 단일 선택 칩 그룹(`FilterChipGroup type='single'`)은 role이 `group`이 아니라서 `aria-label`로 찾는다. jsdom에 없는 `ResizeObserver`는 `src/test/setup.ts`에서 빈 구현으로 채운다.
 - S-03의 추이·기록 영역은 통계 작업(S12)에서 더한다.
 - 실제 브라우저에서 DropdownMenu·RadioGroup 카드의 360px 배치를 확인해야 한다.
+
+- 운동 미디어 적용: [exercise-media-screen.md](exercise-media-screen.md)
