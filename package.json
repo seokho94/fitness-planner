@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "ui-audit": "playwright test -c scripts/ui-audit/playwright.config.ts",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
