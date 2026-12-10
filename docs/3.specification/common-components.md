@@ -149,4 +149,4 @@
 
 - `pnpm lint`, `typecheck`, `test`(104개 파일, 1588개), `build` 통과.
 - 터치 대상: 버튼 높이 클래스(`h-11`, `h-12`, `size-11`, `size-12`, `hit-area`)와 탭·사이드 내비의 `touch-target`·`h-14`는 바꾸지 않았다. 새 `Card.test.tsx`는 Card·ListRow의 면 클래스와 내용을 확인한다.
-- e2e/a11y(axe)는 이 작업 환경에서 실행하지 못했다.
+- `pnpm e2e`(30개: a11y axe, smoke 포함) 통과. 360px·데스크톱, 라이트·다크 모두 serious·critical 위반 없음. 작업자 4명을 동시에 돌리면 S-02 a11y 점검이 5초 제한에 걸려 한 번 실패했다. 같은 화면은 단독(workers=1)과 workers=2에서 통과해 부하 때문에 시간이 부족했던 것으로 본다.
