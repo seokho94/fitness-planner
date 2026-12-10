@@ -45,3 +45,18 @@ test('고정 시각 기준으로 홈 제목의 날짜가 정해진다', async ({
   // DEFAULT_NOW = 2026-01-15(목) KST
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('오늘 1월 15일 (목)');
 });
+
+test('Pretendard가 self-host 글꼴로 로드된다', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const first = await page.evaluate(() =>
+    getComputedStyle(document.body).fontFamily.split(',')[0].trim().replace(/['"]/g, ''),
+  );
+  expect(first).toBe('Pretendard Variable');
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check("16px 'Pretendard Variable'", '가');
+  });
+  expect(loaded).toBe(true);
+});

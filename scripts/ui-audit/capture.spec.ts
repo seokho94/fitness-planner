@@ -18,7 +18,10 @@ import {
 import { expect, test } from '../../e2e/support/fixtures.ts';
 import { DEFAULT_NOW, startClock } from '../../e2e/support/time.ts';
 
-const OUT_DIR = fileURLToPath(new URL('../../docs/5.improvements/ui-audit/', import.meta.url));
+// UI_AUDIT_OUT에 폴더 이름을 주면 docs/5.improvements/{이름}/에 저장한다(전후 비교용). 기본은 ui-audit
+const OUT_DIR = fileURLToPath(
+  new URL(`../../docs/5.improvements/${process.env.UI_AUDIT_OUT ?? 'ui-audit'}/`, import.meta.url),
+);
 
 const ROUTINE = '상체 A';
 const BENCH = '바벨 벤치프레스';
