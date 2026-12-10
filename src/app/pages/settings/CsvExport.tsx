@@ -41,7 +41,7 @@ export function CsvExport() {
     <>
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         className="w-full"
         onClick={() => {
           setTarget('sets');

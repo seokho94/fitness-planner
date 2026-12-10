@@ -4,7 +4,7 @@ import { backupReminder } from '@/domain/backup/lastBackup';
 import { formatDate, formatTime } from '@/domain/format';
 import type { IsoDateTime } from '@/domain/types';
 import { useDataManagement } from '@/state/useDataManagement';
-import { BusyButton } from '@/ui/components/common';
+import { BusyButton, Card } from '@/ui/components/common';
 import { PageHeader } from '../../layout/PageHeader';
 import { AppInfoRow } from './AppInfoRow';
 import { CsvExport } from './CsvExport';
@@ -46,7 +46,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="설정" />
-      <div data-screen="S-16" className="mx-auto flex w-full max-w-[720px] flex-col">
+      <div data-screen="S-16" className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-4 pb-4">
         <Section title={T.workoutSection}>
           <RestTimerSetting settings={data.settings} />
           <ReadOnlyRow label={T.weightUnit} value={T.weightUnitValue} />
@@ -77,6 +77,7 @@ export function SettingsPage() {
           )}
           <BusyButton
             type="button"
+            variant="secondary"
             className="w-full"
             busy={exporter.busy}
             onClick={() => void exporter.run()}
@@ -91,7 +92,7 @@ export function SettingsPage() {
           <StorageSection onExported={refreshLastBackup} />
         </Section>
 
-        <div className="px-4 py-2">
+        <div className="px-1 py-2">
           <AppInfoRow />
         </div>
       </div>
@@ -101,10 +102,10 @@ export function SettingsPage() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 border-b px-4 py-4" aria-label={title}>
-      <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
+    <Card className="flex flex-col gap-3" aria-label={title} role="region">
+      <h2 className="text-xs font-semibold tracking-wide text-muted-foreground">{title}</h2>
       {children}
-    </section>
+    </Card>
   );
 }
 

@@ -215,7 +215,7 @@ function MetricTabs({
   onChange: (metric: BodyMetric) => void;
 }) {
   return (
-    <div role="tablist" aria-label={T.metricTabs} className="flex rounded-lg bg-muted p-1">
+    <div role="tablist" aria-label={T.metricTabs} className="flex rounded-full bg-secondary p-1">
       {BODY_METRICS.map((m) => {
         const selected = m === value;
         return (
@@ -226,8 +226,8 @@ function MetricTabs({
             aria-selected={selected}
             onClick={() => onChange(m)}
             className={cn(
-              'hit-area h-9 flex-1 rounded-md text-sm font-medium transition-colors',
-              selected ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+              'hit-area h-9 flex-1 rounded-full text-sm font-medium transition-colors',
+              selected ? 'bg-card font-semibold text-foreground' : 'text-muted-foreground',
             )}
           >
             {BODY_METRIC_LABELS[m]}
@@ -269,7 +269,7 @@ function TrendCard({ period, points, metric }: TrendCardProps) {
 
   if (!hasValue) {
     return (
-      <div className="border-t px-4 py-4">
+      <div className="mx-4 rounded-2xl bg-card px-4 py-4">
         <ChartEmptyState title={T.metricEmpty(BODY_METRIC_LABELS[metric])} />
       </div>
     );
@@ -285,7 +285,7 @@ function TrendCard({ period, points, metric }: TrendCardProps) {
 
   const isComposition = metric === 'composition';
   return (
-    <div className="flex flex-col gap-3 border-t px-4 py-4">
+    <div className="mx-4 flex flex-col gap-3 rounded-2xl bg-card px-4 py-4">
       {isComposition ? (
         <CompositionSummary points={points} />
       ) : (
@@ -354,7 +354,7 @@ function SingleSummary({
   return (
     <div data-slot="body-summary" className="flex flex-col gap-0.5 tabular-nums">
       <p className="flex items-baseline gap-2">
-        <span className="text-2xl font-semibold">
+        <span className="text-3xl font-bold">
           {formatSeries(series, latest?.value ?? null)}
         </span>{' '}
         {latest && (
@@ -466,8 +466,8 @@ function RecordList({ measurements }: { measurements: readonly BodyMeasurement[]
   const navigate = useNavigate();
   const { requestDelete, dialog } = useBodyMeasurementDelete();
   return (
-    <div className="flex flex-col border-t">
-      <h2 className="px-4 pt-4 pb-2 text-base font-semibold">{T.records(measurements.length)}</h2>
+    <div className="mx-4 mt-6 flex flex-col">
+      <h2 className="pb-2 text-base font-bold">{T.records(measurements.length)}</h2>
       <ul aria-label={T.recordList} className="flex flex-col">
         {measurements.map((m) => (
           <RecordRow
@@ -493,7 +493,7 @@ function RecordRow({
   onDelete: () => void;
 }) {
   return (
-    <li className="flex items-start gap-1 border-t px-4 py-2">
+    <li className="flex items-start gap-1 border-t py-2 first:border-t-0">
       <Link
         to={`/body/${m.id}/edit`}
         className="hit-area flex min-w-0 flex-1 flex-col gap-0.5 py-1"
