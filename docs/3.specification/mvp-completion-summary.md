@@ -13,7 +13,7 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | 기반 | 앱 셸·내비게이션, 앱 시작·DB 장애 화면, Platform 계층, 디자인 토큰·테마, 공통 컴포넌트, 차트 | [app-shell](./app-shell.md), [app-lifecycle-boot](./app-lifecycle-boot.md), [platform-layer](./platform-layer.md), [design-tokens-theme](./design-tokens-theme.md), [common-components](./common-components.md), [chart-components](./chart-components.md) |
 | 데이터 | Dexie 스키마·Repository 5종, 기본 운동 시드 141개, 계산·표시 형식, 통계 집계 | [data-layer-foundation](./data-layer-foundation.md), [exercise-repository](./exercise-repository.md), [session-set-repository](./session-set-repository.md), [body-measurement-repository](./body-measurement-repository.md), [exercise-seed](./exercise-seed.md), [domain-calc-format](./domain-calc-format.md), [stats-aggregation](./stats-aggregation.md) |
 | 운동 라이브러리 | S-02, S-03, S-04 | [exercise-library-screen](./exercise-library-screen.md), [exercise-form-detail](./exercise-form-detail.md), [exercise-history-screen](./exercise-history-screen.md) |
-| 루틴·홈 | S-01, S-05, S-06, S-07 | [home-screen](./home-screen.md), [routine-screens](./routine-screens.md), [weekly-plan-screen](./weekly-plan-screen.md) |
+| 루틴·홈 | S-01, S-05, S-06, S-07 | [home-screen](./home-screen.md), [routine-screens](./routine-screens.md), [weekly-plan-screen](./weekly-plan-screen.md), [routine-copy-delete-week-progress](./routine-copy-delete-week-progress.md) |
 | 운동 세션 | S-08, S-09, S-10 | [workout-session-screen](./workout-session-screen.md), [rest-timer](./rest-timer.md), [workout-previous-record](./workout-previous-record.md), [workout-session-end-summary](./workout-session-end-summary.md), [workout-session-recovery](./workout-session-recovery.md) |
 | 히스토리·통계 | S-11, S-12(보기), S-13 | [history-list-session-detail](./history-list-session-detail.md), [stats-screen](./stats-screen.md) |
 | 체성분 | S-14, S-15 | [body-trend-screen](./body-trend-screen.md), [body-measurement-form](./body-measurement-form.md) |
@@ -51,7 +51,7 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | F-IO-02 JSON 가져오기 | 완료 | data-import | 덮어쓰기만. 병합은 F-IO-05 |
 | F-SE-01 화면 테마 선택 | 완료 | settings-screen, design-tokens-theme | AC-ST-13 첫 페인트 확인은 부분 |
 
-화면 단위 M 항목인 홈 구성(S-01), 설정 화면(S-16), 공통 레이아웃·내비게이션, 앱 시작·DB 장애 처리도 모두 구현했다. 단, 홈 HOME-AC-13의 이번 주 표시는 F-RT-05에 달려 있어 일부다.
+화면 단위 M 항목인 홈 구성(S-01), 설정 화면(S-16), 공통 레이아웃·내비게이션, 앱 시작·DB 장애 처리도 모두 구현했다. 홈 HOME-AC-13의 이번 주 표시는 F-RT-05 작업(FP-83)에서 마쳤다.
 
 ### 2.2 S 기능 (10개)
 
@@ -59,13 +59,13 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | --- | --- | --- |
 | F-WS-04 세트 추가·삭제 | 완료 | `+ 세트 추가`, 세트 번호 메뉴 `세트 삭제`(실행 취소). 밀어서 삭제는 없다 |
 | F-EX-04 운동 이름 검색 | 일부 | 거르기 로직과 `?q=` 파라미터는 있으나 S-02에 검색 입력칸이 없다 |
-| F-RT-03 루틴 복제·삭제 | 미구현 | Repository `remove()`만 있고 화면이 없다 |
-| F-RT-05 주간 완료 현황·놓침 | 미구현 | S-07·홈 이번 주 블록은 자리만 있다 |
-| F-WS-07 휴식 ±15초 조절 | 완료 (FP-84) | S-09 `-15초`·`건너뛰기`·`+15초`. RPE 입력(T6 5.1절)도 같은 작업에서 세트 번호 메뉴에 넣었다. rpe-rest-adjust |
-| F-WS-12 지난 세션 수정·삭제 | 미구현 | S-12는 보기 전용 |
+| F-RT-03 루틴 복제·삭제 | 완료 | S-05 카드·S-06 헤더 `[...]`, `?copyFrom` 복제, 삭제 확인·실행 취소(routine-copy-delete-week-progress) |
+| F-RT-05 주간 완료 현황·놓침 | 완료 | S-07 완료 요약·요일 상태, 홈 블록 ③ 요일 줄(routine-copy-delete-week-progress) |
+| F-WS-07 휴식 ±15초 조절 | 미구현 | S-09에는 `건너뛰기`만 있다 |
+| F-WS-12 지난 세션 수정·삭제 | 완료 | S-12 `[...]` 수정 모드(시각·세트 수정·추가·삭제), 세션 삭제·실행 취소(session-edit-delete) |
 | F-ST-02 캘린더 보기 | 미구현 | S-11에 탭만 있고 "준비 중" 안내 |
 | F-ST-06 부위별 빈도 | 미구현 | `muscleFrequency()`와 차트 컴포넌트는 있으나 화면에서 쓰지 않는다 |
-| F-IO-03 CSV 내보내기 | 미구현 | S-16에서 버튼을 숨겼다 |
+| F-IO-03 CSV 내보내기 | 완료 | S-16 `CSV로 내보내기` 시트에서 운동 기록·체성분 중 하나를 골라 BOM 포함 CSV로 저장(csv-export) |
 | F-IO-05 병합 가져오기 | 미구현 | `ImportMode`가 `'overwrite'`뿐. S-16에서 병합 선택을 숨겼다 |
 
 C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖이다. 데이터 필드는 v1 스키마에 있다(명세 인덱스 3.2절).
@@ -79,10 +79,11 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 | 앱 시작 | `BootEvent`에 `initializing`·`outdated`를 더했다. DB가 앱보다 새 버전인지를 저장된 버전과 비교해서도 판단한다(Dexie 4 대응). 스키마만 바뀌는 버전은 `upgrading`을 보내지 않는다 | app-lifecycle-boot |
 | 운동 | S-03 헤더 제목은 `운동 상세`이고 운동 이름은 본문 h2. 잠금 조회 중에는 로딩 표시 없이 기록 유형 선택지만 비활성 | exercise-form-detail |
 | 루틴 | 끌어 놓기를 라이브러리 없이 포인터 이벤트로 구현 | routine-screens |
-| 홈 | 이번 주 블록은 자리만 있다(F-RT-05 대기). 오늘 블록 접근성 이름은 늘 `오늘 할 운동` | home-screen |
+| 홈 | 이번 주 요일 줄은 기호 대신 아이콘 + 글자. 오늘 블록 접근성 이름은 늘 `오늘 할 운동` | home-screen, routine-copy-delete-week-progress |
 | 세션 | 세트 시간은 두 칸이 아니라 `mm:ss` 한 칸 `DurationInput`. 세트 삭제는 밀기 대신 메뉴 | workout-session-screen |
 | 세션 | 지난 열을 `60 kg × 10`으로 쓴다(T6 예시는 `60 x 10`) | workout-previous-record |
 | 휴식 타이머 | 종료 화면은 띄운 뒤 5초에 닫힌다. 다른 화면에서 0초가 될 때의 소리·토스트는 없다 | rest-timer |
+| 세션 | RPE 줄(F-WS-04, T6 5.1절)은 길게 누르기 대신 세트 번호 메뉴 `RPE 입력`으로 연다. S-09에 `-15초`·`+15초`(F-WS-07)를 넣었다 | rpe-rest-adjust |
 | 세션 복구 | 앱 복귀 때 복구 흐름을 다시 돌리지 않는다(휴식 끝 안내와 겹침). 홈 탭 점 배지는 장식 | workout-session-recovery |
 | 세션 요약 | 기존 `sessionSummary()`를 다시 쓰고, 집계 대상 세트가 없는 운동은 운동별 줄에서 뺀다 | workout-session-end-summary |
 | 통계 | 운동 선택은 네이티브 `select`. 불러오기 실패는 카드별이 아니라 화면 하나로 보인다 | stats-screen |
@@ -90,7 +91,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 | 체성분 | 측정일은 shadcn Calendar 대신 `<input type="date">`. 저장 성공 토스트는 덮어쓸 때만 | body-measurement-form |
 | 체성분 | `composition` 요약은 계열마다 최근 값과 날짜를 따로 보인다. md 이상에서 선 끝 라벨 대신 범례 | body-trend-screen |
 | 가져오기 | settings `id`가 `SETTINGS_ID`와 다르면 무결성 오류. 레코드 오류가 있으면 파일 내부 규칙 검사를 건너뛴다. 필드 라벨 사전(`domain/backup/fieldLabels.ts`) 추가 | data-import |
-| 설정 | 병합 선택과 CSV 버튼 숨김. 화면을 떠날 때 기다리던 설정 값을 바로 저장. 오픈소스 라이선스는 주요 의존성 10개를 손으로 적었다 | settings-screen |
+| 설정 | 병합 선택 숨김. 화면을 떠날 때 기다리던 설정 값을 바로 저장. 오픈소스 라이선스는 주요 의존성 10개를 손으로 적었다 | settings-screen |
 | 접근성 | 보이는 글자와 다른 `aria-label` 4곳을 보이는 글자 + 화면 밖 안내로 바꿨다. 채운 버튼 hover 반투명 면을 없앴다 | [점검 결과](../4.issue/a11y-responsive-review.md) 2장 |
 
 ## 4. 완료가 아닌 완료 조건
@@ -98,7 +99,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 | 문서 | 완료 조건 | 상태 |
 | --- | --- | --- |
 | e2e-setup, e2e-core-scenarios | CI e2e 잡 통과 | 확인 필요. 로컬에서 `CI=1` 조건으로 통과. GitHub Actions 실행은 머지 후 |
-| home-screen | HOME-AC-13 오늘 이미 완료 | 일부. 이번 주 기호는 F-RT-05 |
+| home-screen | HOME-AC-13 오늘 이미 완료 | 완료. 이번 주 표시는 routine-copy-delete-week-progress |
 | settings-screen | AC-ST-13 새로고침해도 다크 | 부분. 첫 페인트 확인이 남음 |
 | settings-screen | AC-ST-19 Android 스플래시 | 범위 밖(2단계) |
 | data-export | AC-IO01-4 Android 공유 | 부분(2단계) |
@@ -121,7 +122,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 
 ### 6.1 기능
 
-- S 기능 9개: F-EX-04 검색 입력칸, F-RT-03, F-RT-05, F-WS-07, F-WS-12, F-ST-02, F-ST-06, F-IO-03, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
+- S 기능 5개: F-EX-04 검색 입력칸, F-WS-07, F-ST-02, F-ST-06, F-IO-05(병합 E2E 포함). 2.2절 표 참고.
 - 휴식 종료를 다른 화면에서 알리기(토스트·소리)와 알림 권한 요청 `ensureRestNotificationPermission` (rest-timer, platform-layer)
 - 차트 모바일 탭 고정 툴팁 (chart-components, stats-screen, exercise-history-screen)
 - 시간 입력을 두 칸으로 나눌지 결정 (workout-session-screen)
