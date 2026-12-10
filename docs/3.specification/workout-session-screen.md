@@ -70,3 +70,16 @@
 - 세트 행을 왼쪽으로 밀어 삭제하는 제스처는 넣지 않았다. 세트 번호 버튼 메뉴로 지운다.
 - 시간 칸은 T6 2.1절의 `[분]:[초]` 두 칸이 아니라 IA 3.1.1절 `DurationInput`과 같은 `mm:ss` 한 칸이다. 두 칸으로 나눌지는 정해야 한다.
 - Android `appStateChange` 때 입력 중 값 저장은 웹뷰의 `visibilitychange`에 기대고 있다. 실기기에서 확인이 필요하다.
+
+## UI 개선 (FP-101)
+
+ui-redesign.md 5.1절 S-08 항목을 반영했다. session 상태와 repository는 바꾸지 않았다.
+
+- 세트 열 폭을 `2.25rem / 지난 기록 최소 3.5rem / 입력 최소 3rem / 완료 3rem`으로 조정했다. 지난 기록은 `60×8` 형식이다.
+- 입력칸은 `surface-2` 면, 높이 48px, 숫자 `text-num-lg`다. 완료 체크는 48px 원형이고 완료하면 `success` 채움 + 체크 아이콘이다.
+- 완료 행은 `success-soft` 배경과 왼쪽 4px `success` 막대를 쓴다.
+- `종료`는 `secondary` 버튼, 경과 시간은 `text-num-lg`다.
+- 모션: 행 배경·체크 색 전환과 체크 아이콘 확대(0.75→1배)는 `motion-safe:`로만 걸어 움직임 줄이기에서는 바로 바뀐다.
+- 보류: 하단 스테퍼 바(`다음` primary, 현재 칸 위치 한 줄)는 현재 구조에 하단 바가 없어 별도 작업으로 남긴다. 운동 블록 썸네일 자리는 S7(미디어) 작업에서 만든다.
+
+개선 후 캡처는 `docs/5.improvements/ui-audit/after/S-08_*.png`다.

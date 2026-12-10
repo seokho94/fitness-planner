@@ -127,7 +127,9 @@ export function toTableRows(
     date: formatSessionDate(p),
     value: formatMetricValue(metric, p.value),
     basis:
-      metric === 'e1rm' && p.basisSet ? formatSetSummary(p.basisSet.weight, p.basisSet.reps) : undefined,
+      metric === 'e1rm' && p.basisSet
+        ? formatSetSummary(p.basisSet.weight, p.basisSet.reps)
+        : undefined,
   }));
 }
 
@@ -169,7 +171,11 @@ export function toSetRows(record: ExerciseSessionRecord, trackingType: TrackingT
     row.aside = `1RM ${formatOneRepMax(oneRepMax)}`;
     if (oneRepMax === null) {
       const note =
-        set.weight === 0 ? T.zeroKgNote : (set.reps ?? 0) > ONE_REP_MAX_MAX_REPS ? T.overRepsNote : undefined;
+        set.weight === 0
+          ? T.zeroKgNote
+          : (set.reps ?? 0) > ONE_REP_MAX_MAX_REPS
+            ? T.overRepsNote
+            : undefined;
       if (note && !shown.has(note)) {
         shown.add(note);
         row.note = note;
@@ -186,7 +192,10 @@ export function sessionFooter(
 ): [string, string] {
   switch (trackingType) {
     case 'WEIGHT_REPS':
-      return [`볼륨 ${formatVolume(record.volumeKg)}`, `추정 1RM ${formatOneRepMax(record.oneRepMax)}`];
+      return [
+        `볼륨 ${formatVolume(record.volumeKg)}`,
+        `추정 1RM ${formatOneRepMax(record.oneRepMax)}`,
+      ];
     case 'REPS_ONLY':
       return [`총 ${formatReps(record.totalReps)}`, `최고 ${formatReps(record.maxReps)}`];
     case 'DURATION':

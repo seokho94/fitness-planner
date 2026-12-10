@@ -4,7 +4,13 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { TEXT_LIMITS, MAX_SECONDARY_MUSCLES } from '@/domain/constants';
-import { EQUIPMENTS, MUSCLE_GROUPS, TRACKING_TYPES, type MuscleGroup, type TrackingType } from '@/domain/enums';
+import {
+  EQUIPMENTS,
+  MUSCLE_GROUPS,
+  TRACKING_TYPES,
+  type MuscleGroup,
+  type TrackingType,
+} from '@/domain/enums';
 import {
   DuplicateExerciseNameError,
   ExerciseNotFoundError,
@@ -68,7 +74,9 @@ function toValues(exercise: Exercise): ExerciseFormValues {
 /** 칩 그룹으로 포커스를 옮길 때 첫 활성 칩을 고른다(RHF `setFocus`·첫 오류 필드 포커스, IA 5.5절) */
 function chipGroupFocusTarget(element: HTMLElement | null) {
   if (!element) return null;
-  return { focus: () => element.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus() };
+  return {
+    focus: () => element.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus(),
+  };
 }
 
 /** 잠깐 보였다 사라지는 안내 문구 */
@@ -94,7 +102,8 @@ export function ExerciseFormPage() {
   return <ExerciseEditLoader key={exerciseId} exerciseId={exerciseId} />;
 }
 
-type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; exercise: Exercise };
+type LoadState =
+  { status: 'loading' } | { status: 'error' } | { status: 'ready'; exercise: Exercise };
 
 /** 편집할 운동을 한 번 읽는다. 없거나 기본 운동·삭제된 운동이면 다른 화면으로 대체 이동한다(T3 7.5절) */
 function ExerciseEditLoader({ exerciseId }: { exerciseId: UUID }) {
@@ -562,7 +571,11 @@ function TrackingTypeField({
           ) : (
             <span className="flex flex-wrap gap-x-1">
               <span>{T.trackingLockUnknown}</span>
-              <button type="button" className="font-medium text-primary underline" onClick={onRetryLock}>
+              <button
+                type="button"
+                className="font-medium text-primary underline"
+                onClick={onRetryLock}
+              >
                 다시 시도
               </button>
             </span>
@@ -601,7 +614,10 @@ function TrackingTypeField({
                   {TRACKING_TYPE_LABELS[type]}
                 </span>
                 {!collapsed && (
-                  <span id={`${itemId}-description`} className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+                  <span
+                    id={`${itemId}-description`}
+                    className="flex flex-col gap-0.5 text-sm text-muted-foreground"
+                  >
                     <span>{description}</span>
                     {type === 'REPS_ONLY' && <span className="text-xs">{T.weightedHint}</span>}
                     <span>{example}</span>

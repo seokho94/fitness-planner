@@ -623,7 +623,9 @@ describe('F-WS-04 RPE 기록 (T6 5.1절)', () => {
   it('RPE 입력 줄은 기본으로 접혀 있고, 메뉴에서 열면 입력칸에 포커스가 간다', async () => {
     await setup({ before: startCompleted });
     await findSpin(`${BENCH} 1세트 중량`);
-    expect(screen.queryByRole('spinbutton', { name: `${BENCH} 1세트 RPE` })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('spinbutton', { name: `${BENCH} 1세트 RPE` }),
+    ).not.toBeInTheDocument();
 
     const rpe = await openRpe(`${BENCH} 1세트`);
 
@@ -731,7 +733,7 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     {
       name: BENCH,
       done: { weight: 57.5, reps: 8 },
-      shown: '57.5 kg × 8',
+      shown: '57.5×8',
       placeholders: { 중량: '57.5', 횟수: '8' },
     },
     { name: PULLUP, done: { reps: 12 }, shown: '12회', placeholders: { 횟수: '12' } },
@@ -761,7 +763,7 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     },
   );
 
-  it('지난 세션에서 60kg×10을 했으면 1세트 지난 열에 "60 kg × 10"이 보이고, 누르면 값이 채워져 저장된다', async () => {
+  it('지난 세션에서 60kg×10을 했으면 1세트 지난 열에 "60×10"이 보이고, 누르면 값이 채워져 저장된다', async () => {
     const { repositories } = await setup({
       before: async (repos) => {
         await finishedSession(repos, BENCH, [{ weight: 60, reps: 10 }]);
@@ -771,7 +773,7 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     const previous = await screen.findByRole('button', {
       name: `${BENCH} 1세트 지난 기록 60킬로그램 10회`,
     });
-    expect(previous).toHaveTextContent('60 kg × 10');
+    expect(previous).toHaveTextContent('60×10');
 
     fireEvent.click(previous);
 
@@ -800,7 +802,7 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
       },
     });
     await waitFor(() =>
-      expect(within(row(`${BENCH} 2세트`)).getByText('60 kg × 8')).toBeInTheDocument(),
+      expect(within(row(`${BENCH} 2세트`)).getByText('60×8')).toBeInTheDocument(),
     );
 
     const third = row(`${BENCH} 3세트`);
@@ -842,7 +844,7 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     });
     const card = await screen.findByRole('region', { name: BENCH });
     expect(await within(card).findByText('지난 기록 9월 29일 (화)')).toBeInTheDocument();
-    expect(within(row(`${BENCH} 1세트`)).getByText('60 kg × 10')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).getByText('60×10')).toBeInTheDocument();
 
     // 9월 29일 세션 삭제(T1 7.1절): 세션과 세트에 같은 deletedAt을 남긴다.
     const deletedAt = local(10, 7, 17).toISOString();
@@ -855,8 +857,8 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     });
 
     expect(await within(card).findByText('지난 기록 9월 26일 (토)')).toBeInTheDocument();
-    expect(within(row(`${BENCH} 1세트`)).getByText('55 kg × 10')).toBeInTheDocument();
-    expect(within(row(`${BENCH} 1세트`)).queryByText('60 kg × 10')).toBeNull();
+    expect(within(row(`${BENCH} 1세트`)).getByText('55×10')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).queryByText('60×10')).toBeNull();
   });
 
   it('현재 세션에서 완료한 세트는 이전 기록이 되지 않는다', async () => {
@@ -874,9 +876,9 @@ describe('F-WS-08 이전 기록 (T6 4.5.6절)', () => {
     });
 
     await waitFor(() =>
-      expect(within(row(`${BENCH} 2세트`)).getByText('60 kg × 8')).toBeInTheDocument(),
+      expect(within(row(`${BENCH} 2세트`)).getByText('60×8')).toBeInTheDocument(),
     );
-    expect(within(row(`${BENCH} 1세트`)).getByText('60 kg × 10')).toBeInTheDocument();
+    expect(within(row(`${BENCH} 1세트`)).getByText('60×10')).toBeInTheDocument();
   });
 
   it('조회에 실패하면 머리줄에 실패 문구, 지난 열 "–"가 보이고 입력은 그대로 된다 (T6 4.5.5절)', async () => {
@@ -906,13 +908,13 @@ describe('360px 터치 대상 (IA 5.6절)', () => {
     await findSpin(`${PLANK} 1세트 시간`);
 
     for (const input of screen.getAllByRole('spinbutton')) {
-      expect(input).toHaveClass('min-h-11', 'min-w-11');
+      expect(input).toHaveClass('min-h-12', 'min-w-11');
     }
-    for (const box of screen.getAllByRole('checkbox')) expect(box).toHaveClass('touch-target');
-    // 열 폭: 세트 번호·완료 2.75rem 고정, 지난 열 최소 4.5rem, 입력칸은 최소 2.75rem(44px)
+    for (const box of screen.getAllByRole('checkbox')) expect(box).toHaveClass('size-12');
+    // 열 폭: 세트 번호 2.25rem, 완료 3rem 고정, 지난 열 최소 3.5rem, 입력칸은 최소 3rem(48px)
     const row = screen.getByRole('listitem', { name: `${BENCH} 1세트` }).firstElementChild!;
     expect(row.className).toContain(
-      'grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem]',
+      'grid-cols-[2.25rem_minmax(3.5rem,1fr)_minmax(3rem,1.2fr)_minmax(3rem,1.2fr)_3rem]',
     );
   });
 });
