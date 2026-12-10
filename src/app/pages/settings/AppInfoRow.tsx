@@ -51,7 +51,15 @@ export function AppInfoRow() {
               {OPEN_SOURCE_LICENSES.map((item) => (
                 <li key={item.name} className="flex justify-between gap-2">
                   <span>{item.name}</span>
-                  <span className="text-muted-foreground">{item.license}</span>
+                  <span className="text-right text-muted-foreground">
+                    {item.license}
+                    {item.url && (
+                      <>
+                        <br />
+                        {item.url}
+                      </>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -144,7 +144,7 @@ export const IMPORT_ACTION_LABELS: Record<ImportErrorAction, string> = {
 };
 
 /** 앱에 들어간 주요 오픈소스와 라이선스 (T9 5.1절 #12, R-3) */
-export const OPEN_SOURCE_LICENSES: readonly { name: string; license: string }[] = [
+export const OPEN_SOURCE_LICENSES: readonly { name: string; license: string; url?: string }[] = [
   { name: 'React', license: 'MIT' },
   { name: 'React Router', license: 'MIT' },
   { name: 'Dexie.js', license: 'Apache-2.0' },
@@ -155,6 +155,7 @@ export const OPEN_SOURCE_LICENSES: readonly { name: string; license: string }[] 
   { name: 'Lucide', license: 'ISC' },
   { name: 'Sonner', license: 'MIT' },
   { name: 'Pretendard', license: 'SIL OFL 1.1' },
+  { name: '운동 그림(자체 제작 SVG)', license: '자체 제작', url: '/exercise-media/' },
 ];
 
 /** `3.2 MB`, `1.2 GB`. 소수 첫째 자리 (T9 5.1절 #11) */

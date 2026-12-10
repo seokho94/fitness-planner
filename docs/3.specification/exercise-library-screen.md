@@ -55,3 +55,5 @@
 - `npm test`(54파일 797건), `npm run lint`, `npm run build`(tsc 포함)를 직접 돌려 통과를 확인했다.
 - jsdom은 레이아웃을 계산하지 않아 360px 가로 스크롤 없음은 클래스·인라인 폭으로만 확인했다. 실제 브라우저 360px 확인이 필요하다.
 - 검색 입력칸(F-EX-04)은 FP-82에서 넣었다([운동 이름 검색](exercise-search.md)).
+
+- 운동 미디어 적용: [exercise-media-screen.md](exercise-media-screen.md)

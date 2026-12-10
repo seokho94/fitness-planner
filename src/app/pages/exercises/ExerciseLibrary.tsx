@@ -6,7 +6,7 @@ import { EQUIPMENT_LABELS, MUSCLE_LABELS, TRACKING_TYPE_SHORT_LABELS } from '@/d
 import type { Exercise, UUID } from '@/domain/types';
 import { useExerciseList } from '@/state/useExerciseList';
 import { useRepositories } from '@/state/useRepositories';
-import { EmptyState, FilterChipGroup, LoadingRegion } from '@/ui/components/common';
+import { EmptyState, ExerciseThumb, FilterChipGroup, LoadingRegion } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { Input } from '@/ui/components/ui/input';
 import { Skeleton } from '@/ui/components/ui/skeleton';
@@ -337,8 +337,9 @@ function BrowseRow({ exercise }: { exercise: Exercise }) {
     <li>
       <Link
         to={`/exercises/${exercise.id}`}
-        className="flex min-h-14 min-w-0 items-center gap-2 px-4 py-2 hover:bg-accent"
+        className="flex min-h-14 min-w-0 items-center gap-3 px-4 py-2 hover:bg-accent"
       >
+        <ExerciseThumb exercise={exercise} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{exercise.name}</p>
           <ExerciseMeta exercise={exercise} />
@@ -376,6 +377,7 @@ function SelectRow({
           disabled={excluded}
           onChange={onToggle}
         />
+        <ExerciseThumb exercise={exercise} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{exercise.name}</p>
           <ExerciseMeta exercise={exercise} />
@@ -390,9 +392,12 @@ function ListSkeleton() {
   return (
     <ul>
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-        <li key={i} className="flex min-h-14 flex-col justify-center gap-1.5 px-4 py-2">
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-3 w-1/4" />
+        <li key={i} className="flex min-h-14 items-center gap-3 px-4 py-2">
+          <Skeleton className="size-14 shrink-0 rounded-md" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="h-3 w-1/4" />
+          </div>
         </li>
       ))}
     </ul>

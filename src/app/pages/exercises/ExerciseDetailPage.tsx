@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, TRACKING_TYPE_LABELS } from '@/domain/labels';
 import type { Exercise } from '@/domain/types';
 import { useExercise } from '@/state/useExercise';
-import { EmptyState, LoadingRegion, notify } from '@/ui/components/common';
+import { EmptyState, ExerciseMotion, LoadingRegion, notify } from '@/ui/components/common';
 import { Skeleton } from '@/ui/components/ui/skeleton';
 import { PageHeader } from '../../layout/PageHeader';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
@@ -68,6 +68,7 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack?: () 
         }
       />
       <div className="flex flex-col gap-4 px-4 py-4">
+        <ExerciseMotion exercise={exercise} />
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-xl font-semibold break-words">{exercise.name}</h2>
           {(exercise.isCustom || deleted) && (
