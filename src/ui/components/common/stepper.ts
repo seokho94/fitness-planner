@@ -57,9 +57,7 @@ export function parseDecimalInput(text: string): number | null {
 }
 
 export type CommitResult =
-  | { kind: 'value'; value: number; outOfRange: boolean }
-  | { kind: 'empty' }
-  | { kind: 'invalid' };
+  { kind: 'value'; value: number; outOfRange: boolean } | { kind: 'empty' } | { kind: 'invalid' };
 
 /**
  * 직접 입력 확정(blur·Enter). precision으로 반올림하고, clamp=true면 min~max로 자른다.
