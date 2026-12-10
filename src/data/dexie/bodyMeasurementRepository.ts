@@ -85,6 +85,16 @@ export class DexieBodyMeasurementRepository implements BodyMeasurementRepository
     return this.store.softDelete(id);
   }
 
+  restore(id: UUID): Promise<BodyMeasurement> {
+    return this.db.transaction('rw', this.db.bodyMeasurements, async () => {
+      const current = await this.store.getById(id, { includeDeleted: true });
+      if (!current) throw new BodyMeasurementNotFoundError();
+      if (current.deletedAt === null) return current;
+      if (await this.findAliveOn(current.measuredOn, id)) throw new DuplicateMeasuredOnError();
+      return this.put({ ...current, deletedAt: null, updatedAt: this.store.now() });
+    });
+  }
+
   /** 그 날짜의 살아 있는 기록. `exceptId`(편집 중인 레코드)는 뺀다. */
   private findAliveOn(measuredOn: LocalDate, exceptId?: UUID): Promise<BodyMeasurement | undefined> {
     return this.db.bodyMeasurements

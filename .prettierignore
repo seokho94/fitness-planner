@@ -1,5 +1,10 @@
+test-results
+playwright-report
+blob-report
 dist
 coverage
 node_modules
 pnpm-lock.yaml
 docs
+# 가져오기 오류 시험용으로 일부러 JSON이 아닌 고정 파일
+src/domain/backup/__fixtures__/not-json.json

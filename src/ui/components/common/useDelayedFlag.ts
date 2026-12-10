@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 /** 로딩 상태 기준 (IA 5.8절). 모든 화면이 같은 값을 쓴다. */
 export const LOADING_DELAY_MS = 200;
@@ -17,7 +17,9 @@ export function useDelayedFlag(
   const [visible, setVisible] = useState(false);
   const shownAt = useRef(0);
 
-  useEffect(() => {
+  // 커밋과 같은 순간에 타이머 정리를 끝낸다. 일반 effect면 active가 false로 커밋된 뒤 정리 전에
+  // 표시 타이머가 먼저 실행되어, 방금 그린 내용을 스켈레톤이 300ms 동안 덮을 수 있다.
+  useLayoutEffect(() => {
     if (active === visible) return;
     if (active) {
       const timer = setTimeout(() => {

@@ -2,7 +2,21 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-do
 import { RouteErrorScreen } from './ErrorBoundary';
 import { AppLayout } from './layout/AppLayout';
 import type { ScreenHandle } from './navigation/screenHandle';
-import { ExercisePickerRoute, PickerHostPage, PlaceholderPage } from './pages/PlaceholderPage';
+import { BodyMeasurementFormPage } from './pages/body/BodyMeasurementFormPage';
+import { BodyPage } from './pages/body/BodyPage';
+import { ExerciseDetailPage } from './pages/exercises/ExerciseDetailPage';
+import { ExerciseFormPage } from './pages/exercises/ExerciseFormPage';
+import { ExerciseLibraryPage, ExercisePickerRoute } from './pages/exercises/ExerciseLibraryPage';
+import { HistoryPage } from './pages/history/HistoryPage';
+import { SessionDetailPage } from './pages/history/SessionDetailPage';
+import { StatsPage } from './pages/history/StatsPage';
+import { HomePage } from './pages/home/HomePage';
+import { WeeklyPlanPage } from './pages/routines/WeeklyPlanPage';
+import { RoutineEditorPage } from './pages/routines/RoutineEditorPage';
+import { RoutineListPage } from './pages/routines/RoutineListPage';
+import { SettingsPage } from './pages/settings/SettingsPage';
+import { SessionSummaryPage } from './pages/workout/SessionSummaryPage';
+import { WorkoutSessionPage } from './pages/workout/WorkoutSessionPage';
 
 function screen(handle: ScreenHandle): ScreenHandle {
   return handle;
@@ -31,27 +45,32 @@ export const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <PlaceholderPage />,
+        element: <HomePage />,
         handle: screen({ screen: 'S-01', title: '홈', tabBar: true }),
       },
       {
         path: 'exercises',
-        element: <PlaceholderPage />,
-        handle: screen({ screen: 'S-02', title: '운동 라이브러리', tabBar: true, parent: toRoutines }),
+        element: <ExerciseLibraryPage />,
+        handle: screen({
+          screen: 'S-02',
+          title: '운동 라이브러리',
+          tabBar: true,
+          parent: toRoutines,
+        }),
       },
       {
         path: 'exercises/new',
-        element: <PlaceholderPage />,
+        element: <ExerciseFormPage />,
         handle: screen({ screen: 'S-04', title: '운동 추가', tabBar: false, parent: toExercises }),
       },
       {
         path: 'exercises/:exerciseId',
-        element: <PlaceholderPage />,
+        element: <ExerciseDetailPage />,
         handle: screen({ screen: 'S-03', title: '운동 상세', tabBar: true, parent: toExercises }),
       },
       {
         path: 'exercises/:exerciseId/edit',
-        element: <PlaceholderPage />,
+        element: <ExerciseFormPage />,
         handle: screen({
           screen: 'S-04',
           title: '운동 편집',
@@ -61,30 +80,30 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'routines',
-        element: <PlaceholderPage />,
+        element: <RoutineListPage />,
         handle: screen({ screen: 'S-05', title: '루틴', tabBar: true }),
       },
       {
         path: 'routines/plan',
-        element: <PlaceholderPage />,
+        element: <WeeklyPlanPage />,
         handle: screen({ screen: 'S-07', title: '주간 계획', tabBar: true, parent: toRoutines }),
       },
       {
         path: 'routines/new',
-        element: <PickerHostPage target="routine" />,
+        element: <RoutineEditorPage />,
         handle: screen({ screen: 'S-06', title: '새 루틴', tabBar: false, parent: toRoutines }),
         children: [routinePicker(() => '/routines/new')],
       },
       {
         path: 'routines/:routineId/edit',
-        element: <PickerHostPage target="routine" />,
+        element: <RoutineEditorPage />,
         handle: screen({ screen: 'S-06', title: '루틴 편집', tabBar: false, parent: toRoutines }),
         children: [routinePicker((p) => `/routines/${p.routineId}/edit`)],
       },
       {
         // S-09 휴식 타이머는 경로 없이 이 화면 위 바텀시트로 연다.
         path: 'workout',
-        element: <PickerHostPage target="session" />,
+        element: <WorkoutSessionPage />,
         handle: screen({
           screen: 'S-08',
           title: '운동 세션',
@@ -109,48 +128,49 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'workout/summary/:sessionId',
-        element: <PlaceholderPage />,
+        element: <SessionSummaryPage />,
         handle: screen({
           screen: 'S-10',
           title: '세션 요약',
           tabBar: false,
           parent: toHome,
           alwaysParent: true,
+          replaceToParent: true,
         }),
       },
       {
         path: 'history',
-        element: <PlaceholderPage />,
+        element: <HistoryPage />,
         handle: screen({ screen: 'S-11', title: '히스토리', tabBar: true }),
       },
       {
         path: 'history/sessions/:sessionId',
-        element: <PlaceholderPage />,
+        element: <SessionDetailPage />,
         handle: screen({ screen: 'S-12', title: '세션 상세', tabBar: true, parent: toHistory }),
       },
       {
         path: 'history/stats',
-        element: <PlaceholderPage />,
+        element: <StatsPage />,
         handle: screen({ screen: 'S-13', title: '통계', tabBar: true, parent: toHistory }),
       },
       {
         path: 'body',
-        element: <PlaceholderPage />,
+        element: <BodyPage />,
         handle: screen({ screen: 'S-14', title: '체성분', tabBar: true }),
       },
       {
         path: 'body/new',
-        element: <PlaceholderPage />,
-        handle: screen({ screen: 'S-15', title: '체성분 입력', tabBar: false, parent: toBody }),
+        element: <BodyMeasurementFormPage />,
+        handle: screen({ screen: 'S-15', title: '측정 추가', tabBar: false, parent: toBody }),
       },
       {
         path: 'body/:measurementId/edit',
-        element: <PlaceholderPage />,
-        handle: screen({ screen: 'S-15', title: '체성분 수정', tabBar: false, parent: toBody }),
+        element: <BodyMeasurementFormPage />,
+        handle: screen({ screen: 'S-15', title: '측정 수정', tabBar: false, parent: toBody }),
       },
       {
         path: 'settings',
-        element: <PlaceholderPage />,
+        element: <SettingsPage />,
         handle: screen({ screen: 'S-16', title: '설정', tabBar: true }),
       },
       { path: '*', element: <Navigate to="/" replace /> },

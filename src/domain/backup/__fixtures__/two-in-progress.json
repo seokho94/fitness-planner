@@ -1,0 +1,212 @@
+{
+  "format": "my-fitness-planner-backup",
+  "schemaVersion": 1,
+  "exportedAt": "2026-09-24T12:10:00.000Z",
+  "app": {
+    "version": "0.1.0",
+    "platform": "android"
+  },
+  "counts": {
+    "exercises": 2,
+    "routines": 1,
+    "routineExercises": 2,
+    "weeklyPlans": 1,
+    "workoutSessions": 3,
+    "workoutSets": 3,
+    "bodyMeasurements": 1,
+    "settings": 1
+  },
+  "data": {
+    "exercises": [
+      {
+        "id": "0192a000-0000-7000-8000-000000000001",
+        "createdAt": "2026-08-01T09:00:00.000Z",
+        "updatedAt": "2026-08-01T09:00:00.000Z",
+        "deletedAt": null,
+        "name": "바벨 벤치프레스",
+        "primaryMuscle": "CHEST",
+        "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+        "equipment": "BARBELL",
+        "trackingType": "WEIGHT_REPS",
+        "isCustom": false
+      },
+      {
+        "id": "01990a1c-4f20-7b3a-9c11-2d5e8f7a0b01",
+        "createdAt": "2026-08-20T10:15:00.000Z",
+        "updatedAt": "2026-08-20T10:15:00.000Z",
+        "deletedAt": null,
+        "name": "링 서포트 홀드",
+        "primaryMuscle": "SHOULDERS",
+        "secondaryMuscles": ["TRICEPS", "ABS"],
+        "equipment": "OTHER",
+        "trackingType": "DURATION",
+        "isCustom": true
+      }
+    ],
+    "routines": [
+      {
+        "id": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "createdAt": "2026-08-20T10:20:00.000Z",
+        "updatedAt": "2026-09-01T11:00:00.000Z",
+        "deletedAt": null,
+        "name": "상체 A",
+        "note": ""
+      }
+    ],
+    "routineExercises": [
+      {
+        "id": "01990a1d-1a10-7d55-9f32-6c7d8e9fa003",
+        "createdAt": "2026-08-20T10:20:00.000Z",
+        "updatedAt": "2026-09-01T11:00:00.000Z",
+        "deletedAt": null,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "exerciseId": "0192a000-0000-7000-8000-000000000001",
+        "orderIndex": 0,
+        "targetSets": 3,
+        "targetReps": 10,
+        "targetWeight": 60,
+        "targetDurationSec": null,
+        "restSec": null
+      },
+      {
+        "id": "01990a1d-1a20-7e66-a043-7d8e9fab0004",
+        "createdAt": "2026-08-20T10:20:00.000Z",
+        "updatedAt": "2026-09-01T11:00:00.000Z",
+        "deletedAt": null,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "exerciseId": "01990a1c-4f20-7b3a-9c11-2d5e8f7a0b01",
+        "orderIndex": 1,
+        "targetSets": 2,
+        "targetReps": null,
+        "targetWeight": null,
+        "targetDurationSec": 30,
+        "restSec": null
+      }
+    ],
+    "weeklyPlans": [
+      {
+        "id": "01990a1e-0000-7f77-b154-8e9fabc10005",
+        "createdAt": "2026-08-20T10:30:00.000Z",
+        "updatedAt": "2026-08-20T10:30:00.000Z",
+        "deletedAt": null,
+        "dayOfWeek": 1,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02"
+      }
+    ],
+    "workoutSessions": [
+      {
+        "id": "01997a20-3c00-7a88-8265-9fabcd210006",
+        "createdAt": "2026-09-21T10:00:00.000Z",
+        "updatedAt": "2026-09-21T11:05:00.000Z",
+        "deletedAt": null,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "status": "COMPLETED",
+        "startedAt": "2026-09-21T10:00:00.000Z",
+        "endedAt": "2026-09-21T11:05:00.000Z",
+        "note": "",
+        "restTimerEndsAt": null
+      },
+      {
+        "id": "01997a20-4000-7a88-8265-9fabcd210001",
+        "createdAt": "2026-09-22T10:00:00.000Z",
+        "updatedAt": "2026-09-22T10:00:00.000Z",
+        "deletedAt": null,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "status": "IN_PROGRESS",
+        "startedAt": "2026-09-22T10:00:00.000Z",
+        "endedAt": null,
+        "note": "",
+        "restTimerEndsAt": null
+      },
+      {
+        "id": "01997a20-4000-7a88-8265-9fabcd210002",
+        "createdAt": "2026-09-22T10:00:00.000Z",
+        "updatedAt": "2026-09-22T10:00:00.000Z",
+        "deletedAt": null,
+        "routineId": "01990a1d-1a00-7c44-8e21-5b6c7d8e9f02",
+        "status": "IN_PROGRESS",
+        "startedAt": "2026-09-22T10:00:00.000Z",
+        "endedAt": null,
+        "note": "",
+        "restTimerEndsAt": null
+      }
+    ],
+    "workoutSets": [
+      {
+        "id": "01997a20-3c10-7b99-9376-abcde3210007",
+        "createdAt": "2026-09-21T10:00:00.000Z",
+        "updatedAt": "2026-09-21T10:12:30.000Z",
+        "deletedAt": null,
+        "sessionId": "01997a20-3c00-7a88-8265-9fabcd210006",
+        "exerciseId": "0192a000-0000-7000-8000-000000000001",
+        "exerciseOrder": 0,
+        "setOrder": 0,
+        "setType": "NORMAL",
+        "weight": 60,
+        "reps": 10,
+        "durationSec": null,
+        "rpe": 8,
+        "isCompleted": true,
+        "completedAt": "2026-09-21T10:12:30.000Z"
+      },
+      {
+        "id": "01997a20-3c20-7caa-a487-bcdef4320008",
+        "createdAt": "2026-09-21T10:00:00.000Z",
+        "updatedAt": "2026-09-21T10:51:00.000Z",
+        "deletedAt": null,
+        "sessionId": "01997a20-3c00-7a88-8265-9fabcd210006",
+        "exerciseId": "01990a1c-4f20-7b3a-9c11-2d5e8f7a0b01",
+        "exerciseOrder": 1,
+        "setOrder": 0,
+        "setType": "NORMAL",
+        "weight": null,
+        "reps": null,
+        "durationSec": 30,
+        "rpe": null,
+        "isCompleted": true,
+        "completedAt": "2026-09-21T10:51:00.000Z"
+      },
+      {
+        "id": "01997a20-3c30-7dbb-b598-cdef05430009",
+        "createdAt": "2026-09-21T10:00:00.000Z",
+        "updatedAt": "2026-09-21T11:05:00.000Z",
+        "deletedAt": "2026-09-21T11:05:00.000Z",
+        "sessionId": "01997a20-3c00-7a88-8265-9fabcd210006",
+        "exerciseId": "01990a1c-4f20-7b3a-9c11-2d5e8f7a0b01",
+        "exerciseOrder": 1,
+        "setOrder": 1,
+        "setType": "NORMAL",
+        "weight": null,
+        "reps": null,
+        "durationSec": 30,
+        "rpe": null,
+        "isCompleted": false,
+        "completedAt": null
+      }
+    ],
+    "bodyMeasurements": [
+      {
+        "id": "01997f31-0000-7ecc-86a9-def016540010",
+        "createdAt": "2026-09-22T22:30:00.000Z",
+        "updatedAt": "2026-09-22T22:30:00.000Z",
+        "deletedAt": null,
+        "measuredOn": "2026-09-23",
+        "weightKg": 72.4,
+        "bodyFatPercent": 18.5,
+        "skeletalMuscleKg": 33.1,
+        "note": "공복"
+      }
+    ],
+    "settings": [
+      {
+        "id": "0192a000-0000-7000-8000-000000000000",
+        "createdAt": "2026-08-01T09:00:00.000Z",
+        "updatedAt": "2026-09-10T08:00:00.000Z",
+        "deletedAt": null,
+        "defaultRestSec": 90,
+        "weightUnit": "KG",
+        "weekStartsOn": 1
+      }
+    ]
+  }
+}

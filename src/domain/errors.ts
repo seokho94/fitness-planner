@@ -50,10 +50,23 @@ export class SessionNotInProgressError extends DomainError {
   }
 }
 
-/** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절) */
-export class SetValidationError extends DomainError {
-  constructor(message = '세트 값이 올바르지 않아요.') {
+/** 수정·삭제할 지난 세션이 살아 있는 COMPLETED가 아님 (T1 7.1절, T6 5.3.3절) */
+export class SessionNotEditableError extends DomainError {
+  constructor(message = '삭제되었거나 수정할 수 없는 세션이에요.') {
     super(message);
+  }
+}
+
+/** 기록 유형별 필수·null 규칙 또는 범위 위반 (T1 2.6절, 4.1절, 4.4절). `issues`의 path는 `weight`처럼 필드 이름이다. */
+export class SetValidationError extends DomainError {
+  readonly issues: ReadonlyArray<{ path: string; message: string }>;
+
+  constructor(
+    message = '세트 값이 올바르지 않아요.',
+    issues: ReadonlyArray<{ path: string; message: string }> = [],
+  ) {
+    super(message);
+    this.issues = issues;
   }
 }
 
@@ -97,6 +110,60 @@ export class BodyMeasurementValidationError extends DomainError {
 /** 수정·삭제 대상 체성분 기록이 없거나 이미 삭제됨. T1 8.2절 목록 밖이며 `BodyMeasurementRepository.save()`가 던진다. */
 export class BodyMeasurementNotFoundError extends DomainError {
   constructor(message = '측정 기록을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
+/**
+ * 루틴·루틴 항목이 T1 2.2·2.3절, T5 4.6절 규칙 위반. `issues`의 path는 `name`, `items.1.targetReps`처럼 쓴다.
+ * T1 8.2절 목록 밖이며 `RoutineRepository.save()`가 던진다.
+ */
+export class RoutineValidationError extends DomainError {
+  readonly issues: ReadonlyArray<{ path: string; message: string }>;
+
+  constructor(
+    message = '루틴 정보가 올바르지 않아요.',
+    issues: ReadonlyArray<{ path: string; message: string }> = [],
+  ) {
+    super(message);
+    this.issues = issues;
+  }
+}
+
+/** 루틴 항목이 없거나 삭제된 운동을 가리킴 (T5 4.6·4.7절). T1 8.2절 목록 밖이며 `RoutineRepository.save()`가 던진다. */
+export class RoutineExerciseUnavailableError extends DomainError {
+  readonly exerciseIds: readonly string[];
+
+  constructor(exerciseIds: readonly string[] = [], message = '삭제된 운동이 있어요. 빼고 저장해 주세요.') {
+    super(message);
+    this.exerciseIds = exerciseIds;
+  }
+}
+
+/** 수정·삭제·배정할 루틴이 없거나 이미 삭제됨 (T5 4.7·5.5절). T1 8.2절 목록 밖이며 `RoutineRepository`·`WeeklyPlanRepository`가 던진다. */
+export class RoutineNotFoundError extends DomainError {
+  constructor(message = '삭제된 루틴이에요.') {
+    super(message);
+  }
+}
+
+/** 되살릴 요일 배정이 없음 (T5 5.4절). T1 8.2절 목록 밖이며 `WeeklyPlanRepository.restore()`가 던진다. */
+export class WeeklyPlanNotFoundError extends DomainError {
+  constructor(message = '요일 배정을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
+/** 복원할 세션이 없음 (T1 7.1절). T1 8.2절 목록 밖이며 `SessionRepository.restore()`가 던진다. */
+export class SessionNotFoundError extends DomainError {
+  constructor(message = '세션을 찾을 수 없어요.') {
+    super(message);
+  }
+}
+
+/** 대상 세트가 없거나 이미 삭제됨 (T6 4.3절). T1 8.2절 목록 밖이며 `SetRepository`가 던진다. */
+export class SetNotFoundError extends DomainError {
+  constructor(message = '세트를 찾을 수 없어요.') {
     super(message);
   }
 }

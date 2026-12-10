@@ -6,6 +6,7 @@ import {
   DuplicateMeasuredOnError,
   ExerciseInUseError,
   SessionAlreadyInProgressError,
+  SessionNotEditableError,
   SessionNotInProgressError,
   SetValidationError,
   TrackingTypeLockedError,
@@ -20,11 +21,12 @@ const ERROR_CLASSES: Array<new () => DomainError> = [
   SessionNotInProgressError,
   SetValidationError,
   DuplicateMeasuredOnError,
+  SessionNotEditableError,
 ];
 
 describe('오류 클래스 (T1 8.2절)', () => {
-  it('8개다', () => {
-    expect(ERROR_CLASSES).toHaveLength(8);
+  it('9개다', () => {
+    expect(ERROR_CLASSES).toHaveLength(9);
   });
 
   it.each(ERROR_CLASSES)('%o는 자기 클래스에만 instanceof가 참이다', (ErrorClass) => {

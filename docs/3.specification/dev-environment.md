@@ -64,6 +64,7 @@
 | @testing-library/dom | 10.4.2 | RTL 피어 의존성 |
 | @testing-library/jest-dom | 7.0.1 | DOM 매처 (`/vitest` 진입점) |
 | fake-indexeddb | 6.2.5 | Node에서 IndexedDB 대체 (`fake-indexeddb/auto`, 테스트 셋업에서 로드) |
+| @playwright/test | ^1.65.2 (설치 1.65.2) | E2E 테스트. FP-56에서 추가. 상세는 [e2e-setup.md](./e2e-setup.md) |
 
 `package.json`은 위 버전을 `^`(TypeScript만 `~`) 범위로 적는다. 실제 설치 버전은 `pnpm-lock.yaml`이 고정한다.
 
@@ -79,7 +80,7 @@
 
 | 항목 | 파일 | 내용 |
 | --- | --- | --- |
-| TypeScript | `tsconfig.json`(참조), `tsconfig.app.json`(src), `tsconfig.node.json`(설정 파일) | `strict`, `noUnusedLocals/Parameters`, `noUncheckedSideEffectImports`, 경로 별칭 `@/*` → `src/*` |
+| TypeScript | `tsconfig.json`(참조), `tsconfig.app.json`(src), `tsconfig.node.json`(설정 파일), `tsconfig.e2e.json`(e2e, `playwright.config.ts`) | `strict`, `noUnusedLocals/Parameters`, `noUncheckedSideEffectImports`, 경로 별칭 `@/*` → `src/*` |
 | Vite | `vite.config.ts` | React·Tailwind 플러그인, 별칭 `@` → `src` |
 | Vitest | `vitest.config.ts` | Vite 설정 병합, `environment: 'jsdom'`, 셋업 `src/test/setup.ts`, 대상 `src/**/*.{test,spec}.{ts,tsx}`(docs의 검증 스크립트 제외) |
 | 테스트 셋업 | `src/test/setup.ts` | jest-dom 매처, `fake-indexeddb/auto`, 테스트마다 `cleanup()` |
@@ -104,7 +105,7 @@
 
 ## 7. 스크립트
 
-`dev`, `build`(`tsc -b && vite build`), `preview`, `test`(`vitest run`), `test:watch`, `lint`(`eslint .`), `typecheck`(`tsc -b`), `format`(`prettier --write .`), `format:check`.
+`dev`, `build`(`tsc -b && vite build`), `preview`, `test`(`vitest run`), `test:watch`, `e2e`(`playwright test`), `lint`(`eslint .`), `typecheck`(`tsc -b`), `format`(`prettier --write .`), `format:check`.
 
 ## 8. CI (GitHub Actions)
 
@@ -122,7 +123,7 @@
 | 6 | Test | `pnpm test` |
 | 7 | Build | `pnpm build` |
 
-- E2E(Playwright) 잡은 T11에서 추가한다.
+- 잡 `e2e`(FP-56)는 `check`와 나란히 돌며 `pnpm e2e`를 실행한다. Chromium 바이너리를 캐시하고, 실패하면 `test-results/`(trace)를 아티팩트로 올린다. 상세는 [e2e-setup.md](./e2e-setup.md) 4장.
 - `--frozen-lockfile`이라 `pnpm-lock.yaml`이 커밋되어 있어야 CI가 통과한다(9장 첫 항목, 이슈 [ci-missing-pnpm-lockfile](../4.issue/ci-missing-pnpm-lockfile.md)).
 
 ## 9. 남은 확인 사항

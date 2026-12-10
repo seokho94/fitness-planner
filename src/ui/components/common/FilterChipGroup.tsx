@@ -17,6 +17,8 @@ interface FilterChipGroupBaseProps {
   disabled?: boolean;
   /** 오류 문구(입력 폼에서 필수 선택일 때) */
   error?: string;
+  /** 그룹 아래 도움말. 그룹의 aria-describedby로 연결한다 */
+  description?: string;
   className?: string;
 }
 
@@ -62,12 +64,14 @@ function ChipContent({ label }: { label: string }) {
  * multiple은 모두 해제하거나 "전체"를 누르면 빈 배열(= 전체)을 보낸다.
  */
 export function FilterChipGroup(props: FilterChipGroupProps) {
-  const { options, label, disabled = false, error, className } = props;
+  const { options, label, disabled = false, error, description, className } = props;
   const errorId = useId();
+  const descriptionId = useId();
+  const describedBy = [description && descriptionId, error && errorId].filter(Boolean).join(' ');
   const a11y = {
     'aria-label': label,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
+    'aria-describedby': describedBy || undefined,
   };
   const groupClass = cn('flex gap-2 overflow-x-auto py-1', className);
 
@@ -131,6 +135,11 @@ export function FilterChipGroup(props: FilterChipGroupProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {group}
+      {description && (
+        <p id={descriptionId} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+      )}
       {error && (
         <p id={errorId} role="alert" className="flex items-center gap-1 text-sm text-destructive">
           <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />

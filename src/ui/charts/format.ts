@@ -1,6 +1,6 @@
 // 차트 축·툴팁·요약 문구 형식 (T7 7.3~7.4절). 모두 사용자 로컬 시간 기준이다.
-import type { MuscleGroup } from '@/domain/enums';
 import { parseLocalDate } from '@/domain/date';
+import { MUSCLE_LABELS } from '@/domain/labels';
 import type { LocalDate } from '@/domain/types';
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'] as const;
@@ -9,22 +9,8 @@ const integerFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 
 const decimalFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
 const compactFormat = new Intl.NumberFormat('ko-KR', { notation: 'compact' });
 
-/** 부위 표시 이름 (S2 3.5절) */
-export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
-  CHEST: '가슴',
-  BACK: '등',
-  SHOULDERS: '어깨',
-  BICEPS: '이두',
-  TRICEPS: '삼두',
-  FOREARMS: '전완',
-  ABS: '복근',
-  QUADRICEPS: '대퇴사두',
-  HAMSTRINGS: '햄스트링',
-  GLUTES: '둔근',
-  CALVES: '종아리',
-  FULL_BODY: '전신',
-  CARDIO: '유산소',
-};
+/** 부위 표시 이름 (S2 3.5절). 표는 domain/labels 한 곳에 둔다 */
+export { MUSCLE_LABELS };
 
 const toDate = (value: Date | LocalDate | number): Date =>
   typeof value === 'string' ? parseLocalDate(value) : new Date(value);

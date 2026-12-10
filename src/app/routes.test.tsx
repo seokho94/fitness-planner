@@ -6,9 +6,12 @@ afterEach(() => {
   resetViewport();
 });
 
+// 홈 헤더는 오늘 날짜다(T5 6.1절)
+const HOME_TITLE = /^오늘 /;
+
 /** IA 2.1절 경로 표: [경로, 화면 ID, 헤더 제목] */
-const ROUTE_TABLE: Array<[string, string, string]> = [
-  ['/', 'S-01', '홈'],
+const ROUTE_TABLE: Array<[string, string, string | RegExp]> = [
+  ['/', 'S-01', HOME_TITLE],
   ['/exercises', 'S-02', '운동 라이브러리'],
   ['/workout/exercises', 'S-02', '운동 선택'],
   ['/routines/new/exercises', 'S-02', '운동 선택'],
@@ -26,8 +29,8 @@ const ROUTE_TABLE: Array<[string, string, string]> = [
   ['/history/sessions/s-1', 'S-12', '세션 상세'],
   ['/history/stats', 'S-13', '통계'],
   ['/body', 'S-14', '체성분'],
-  ['/body/new', 'S-15', '체성분 입력'],
-  ['/body/m-1/edit', 'S-15', '체성분 수정'],
+  ['/body/new', 'S-15', '측정 추가'],
+  ['/body/m-1/edit', 'S-15', '측정 수정'],
   ['/settings', 'S-16', '설정'],
 ];
 
@@ -73,13 +76,13 @@ describe('라우팅 (IA 2.1절)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '루틴 편집' })).toBeInTheDocument();
     expect(container.querySelector('[data-screen="S-06"]')).not.toBeNull();
-    expect(screen.getByText('S-02 선택 모드(루틴) 화면 자리')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '운동 선택' })).toBeInTheDocument();
   });
 
   it('없는 경로는 /로 보낸다', async () => {
     const { router } = renderAt(['/no-such-page']);
 
-    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 });
@@ -179,7 +182,7 @@ describe('오버레이 스택과 Android 뒤로 (IA 2.4절)', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/routines/new'));
-    expect(screen.queryByText('S-02 선택 모드(루틴) 화면 자리')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: '운동 선택' })).not.toBeInTheDocument();
   });
 
   it('ESC는 오버레이가 없으면 화면을 옮기지 않는다', () => {
@@ -195,7 +198,7 @@ describe('오버레이 스택과 Android 뒤로 (IA 2.4절)', () => {
     platform.backButton.press();
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     // 라우터 상태는 바로 바뀌지만 뒤로 핸들러는 홈을 다시 그린 뒤에야 새 경로로 다시 등록된다.
-    expect(await screen.findByRole('heading', { level: 1, name: '홈' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: HOME_TITLE })).toBeInTheDocument();
 
     platform.backButton.press();
     await waitFor(() => expect(platform.backButton.exited).toBe(true));

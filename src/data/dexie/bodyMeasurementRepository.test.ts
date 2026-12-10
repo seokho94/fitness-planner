@@ -209,6 +209,36 @@ describe('DexieBodyMeasurementRepository (T1 2.7절, T8 2~3장)', () => {
     });
   });
 
+  describe('restore()', () => {
+    it('deletedAt을 비우고 updatedAt을 갱신한다 (AC-BM-04-5)', async () => {
+      const m = await repo.save(input());
+      await repo.remove(m.id);
+      clock.set('2026-10-07T09:10:00.000Z');
+
+      const restored = await repo.restore(m.id);
+
+      expect(restored).toMatchObject({ id: m.id, deletedAt: null, updatedAt: '2026-10-07T09:10:00.000Z' });
+      expect(await repo.getByDate('2026-10-01')).toEqual(restored);
+    });
+
+    it('그 사이 같은 날짜에 새 기록이 생겼으면 되살리지 않는다 (AC-BM-04-6)', async () => {
+      const a = await repo.save(input());
+      await repo.remove(a.id);
+      const c = await repo.save(input({ weightKg: 72.0 }));
+
+      await expect(repo.restore(a.id)).rejects.toBeInstanceOf(DuplicateMeasuredOnError);
+      expect((await alive('2026-10-01')).map((m) => m.id)).toEqual([c.id]);
+    });
+
+    it('살아 있으면 그대로, 없으면 BodyMeasurementNotFoundError', async () => {
+      const m = await repo.save(input());
+      expect(await repo.restore(m.id)).toEqual(m);
+      await expect(repo.restore('0192a000-0000-7000-8000-0000000000ff')).rejects.toBeInstanceOf(
+        BodyMeasurementNotFoundError,
+      );
+    });
+  });
+
   describe('조회', () => {
     it('getByDate()는 그 날짜의 살아 있는 기록을 돌려준다', async () => {
       const deleted = await repo.save(input());

@@ -1,0 +1,1416 @@
+{
+  "version": 1,
+  "seededAt": "2026-10-01T00:00:00.000Z",
+  "exercises": [
+    {
+      "id": "0192a000-0000-7000-8000-000000000001",
+      "code": "BARBELL_BENCH_PRESS",
+      "name": "바벨 벤치프레스",
+      "nameEn": "Barbell Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000002",
+      "code": "INCLINE_BARBELL_BENCH_PRESS",
+      "name": "인클라인 바벨 벤치프레스",
+      "nameEn": "Incline Barbell Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS", "TRICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000003",
+      "code": "DECLINE_BARBELL_BENCH_PRESS",
+      "name": "디클라인 바벨 벤치프레스",
+      "nameEn": "Decline Barbell Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000004",
+      "code": "DUMBBELL_BENCH_PRESS",
+      "name": "덤벨 벤치프레스",
+      "nameEn": "Dumbbell Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000005",
+      "code": "INCLINE_DUMBBELL_BENCH_PRESS",
+      "name": "인클라인 덤벨 벤치프레스",
+      "nameEn": "Incline Dumbbell Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS", "TRICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000006",
+      "code": "DUMBBELL_FLY",
+      "name": "덤벨 플라이",
+      "nameEn": "Dumbbell Fly",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000007",
+      "code": "INCLINE_DUMBBELL_FLY",
+      "name": "인클라인 덤벨 플라이",
+      "nameEn": "Incline Dumbbell Fly",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000008",
+      "code": "MACHINE_CHEST_PRESS",
+      "name": "체스트 프레스 머신",
+      "nameEn": "Machine Chest Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000009",
+      "code": "INCLINE_MACHINE_CHEST_PRESS",
+      "name": "인클라인 체스트 프레스 머신",
+      "nameEn": "Incline Machine Chest Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS", "TRICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000010",
+      "code": "PEC_DECK_FLY",
+      "name": "펙덱 플라이",
+      "nameEn": "Pec Deck Fly",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000011",
+      "code": "CABLE_CROSSOVER",
+      "name": "케이블 크로스오버",
+      "nameEn": "Cable Crossover",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000012",
+      "code": "SMITH_MACHINE_BENCH_PRESS",
+      "name": "스미스 머신 벤치프레스",
+      "nameEn": "Smith Machine Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000013",
+      "code": "SMITH_MACHINE_INCLINE_BENCH_PRESS",
+      "name": "스미스 머신 인클라인 벤치프레스",
+      "nameEn": "Smith Machine Incline Bench Press",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["SHOULDERS", "TRICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000014",
+      "code": "DUMBBELL_PULLOVER",
+      "name": "덤벨 풀오버",
+      "nameEn": "Dumbbell Pullover",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["BACK", "TRICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000015",
+      "code": "PUSH_UP",
+      "name": "푸시업",
+      "nameEn": "Push-up",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS", "ABS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000016",
+      "code": "CHEST_DIP",
+      "name": "딥스",
+      "nameEn": "Chest Dip",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000017",
+      "code": "WEIGHTED_DIP",
+      "name": "가중 딥스",
+      "nameEn": "Weighted Dip",
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": ["TRICEPS", "SHOULDERS"],
+      "equipment": "OTHER",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000018",
+      "code": "CONVENTIONAL_DEADLIFT",
+      "name": "컨벤셔널 데드리프트",
+      "nameEn": "Conventional Deadlift",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["HAMSTRINGS", "GLUTES", "FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000019",
+      "code": "BARBELL_ROW",
+      "name": "바벨 로우",
+      "nameEn": "Bent-over Barbell Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS", "FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000020",
+      "code": "ONE_ARM_DUMBBELL_ROW",
+      "name": "원암 덤벨 로우",
+      "nameEn": "One-arm Dumbbell Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000021",
+      "code": "LAT_PULLDOWN",
+      "name": "랫풀다운",
+      "nameEn": "Lat Pulldown",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000022",
+      "code": "CLOSE_GRIP_LAT_PULLDOWN",
+      "name": "클로즈그립 랫풀다운",
+      "nameEn": "Close-grip Lat Pulldown",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000023",
+      "code": "SEATED_CABLE_ROW",
+      "name": "시티드 케이블 로우",
+      "nameEn": "Seated Cable Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000024",
+      "code": "T_BAR_ROW",
+      "name": "티바 로우",
+      "nameEn": "T-Bar Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000025",
+      "code": "SEATED_ROW_MACHINE",
+      "name": "시티드 로우 머신",
+      "nameEn": "Seated Row Machine",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000026",
+      "code": "HIGH_ROW_MACHINE",
+      "name": "하이 로우 머신",
+      "nameEn": "Machine High Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000027",
+      "code": "STRAIGHT_ARM_PULLDOWN",
+      "name": "스트레이트 암 풀다운",
+      "nameEn": "Straight-arm Pulldown",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000028",
+      "code": "PULL_UP",
+      "name": "풀업",
+      "nameEn": "Pull-up",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS", "FOREARMS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000029",
+      "code": "CHIN_UP",
+      "name": "친업",
+      "nameEn": "Chin-up",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000030",
+      "code": "WEIGHTED_PULL_UP",
+      "name": "가중 풀업",
+      "nameEn": "Weighted Pull-up",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS", "FOREARMS"],
+      "equipment": "OTHER",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000031",
+      "code": "INVERTED_ROW",
+      "name": "인버티드 로우",
+      "nameEn": "Inverted Row",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000032",
+      "code": "BACK_EXTENSION",
+      "name": "백 익스텐션",
+      "nameEn": "Back Extension",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000033",
+      "code": "RACK_PULL",
+      "name": "랙 풀",
+      "nameEn": "Rack Pull",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["GLUTES", "FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000034",
+      "code": "BARBELL_SHRUG",
+      "name": "바벨 슈러그",
+      "nameEn": "Barbell Shrug",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000035",
+      "code": "DUMBBELL_SHRUG",
+      "name": "덤벨 슈러그",
+      "nameEn": "Dumbbell Shrug",
+      "primaryMuscle": "BACK",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000036",
+      "code": "BARBELL_OVERHEAD_PRESS",
+      "name": "바벨 오버헤드 프레스",
+      "nameEn": "Barbell Overhead Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000037",
+      "code": "DUMBBELL_SHOULDER_PRESS",
+      "name": "덤벨 숄더 프레스",
+      "nameEn": "Dumbbell Shoulder Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000038",
+      "code": "MACHINE_SHOULDER_PRESS",
+      "name": "숄더 프레스 머신",
+      "nameEn": "Machine Shoulder Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000039",
+      "code": "SMITH_MACHINE_SHOULDER_PRESS",
+      "name": "스미스 머신 숄더 프레스",
+      "nameEn": "Smith Machine Shoulder Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000040",
+      "code": "ARNOLD_PRESS",
+      "name": "아놀드 프레스",
+      "nameEn": "Arnold Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000041",
+      "code": "DUMBBELL_LATERAL_RAISE",
+      "name": "덤벨 사이드 레터럴 레이즈",
+      "nameEn": "Dumbbell Lateral Raise",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": [],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000042",
+      "code": "CABLE_LATERAL_RAISE",
+      "name": "케이블 사이드 레터럴 레이즈",
+      "nameEn": "Cable Lateral Raise",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000043",
+      "code": "MACHINE_LATERAL_RAISE",
+      "name": "사이드 레터럴 레이즈 머신",
+      "nameEn": "Machine Lateral Raise",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000044",
+      "code": "DUMBBELL_FRONT_RAISE",
+      "name": "덤벨 프론트 레이즈",
+      "nameEn": "Dumbbell Front Raise",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["CHEST"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000045",
+      "code": "BENT_OVER_LATERAL_RAISE",
+      "name": "벤트오버 레터럴 레이즈",
+      "nameEn": "Bent-over Lateral Raise",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["BACK"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000046",
+      "code": "REVERSE_PEC_DECK",
+      "name": "리버스 펙덱 플라이",
+      "nameEn": "Reverse Pec Deck Fly",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["BACK"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000047",
+      "code": "FACE_PULL",
+      "name": "페이스 풀",
+      "nameEn": "Face Pull",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["BACK"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000048",
+      "code": "BARBELL_UPRIGHT_ROW",
+      "name": "바벨 업라이트 로우",
+      "nameEn": "Barbell Upright Row",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["BACK", "BICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000049",
+      "code": "LANDMINE_PRESS",
+      "name": "랜드마인 프레스",
+      "nameEn": "Landmine Press",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["CHEST", "TRICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000050",
+      "code": "PIKE_PUSH_UP",
+      "name": "파이크 푸시업",
+      "nameEn": "Pike Push-up",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["TRICEPS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000051",
+      "code": "BARBELL_CURL",
+      "name": "바벨 컬",
+      "nameEn": "Barbell Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000052",
+      "code": "EZ_BAR_CURL",
+      "name": "이지바 컬",
+      "nameEn": "EZ-Bar Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000053",
+      "code": "DUMBBELL_CURL",
+      "name": "덤벨 컬",
+      "nameEn": "Dumbbell Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000054",
+      "code": "HAMMER_CURL",
+      "name": "해머 컬",
+      "nameEn": "Hammer Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000055",
+      "code": "INCLINE_DUMBBELL_CURL",
+      "name": "인클라인 덤벨 컬",
+      "nameEn": "Incline Dumbbell Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000056",
+      "code": "CONCENTRATION_CURL",
+      "name": "컨센트레이션 컬",
+      "nameEn": "Concentration Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000057",
+      "code": "EZ_BAR_PREACHER_CURL",
+      "name": "이지바 프리처 컬",
+      "nameEn": "EZ-Bar Preacher Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000058",
+      "code": "MACHINE_BICEPS_CURL",
+      "name": "바이셉스 컬 머신",
+      "nameEn": "Machine Biceps Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000059",
+      "code": "CABLE_CURL",
+      "name": "케이블 컬",
+      "nameEn": "Cable Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000060",
+      "code": "CABLE_TRICEPS_PUSHDOWN",
+      "name": "트라이셉스 푸시다운",
+      "nameEn": "Cable Triceps Pushdown",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000061",
+      "code": "ROPE_TRICEPS_PUSHDOWN",
+      "name": "로프 푸시다운",
+      "nameEn": "Rope Triceps Pushdown",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000062",
+      "code": "CABLE_OVERHEAD_TRICEPS_EXTENSION",
+      "name": "케이블 오버헤드 트라이셉스 익스텐션",
+      "nameEn": "Cable Overhead Triceps Extension",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000063",
+      "code": "LYING_TRICEPS_EXTENSION",
+      "name": "라잉 트라이셉스 익스텐션",
+      "nameEn": "Lying Triceps Extension (Skull Crusher)",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000064",
+      "code": "DUMBBELL_OVERHEAD_TRICEPS_EXTENSION",
+      "name": "덤벨 오버헤드 트라이셉스 익스텐션",
+      "nameEn": "Dumbbell Overhead Triceps Extension",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000065",
+      "code": "DUMBBELL_KICKBACK",
+      "name": "덤벨 킥백",
+      "nameEn": "Dumbbell Triceps Kickback",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000066",
+      "code": "CLOSE_GRIP_BENCH_PRESS",
+      "name": "클로즈그립 벤치프레스",
+      "nameEn": "Close-grip Bench Press",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": ["CHEST", "SHOULDERS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000067",
+      "code": "BENCH_DIP",
+      "name": "벤치 딥스",
+      "nameEn": "Bench Dip",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": ["CHEST", "SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000068",
+      "code": "MACHINE_DIP",
+      "name": "딥스 머신",
+      "nameEn": "Machine Dip",
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": ["CHEST", "SHOULDERS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000069",
+      "code": "BARBELL_WRIST_CURL",
+      "name": "바벨 리스트 컬",
+      "nameEn": "Barbell Wrist Curl",
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000070",
+      "code": "REVERSE_BARBELL_CURL",
+      "name": "리버스 바벨 컬",
+      "nameEn": "Reverse Barbell Curl",
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": ["BICEPS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000071",
+      "code": "DEAD_HANG",
+      "name": "데드 행",
+      "nameEn": "Dead Hang",
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": ["BACK"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000072",
+      "code": "BARBELL_BACK_SQUAT",
+      "name": "바벨 백 스쿼트",
+      "nameEn": "Barbell Back Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS", "ABS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000073",
+      "code": "BARBELL_FRONT_SQUAT",
+      "name": "바벨 프론트 스쿼트",
+      "nameEn": "Barbell Front Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "ABS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000074",
+      "code": "SMITH_MACHINE_SQUAT",
+      "name": "스미스 머신 스쿼트",
+      "nameEn": "Smith Machine Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000075",
+      "code": "LEG_PRESS",
+      "name": "레그 프레스",
+      "nameEn": "Leg Press",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000076",
+      "code": "HACK_SQUAT_MACHINE",
+      "name": "핵 스쿼트 머신",
+      "nameEn": "Machine Hack Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000077",
+      "code": "V_SQUAT_MACHINE",
+      "name": "브이 스쿼트 머신",
+      "nameEn": "V-Squat Machine",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000078",
+      "code": "LEG_EXTENSION",
+      "name": "레그 익스텐션",
+      "nameEn": "Leg Extension",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000079",
+      "code": "GOBLET_SQUAT",
+      "name": "고블릿 스쿼트",
+      "nameEn": "Goblet Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "ABS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000080",
+      "code": "BULGARIAN_SPLIT_SQUAT",
+      "name": "덤벨 불가리안 스플릿 스쿼트",
+      "nameEn": "Dumbbell Bulgarian Split Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000081",
+      "code": "DUMBBELL_LUNGE",
+      "name": "덤벨 런지",
+      "nameEn": "Dumbbell Lunge",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000082",
+      "code": "DUMBBELL_STEP_UP",
+      "name": "덤벨 스텝업",
+      "nameEn": "Dumbbell Step-up",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000083",
+      "code": "BODYWEIGHT_SQUAT",
+      "name": "맨몸 스쿼트",
+      "nameEn": "Bodyweight Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000084",
+      "code": "BODYWEIGHT_LUNGE",
+      "name": "맨몸 런지",
+      "nameEn": "Bodyweight Lunge",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000085",
+      "code": "JUMP_SQUAT",
+      "name": "점프 스쿼트",
+      "nameEn": "Jump Squat",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES", "CALVES"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000086",
+      "code": "WALL_SIT",
+      "name": "월 싯",
+      "nameEn": "Wall Sit",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": ["GLUTES"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000087",
+      "code": "HIP_ADDUCTION_MACHINE",
+      "name": "힙 어덕션 머신",
+      "nameEn": "Hip Adduction Machine",
+      "primaryMuscle": "QUADRICEPS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000088",
+      "code": "BARBELL_ROMANIAN_DEADLIFT",
+      "name": "루마니안 데드리프트",
+      "nameEn": "Barbell Romanian Deadlift",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": ["GLUTES", "BACK"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000089",
+      "code": "DUMBBELL_ROMANIAN_DEADLIFT",
+      "name": "덤벨 루마니안 데드리프트",
+      "nameEn": "Dumbbell Romanian Deadlift",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": ["GLUTES", "BACK"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000090",
+      "code": "STIFF_LEG_DEADLIFT",
+      "name": "스티프 레그 데드리프트",
+      "nameEn": "Stiff-leg Deadlift",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": ["GLUTES", "BACK"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000091",
+      "code": "LYING_LEG_CURL",
+      "name": "라잉 레그 컬",
+      "nameEn": "Lying Leg Curl",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": ["CALVES"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000092",
+      "code": "SEATED_LEG_CURL",
+      "name": "시티드 레그 컬",
+      "nameEn": "Seated Leg Curl",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000093",
+      "code": "GOOD_MORNING",
+      "name": "굿모닝",
+      "nameEn": "Good Morning",
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": ["GLUTES", "BACK"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000094",
+      "code": "BARBELL_HIP_THRUST",
+      "name": "바벨 힙 쓰러스트",
+      "nameEn": "Barbell Hip Thrust",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000095",
+      "code": "HIP_THRUST_MACHINE",
+      "name": "힙 쓰러스트 머신",
+      "nameEn": "Hip Thrust Machine",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS"],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000096",
+      "code": "GLUTE_BRIDGE",
+      "name": "글루트 브릿지",
+      "nameEn": "Glute Bridge",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000097",
+      "code": "CABLE_GLUTE_KICKBACK",
+      "name": "케이블 킥백",
+      "nameEn": "Cable Glute Kickback",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS"],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000098",
+      "code": "HIP_ABDUCTION_MACHINE",
+      "name": "힙 어브덕션 머신",
+      "nameEn": "Hip Abduction Machine",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000099",
+      "code": "SUMO_DEADLIFT",
+      "name": "스모 데드리프트",
+      "nameEn": "Sumo Deadlift",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["QUADRICEPS", "HAMSTRINGS", "BACK"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000100",
+      "code": "DUMBBELL_SUMO_SQUAT",
+      "name": "덤벨 와이드 스쿼트",
+      "nameEn": "Dumbbell Sumo Squat",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["QUADRICEPS"],
+      "equipment": "DUMBBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000101",
+      "code": "KETTLEBELL_SWING",
+      "name": "케틀벨 스윙",
+      "nameEn": "Kettlebell Swing",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS", "BACK", "SHOULDERS"],
+      "equipment": "KETTLEBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000102",
+      "code": "DONKEY_KICK",
+      "name": "동키 킥",
+      "nameEn": "Donkey Kick",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": ["HAMSTRINGS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000103",
+      "code": "STANDING_CALF_RAISE_MACHINE",
+      "name": "스탠딩 카프 레이즈 머신",
+      "nameEn": "Standing Calf Raise Machine",
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000104",
+      "code": "SEATED_CALF_RAISE_MACHINE",
+      "name": "시티드 카프 레이즈 머신",
+      "nameEn": "Seated Calf Raise Machine",
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000105",
+      "code": "LEG_PRESS_CALF_RAISE",
+      "name": "레그 프레스 카프 레이즈",
+      "nameEn": "Leg Press Calf Raise",
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000106",
+      "code": "BODYWEIGHT_CALF_RAISE",
+      "name": "맨몸 카프 레이즈",
+      "nameEn": "Bodyweight Calf Raise",
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000107",
+      "code": "CRUNCH",
+      "name": "크런치",
+      "nameEn": "Crunch",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000108",
+      "code": "SIT_UP",
+      "name": "싯업",
+      "nameEn": "Sit-up",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000109",
+      "code": "DECLINE_SIT_UP",
+      "name": "디클라인 싯업",
+      "nameEn": "Decline Sit-up",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000110",
+      "code": "BICYCLE_CRUNCH",
+      "name": "바이시클 크런치",
+      "nameEn": "Bicycle Crunch",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000111",
+      "code": "LYING_LEG_RAISE",
+      "name": "라잉 레그 레이즈",
+      "nameEn": "Lying Leg Raise",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000112",
+      "code": "HANGING_LEG_RAISE",
+      "name": "행잉 레그 레이즈",
+      "nameEn": "Hanging Leg Raise",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000113",
+      "code": "CAPTAINS_CHAIR_KNEE_RAISE",
+      "name": "캡틴스 체어 니 레이즈",
+      "nameEn": "Captain's Chair Knee Raise",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000114",
+      "code": "RUSSIAN_TWIST",
+      "name": "러시안 트위스트",
+      "nameEn": "Russian Twist",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000115",
+      "code": "MOUNTAIN_CLIMBER",
+      "name": "마운틴 클라이머",
+      "nameEn": "Mountain Climber",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": ["SHOULDERS", "QUADRICEPS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000116",
+      "code": "AB_WHEEL_ROLLOUT",
+      "name": "앱 롤아웃",
+      "nameEn": "Ab Wheel Rollout",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": ["SHOULDERS", "BACK"],
+      "equipment": "OTHER",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000117",
+      "code": "CABLE_CRUNCH",
+      "name": "케이블 크런치",
+      "nameEn": "Cable Crunch",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "CABLE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000118",
+      "code": "AB_CRUNCH_MACHINE",
+      "name": "앱 크런치 머신",
+      "nameEn": "Ab Crunch Machine",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "MACHINE",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000119",
+      "code": "PLANK",
+      "name": "플랭크",
+      "nameEn": "Plank",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000120",
+      "code": "SIDE_PLANK",
+      "name": "사이드 플랭크",
+      "nameEn": "Side Plank",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": ["SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000121",
+      "code": "HOLLOW_BODY_HOLD",
+      "name": "할로우 바디 홀드",
+      "nameEn": "Hollow Body Hold",
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000122",
+      "code": "BURPEE",
+      "name": "버피",
+      "nameEn": "Burpee",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["CHEST", "QUADRICEPS", "SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000123",
+      "code": "JUMPING_JACK",
+      "name": "점핑 잭",
+      "nameEn": "Jumping Jack",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["CALVES", "SHOULDERS"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000124",
+      "code": "POWER_CLEAN",
+      "name": "파워 클린",
+      "nameEn": "Power Clean",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["BACK", "QUADRICEPS", "SHOULDERS"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000125",
+      "code": "BARBELL_THRUSTER",
+      "name": "바벨 쓰러스터",
+      "nameEn": "Barbell Thruster",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["QUADRICEPS", "SHOULDERS", "GLUTES"],
+      "equipment": "BARBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000126",
+      "code": "KETTLEBELL_TURKISH_GET_UP",
+      "name": "케틀벨 터키시 겟업",
+      "nameEn": "Kettlebell Turkish Get-up",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["SHOULDERS", "ABS", "GLUTES"],
+      "equipment": "KETTLEBELL",
+      "trackingType": "WEIGHT_REPS"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000127",
+      "code": "BATTLE_ROPE",
+      "name": "배틀 로프",
+      "nameEn": "Battle Rope",
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": ["SHOULDERS", "ABS"],
+      "equipment": "OTHER",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000128",
+      "code": "TREADMILL_RUN",
+      "name": "트레드밀 러닝",
+      "nameEn": "Treadmill Running",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "HAMSTRINGS", "CALVES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000129",
+      "code": "TREADMILL_WALK",
+      "name": "트레드밀 걷기",
+      "nameEn": "Treadmill Walking",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "CALVES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000130",
+      "code": "TREADMILL_INCLINE_WALK",
+      "name": "트레드밀 인클라인 걷기",
+      "nameEn": "Treadmill Incline Walking",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["GLUTES", "HAMSTRINGS", "CALVES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000131",
+      "code": "OUTDOOR_RUN",
+      "name": "야외 러닝",
+      "nameEn": "Outdoor Running",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "HAMSTRINGS", "CALVES"],
+      "equipment": "BODYWEIGHT",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000132",
+      "code": "STATIONARY_BIKE",
+      "name": "실내 사이클",
+      "nameEn": "Stationary Bike",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "HAMSTRINGS"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000133",
+      "code": "RECUMBENT_BIKE",
+      "name": "좌식 사이클",
+      "nameEn": "Recumbent Bike",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "GLUTES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000134",
+      "code": "AIR_BIKE",
+      "name": "에어 바이크",
+      "nameEn": "Air Bike (Assault Bike)",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "SHOULDERS"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000135",
+      "code": "ROWING_MACHINE",
+      "name": "로잉머신",
+      "nameEn": "Rowing Machine",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["BACK", "QUADRICEPS", "BICEPS"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000136",
+      "code": "STAIRMILL",
+      "name": "스텝밀 (천국의 계단)",
+      "nameEn": "Stair Climber (Stepmill)",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["GLUTES", "QUADRICEPS", "CALVES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000137",
+      "code": "ELLIPTICAL",
+      "name": "일립티컬",
+      "nameEn": "Elliptical Trainer",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["QUADRICEPS", "GLUTES"],
+      "equipment": "MACHINE",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000138",
+      "code": "JUMP_ROPE",
+      "name": "줄넘기",
+      "nameEn": "Jump Rope",
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": ["CALVES"],
+      "equipment": "OTHER",
+      "trackingType": "DURATION"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000139",
+      "code": "BAND_PULL_APART",
+      "name": "밴드 풀어파트",
+      "nameEn": "Band Pull-apart",
+      "primaryMuscle": "SHOULDERS",
+      "secondaryMuscles": ["BACK"],
+      "equipment": "BAND",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000140",
+      "code": "BAND_CURL",
+      "name": "밴드 컬",
+      "nameEn": "Band Curl",
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": ["FOREARMS"],
+      "equipment": "BAND",
+      "trackingType": "REPS_ONLY"
+    },
+    {
+      "id": "0192a000-0000-7000-8000-000000000141",
+      "code": "BAND_LATERAL_WALK",
+      "name": "밴드 래터럴 워크",
+      "nameEn": "Band Lateral Walk",
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": [],
+      "equipment": "BAND",
+      "trackingType": "REPS_ONLY"
+    }
+  ]
+}
