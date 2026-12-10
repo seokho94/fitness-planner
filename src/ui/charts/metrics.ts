@@ -2,12 +2,7 @@
 import { formatCompact, formatDecimal, formatDuration, formatInteger, formatKg } from './format';
 
 export type ChartMetric =
-  | 'volume'
-  | 'totalReps'
-  | 'totalDuration'
-  | 'oneRm'
-  | 'maxReps'
-  | 'maxDuration';
+  'volume' | 'totalReps' | 'totalDuration' | 'oneRm' | 'maxReps' | 'maxDuration';
 
 export type MetricSpec = {
   /** 요약·카드에 쓰는 지표 이름 */

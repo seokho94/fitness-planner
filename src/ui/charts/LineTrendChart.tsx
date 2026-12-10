@@ -3,7 +3,13 @@ import type { ReactNode } from 'react';
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { usePrefersReducedMotion } from '@/ui/theme/usePrefersReducedMotion';
 import { ChartEmptyState, ChartFrame, ChartTooltipBox, type ChartSize } from './ChartFrame';
-import { formatDecimal, formatInteger, formatMonthDay, formatMonthDayWeekday, formatTickMonthDay } from './format';
+import {
+  formatDecimal,
+  formatInteger,
+  formatMonthDay,
+  formatMonthDayWeekday,
+  formatTickMonthDay,
+} from './format';
 import { METRICS, oneRmDomain, timeDomain, type ChartMetric } from './metrics';
 import { ACTIVE_DOT_RADIUS, AXIS_TICK, CHART_COLORS, CHART_MARGIN, DOT_RADIUS } from './palette';
 import { buildChartSummary, findPeak, formatExtent } from './summary';
@@ -25,7 +31,14 @@ export type LineTrendChartProps = {
   size?: ChartSize;
 };
 
-export function LineTrendChart({ title, metric, data, periodLabel, emptyState, size }: LineTrendChartProps) {
+export function LineTrendChart({
+  title,
+  metric,
+  data,
+  periodLabel,
+  emptyState,
+  size,
+}: LineTrendChartProps) {
   const reducedMotion = usePrefersReducedMotion();
   const spec = METRICS[metric];
 
@@ -82,7 +95,9 @@ export function LineTrendChart({ title, metric, data, periodLabel, emptyState, s
             if (!point) return null;
             const lines = [`${spec.tooltipLabel} ${spec.formatValue(point.value)}`];
             if (point.basis) {
-              lines.push(`${formatDecimal(point.basis.weight)} kg × ${formatInteger(point.basis.reps)}회`);
+              lines.push(
+                `${formatDecimal(point.basis.weight)} kg × ${formatInteger(point.basis.reps)}회`,
+              );
             }
             return <ChartTooltipBox title={formatMonthDayWeekday(point.t)} lines={lines} />;
           }}

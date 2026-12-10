@@ -24,7 +24,13 @@ export type MuscleSetsChartProps = {
   width?: number;
 };
 
-export function MuscleSetsChart({ title, data, periodLabel, emptyState, width }: MuscleSetsChartProps) {
+export function MuscleSetsChart({
+  title,
+  data,
+  periodLabel,
+  emptyState,
+  width,
+}: MuscleSetsChartProps) {
   const reducedMotion = usePrefersReducedMotion();
 
   if (data.length === 0 || data.every((d) => d.sets === 0)) {
