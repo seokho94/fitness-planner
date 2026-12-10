@@ -70,6 +70,8 @@ MVP(1단계)의 M 기능 27개는 모두 구현했다. S 기능 10개 중 완료
 | F-IO-03 CSV 내보내기 | 미구현 | S-16에서 버튼을 숨겼다 |
 | F-IO-05 병합 가져오기 | 완료 (FP-88) | [가져오기 병합](./data-import-merge.md). 병합 E2E는 남음 |
 
+운동 이미지·동작 애니메이션은 기준일(2026-12-09) 시점에 MVP 범위 밖이었으나 2026-12-10에 범위에 넣어 구현했다(F-EX-M, S 기능). 결과는 [ui-redesign-result](./ui-redesign-result.md) 4장에 있다.
+
 C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖이다. 데이터 필드는 v1 스키마에 있다(명세 인덱스 3.2절).
 
 ## 3. 명세와 달라진 점
@@ -132,7 +134,7 @@ C 기능(F-RT-06, F-WS-05, F-WS-09, F-ST-07, F-BM-05, F-IO-04)은 MVP 범위 밖
 ### 6.2 기반·품질
 
 - GitHub Actions e2e 잡 첫 실행 확인, [CI lockfile 이슈](../4.issue/ci-missing-pnpm-lockfile.md) 4·5번 단계. `format:check`가 여러 파일에서 실패한다(설치된 prettier 버전과 기존 코드 형식이 다름)
-- Pretendard 글꼴 self-host ([이슈](../4.issue/pretendard-font-self-host.md))
+- ~~Pretendard 글꼴 self-host~~ 완료(FP-99, [ui-tokens-v2](./ui-tokens-v2.md)). [이슈](../4.issue/pretendard-font-self-host.md)는 닫을 수 있다
 - 앱 복귀 때 `refreshSystemTheme()` 호출 연결 (design-tokens-theme)
 - Repository 쓰기에 `withReconnect` 적용 (app-lifecycle-boot)
 - 안전 영역 `--fp-safe-*`를 `PlatformProvider`가 채우기 (app-shell, platform-layer)
