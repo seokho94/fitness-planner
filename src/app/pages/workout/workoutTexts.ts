@@ -44,6 +44,7 @@ export const SUMMARY_TEXTS = {
   totalReps: '총 횟수',
   totalDuration: '총 운동 시간',
   setCount: '세트 수',
+  exerciseCount: '운동 수',
   metrics: '요약 지표',
   byExercise: '운동별',
   done: '완료',

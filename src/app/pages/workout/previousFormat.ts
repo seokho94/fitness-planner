@@ -4,7 +4,7 @@ import { EMPTY_VALUE, formatReps, formatTimer, formatWeight } from '@/domain/for
 import type { SetValues } from './setValues';
 
 export interface PreviousCell {
-  /** 지난 열 글자: `60 kg × 10`, `12회`, `01:30`, 없으면 `–` */
+  /** 지난 열 글자: `60×10`(열 머리가 kg·회), `12회`, `01:30`, 없으면 `–` */
   text: string;
   /** 단위를 풀어 읽는 접근성 이름: `지난 기록 60킬로그램 10회` */
   label: string;
@@ -41,7 +41,7 @@ export function previousCell(
       const kg = formatWeight(weight);
       const count = formatReps(reps);
       return {
-        text: `${kg} × ${count.replace(/회$/, '')}`,
+        text: `${kg.replace(/ kg$/, '')}×${count.replace(/회$/, '')}`,
         label: `지난 기록 ${kg.replace(/ kg$/, '킬로그램')} ${count}`,
       };
     }

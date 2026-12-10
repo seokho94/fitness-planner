@@ -12,8 +12,8 @@ import { MAX_SETS_PER_BLOCK, WORKOUT_TEXTS } from './workoutTexts';
 
 /** 세트 표 열: 세트 번호, 지난, 입력칸(1~2개), 완료. 입력칸은 360px 폭에서도 44px 이상이다 */
 const GRID_CLASS = {
-  1: 'grid grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
-  2: 'grid grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(2.75rem,1fr)_minmax(2.75rem,1fr)_2.75rem] items-center gap-2',
+  1: 'grid grid-cols-[2.25rem_minmax(3.5rem,1fr)_minmax(3rem,1.2fr)_3rem] items-center gap-2',
+  2: 'grid grid-cols-[2.25rem_minmax(3.5rem,1fr)_minmax(3rem,1.2fr)_minmax(3rem,1.2fr)_3rem] items-center gap-2',
 } as const;
 
 const COLUMN_TITLES: Record<SetValueField, string> = {
@@ -61,7 +61,7 @@ export function ExerciseBlockCard({
       className="flex flex-col gap-2 border-b px-4 py-4"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h2>
         <ItemMenu
           label={exercise.name}
           actions={[{ label: '운동 삭제', destructive: true, onSelect: onRemoveExercise }]}

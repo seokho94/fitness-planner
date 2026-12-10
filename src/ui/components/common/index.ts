@@ -41,3 +41,4 @@ export { DURATION_PRESETS, NUMBER_STEPPER_PRESETS } from './stepper';
 export { LOADING_DELAY_MS, LOADING_MIN_VISIBLE_MS, useDelayedFlag } from './useDelayedFlag';
 export { Card, type CardProps } from './Card';
 export { ListRow, type ListRowProps } from './ListRow';
+export { ProgressRing, type ProgressRingProps } from './ProgressRing';

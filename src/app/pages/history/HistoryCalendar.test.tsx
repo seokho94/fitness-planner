@@ -31,7 +31,11 @@ describe('S-11 캘린더 (T7 5.1절)', () => {
     open(await createStatsHistoryDb());
 
     await monthTitle('2026년 9월');
-    expect(markedDays()).toEqual(['9월 27일, 운동 1회', '9월 28일, 운동 1회', '9월 30일, 운동 1회']);
+    expect(markedDays()).toEqual([
+      '9월 27일, 운동 1회',
+      '9월 28일, 운동 1회',
+      '9월 30일, 운동 1회',
+    ]);
     expect(summary()).toHaveTextContent('9월 운동 3회 볼륨 6,240 kg');
     // 월요일 시작
     const head = screen.getAllByRole('columnheader').map((th) => th.textContent);
@@ -125,9 +129,7 @@ describe('S-11 캘린더 (T7 5.1절)', () => {
 
     await monthTitle('2026년 9월');
     fireEvent.click(screen.getByRole('link', { name: '9월 28일, 운동 1회' }));
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/history/sessions/${SES.A}`),
-    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/history/sessions/${SES.A}`));
   });
 
   it('세션이 2개 이상인 날은 숫자 배지와 그날 세션 목록 시트를 연다', async () => {

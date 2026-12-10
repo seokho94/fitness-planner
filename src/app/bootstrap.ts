@@ -16,10 +16,7 @@ export type FatalReason =
   | 'UPGRADE_QUOTA'; // 화면 C 변형 "공간 부족"
 
 export type BootWarning =
-  | 'STORAGE_FULL'
-  | 'SETTINGS_FALLBACK'
-  | 'SEED_FAILED'
-  | 'SESSION_LOOKUP_FAILED';
+  'STORAGE_FULL' | 'SETTINGS_FALLBACK' | 'SEED_FAILED' | 'SESSION_LOOKUP_FAILED';
 
 /**
  * LC 2.5절 초안에 `initializing`(DB 열림, 2단계 시작)과 `outdated`(사용 중 versionchange, 화면 D')를 더했다.

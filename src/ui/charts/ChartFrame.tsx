@@ -19,7 +19,15 @@ type ChartFrameProps = {
   children: ReactElement<Partial<ChartSize>>;
 };
 
-export function ChartFrame({ ariaLabel, unit, height, size, note, className, children }: ChartFrameProps) {
+export function ChartFrame({
+  ariaLabel,
+  unit,
+  height,
+  size,
+  note,
+  className,
+  children,
+}: ChartFrameProps) {
   return (
     <div data-slot="chart" className={cn('w-full text-xs tabular-nums', className)}>
       <div role="img" aria-label={ariaLabel}>

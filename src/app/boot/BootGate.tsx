@@ -89,7 +89,10 @@ export function BootGate({
       );
     case 'storageWarning':
       return (
-        <StorageWarningScreen onContinue={() => dispatch({ type: 'continue' })} onExport={onExport} />
+        <StorageWarningScreen
+          onContinue={() => dispatch({ type: 'continue' })}
+          onExport={onExport}
+        />
       );
     case 'outdated':
       return <OutdatedScreen onReload={onReload} />;
