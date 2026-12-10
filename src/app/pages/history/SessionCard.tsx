@@ -1,6 +1,12 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatDuration, formatRecentDate, formatSetCount, formatTime, formatVolume } from '@/domain/format';
+import {
+  formatDuration,
+  formatRecentDate,
+  formatSetCount,
+  formatTime,
+  formatVolume,
+} from '@/domain/format';
 import type { SessionListItem } from '@/domain/stats';
 import type { UUID } from '@/domain/types';
 import { HISTORY_TEXTS as T } from './historyTexts';

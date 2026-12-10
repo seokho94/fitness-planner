@@ -5,13 +5,7 @@ import { formatDate, formatTimer } from '@/domain/format';
 import type { UUID } from '@/domain/types';
 import type { InProgressSessionResult, SessionSummary } from '@/state/useInProgressSession';
 import { useRepositories } from '@/state/useRepositories';
-import {
-  BusyButton,
-  ConfirmDialog,
-  EmptyState,
-  notify,
-  RETRY_LABEL,
-} from '@/ui/components/common';
+import { BusyButton, ConfirmDialog, EmptyState, notify, RETRY_LABEL } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { SESSION_TEXTS } from './sessionTexts';
 import { useSessionClock } from './useSessionClock';

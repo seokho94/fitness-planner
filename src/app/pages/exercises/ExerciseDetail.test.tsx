@@ -24,7 +24,8 @@ afterEach(() => {
 });
 
 const detailEntries = (exercise: Exercise) => ['/exercises', `/exercises/${exercise.id}`];
-const confirmDialog = () => screen.findByRole('alertdialog', { name: "'케이블 Y 레이즈'를 삭제할까요?" });
+const confirmDialog = () =>
+  screen.findByRole('alertdialog', { name: "'케이블 Y 레이즈'를 삭제할까요?" });
 const IN_USE = '진행 중인 세션에서 쓰고 있어 삭제할 수 없어요';
 
 describe('S-03 운동 정보 (T3 7.1절)', () => {
@@ -64,9 +65,7 @@ describe('S-03 운동 정보 (T3 7.1절)', () => {
   });
 
   it('없는 운동이면 /exercises로 보내고 알린다', async () => {
-    const { router } = await setupScreen(() => [
-      '/exercises/01999a3c-9999-7000-8000-000000000000',
-    ]);
+    const { router } = await setupScreen(() => ['/exercises/01999a3c-9999-7000-8000-000000000000']);
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/exercises'));
     expect(await screen.findByText('운동을 찾을 수 없어요')).toBeInTheDocument();

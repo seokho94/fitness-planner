@@ -28,7 +28,9 @@ describe('운동 문구 (T3 6.3·7.3·7.4.2절)', () => {
     );
     expect(
       deleteDescription({ routineNames: ['상체 A', '어깨 집중'], completedSetCount: 24 }),
-    ).toBe('라이브러리에서 사라지고 루틴 2개(상체 A, 어깨 집중)에서도 빠져요. 지난 기록 24세트는 그대로 남아요.');
+    ).toBe(
+      '라이브러리에서 사라지고 루틴 2개(상체 A, 어깨 집중)에서도 빠져요. 지난 기록 24세트는 그대로 남아요.',
+    );
     expect(
       deleteDescription({ routineNames: ['상체 A', '어깨 집중', '코어'], completedSetCount: 0 }),
     ).toBe('라이브러리에서 사라지고 루틴 3개(상체 A, 어깨 집중 외 1개)에서도 빠져요.');

@@ -89,14 +89,22 @@ describe('toFatalReason (LC 4.1절 Dexie 오류 → 화면)', () => {
 
   it.each([
     ['MissingAPIError', named('MissingAPIError'), 'IDB_UNAVAILABLE'],
-    ['OpenFailedError(SecurityError)', named('OpenFailedError', named('SecurityError')), 'IDB_UNAVAILABLE'],
+    [
+      'OpenFailedError(SecurityError)',
+      named('OpenFailedError', named('SecurityError')),
+      'IDB_UNAVAILABLE',
+    ],
     [
       'OpenFailedError(InvalidStateError)',
       named('OpenFailedError', named('InvalidStateError')),
       'IDB_UNAVAILABLE',
     ],
     ['VersionError', named('VersionError'), 'DB_TOO_NEW'],
-    ['OpenFailedError(VersionError)', named('OpenFailedError', named('VersionError')), 'DB_TOO_NEW'],
+    [
+      'OpenFailedError(VersionError)',
+      named('OpenFailedError', named('VersionError')),
+      'DB_TOO_NEW',
+    ],
     ['UpgradeError', named('UpgradeError'), 'UPGRADE_FAILED'],
     ['AbortError', named('AbortError'), 'UPGRADE_FAILED'],
     ['UpgradeError(QuotaExceededError)', named('UpgradeError', quotaError()), 'UPGRADE_QUOTA'],

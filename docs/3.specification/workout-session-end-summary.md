@@ -56,3 +56,14 @@
 
 - 홈 배너의 `세션 취소`(T5)는 홈 화면 작업에서 같은 `cancel()` + `handleSessionConflict()`를 쓰면 된다.
 - S-11 목록·S-12 상세도 같은 `sessionSummary()`를 쓴다(T6 4.6.2절).
+
+## UI 개선 (FP-101)
+
+ui-redesign.md 5.1절 S-10 항목을 반영했다.
+
+- 지표를 카드 3열로 바꿨다. 볼륨은 맨 위 전체 폭 카드에 `text-num-display`, 나머지는 `text-num-lg`다. DOM 순서는 기존 지표 순서를 유지한다. `운동 수` 지표를 추가했다.
+- 운동별 목록을 `Card` 안의 `ListRow`로 바꿨다.
+- `완료` 버튼은 하단에 고정(sticky)한다. 섹션 간격은 24px이다.
+- 보류: 지난번 같은 루틴 대비 증감(▲▼)과 PR 배지는 비교 대상 조회·판정 로직이 필요해 후속 작업으로 남긴다.
+
+개선 후 캡처는 `docs/5.improvements/ui-audit/after/S-10_*.png`다.

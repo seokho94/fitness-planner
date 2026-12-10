@@ -32,8 +32,7 @@ type BarPoint = {
 };
 
 export type BarTrendSource =
-  | { buckets: readonly BucketDatum[]; unit: BucketUnit }
-  | { sessions: readonly SessionDatum[] };
+  { buckets: readonly BucketDatum[]; unit: BucketUnit } | { sessions: readonly SessionDatum[] };
 
 export type BarTrendChartProps = BarTrendSource & {
   /** 요약 첫머리 차트 이름. 예: `주간 볼륨` */
@@ -91,7 +90,11 @@ export function BarTrendChart(props: BarTrendChartProps) {
   const ariaLabel = buildChartSummary({
     title,
     periodLabel,
-    extent: formatExtent(points[0].start, points[points.length - 1].end, countLabel(props, points.length)),
+    extent: formatExtent(
+      points[0].start,
+      points[points.length - 1].end,
+      countLabel(props, points.length),
+    ),
     peak: `최고 ${peak.peakLabel} ${spec.formatValue(peak.value)}`,
   });
   const tickByKey = new Map(points.map((p) => [p.key, p.tick]));
@@ -126,7 +129,8 @@ export function BarTrendChart(props: BarTrendChartProps) {
             const point = active ? (payload?.[0]?.payload as BarPoint | undefined) : undefined;
             if (!point) return null;
             const lines = [`${spec.tooltipLabel} ${spec.formatValue(point.value)}`];
-            if (point.sessionCount !== undefined) lines.push(`세션 ${formatInteger(point.sessionCount)}회`);
+            if (point.sessionCount !== undefined)
+              lines.push(`세션 ${formatInteger(point.sessionCount)}회`);
             return <ChartTooltipBox title={point.title} lines={lines} />;
           }}
         />

@@ -14,9 +14,10 @@ import {
 } from '@/domain/format';
 import type { Exercise } from '@/domain/types';
 import { useSessionSummary } from '@/state/useSessionSummary';
-import { EmptyState, LoadingRegion, RETRY_LABEL } from '@/ui/components/common';
+import { Card, EmptyState, ListRow, LoadingRegion, RETRY_LABEL } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { Skeleton } from '@/ui/components/ui/skeleton';
+import { cn } from '@/ui/lib/utils';
 import { PageHeader } from '../../layout/PageHeader';
 import { useOwnScreen } from '../../navigation/screenHandle';
 import { useHeaderBack } from '../../navigation/useBackNavigation';
@@ -43,7 +44,7 @@ export function SessionSummaryPage() {
   return (
     <>
       <PageHeader title={title} onBack={onBack} />
-      <section data-screen="S-10" className="flex flex-col gap-4 px-4 py-4">
+      <section data-screen="S-10" className="flex flex-col gap-6 px-4 pt-4">
         <LoadingRegion
           loading={result.status === 'loading' || result.status === 'unavailable'}
           skeleton={<SummarySkeleton />}
@@ -54,14 +55,16 @@ export function SessionSummaryPage() {
             <SummaryContent detail={result.detail} routineName={result.routineName} />
           ) : null}
         </LoadingRegion>
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          onClick={() => void navigate('/', { replace: true })}
-        >
-          {SUMMARY_TEXTS.done}
-        </Button>
+        <div className="sticky bottom-0 -mx-4 bg-background px-4 pt-2 pb-[max(1rem,var(--fp-safe-bottom))]">
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            onClick={() => void navigate('/', { replace: true })}
+          >
+            {SUMMARY_TEXTS.done}
+          </Button>
+        </div>
       </section>
     </>
   );
@@ -98,20 +101,21 @@ function SummaryContent({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{routineName ?? WORKOUT_TEXTS.emptySessionTitle}</h2>
+        <h2 className="text-xl font-semibold">{routineName ?? WORKOUT_TEXTS.emptySessionTitle}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">
           {formatDate(session.startedAt)} {formatTime(session.startedAt)} ~{' '}
           {session.endedAt && formatTime(session.endedAt)}
         </p>
       </div>
 
-      <dl aria-label={SUMMARY_TEXTS.metrics} className="flex flex-col divide-y rounded-lg border">
+      {/* 볼륨을 맨 위 큰 숫자로 올리되 읽는 순서(DOM)는 지표 순서를 따른다 */}
+      <dl aria-label={SUMMARY_TEXTS.metrics} className="grid grid-cols-3 gap-3">
         <Metric
           label={SUMMARY_TEXTS.sessionDuration}
           value={formatDuration(total.sessionDurationSec)}
         />
         {total.weightRepsSetCount > 0 && (
-          <Metric label={SUMMARY_TEXTS.volume} value={formatVolume(total.volumeKg)} />
+          <Metric hero label={SUMMARY_TEXTS.volume} value={formatVolume(total.volumeKg)} />
         )}
         {total.repsOnlySetCount > 0 && (
           <Metric label={SUMMARY_TEXTS.totalReps} value={formatReps(total.totalReps)} />
@@ -120,6 +124,7 @@ function SummaryContent({
           <Metric label={SUMMARY_TEXTS.totalDuration} value={formatTimer(total.totalDurationSec)} />
         )}
         <Metric label={SUMMARY_TEXTS.setCount} value={formatSetCount(total.setCount)} />
+        <Metric label={SUMMARY_TEXTS.exerciseCount} value={`${byExercise.length}개`} />
       </dl>
 
       {byExercise.length > 0 && (
@@ -127,35 +132,50 @@ function SummaryContent({
           <h2 id="summary-by-exercise" className="text-sm font-semibold text-muted-foreground">
             {SUMMARY_TEXTS.byExercise}
           </h2>
-          <ul className="flex flex-col divide-y rounded-lg border">
-            {byExercise.map(({ exercise, summary }) => (
-              <li key={exercise.id}>
-                <Link
-                  to={`/exercises/${exercise.id}`}
-                  className="flex min-h-12 items-center gap-3 px-4 py-2"
-                >
-                  <span className="flex-1 truncate">{exercise.name}</span>
-                  <span className="text-sm text-muted-foreground tabular-nums">
-                    {formatSetCount(summary.setCount)}
-                  </span>
-                  <span className="text-sm tabular-nums">{representative(exercise, summary)}</span>
-                  <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Card asChild className="px-4 py-1">
+            <ul>
+              {byExercise.map(({ exercise, summary }) => (
+                <li key={exercise.id} className="not-first:border-t">
+                  <Link to={`/exercises/${exercise.id}`} className="block">
+                    <ListRow
+                      title={exercise.name}
+                      trailing={
+                        <span className="flex items-center gap-3">
+                          <span className="text-sm text-muted-foreground">
+                            {formatSetCount(summary.setCount)}
+                          </span>
+                          <span className="text-base font-semibold">
+                            {representative(exercise, summary)}
+                          </span>
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className="size-4 text-muted-foreground"
+                          />
+                        </span>
+                      }
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </section>
       )}
     </>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, hero }: { label: string; value: string; hero?: boolean }) {
   return (
-    <div className="flex items-center justify-between px-4 py-3">
+    <Card
+      className={cn(
+        'flex flex-col gap-1 p-3',
+        hero && 'order-first col-span-3 bg-accent p-4 text-accent-foreground',
+      )}
+    >
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="font-semibold tabular-nums">{value}</dd>
-    </div>
+      <dd className={cn('tabular-nums', hero ? 'text-num-display' : 'text-num-lg')}>{value}</dd>
+    </Card>
   );
 }
 

@@ -89,7 +89,10 @@ export function formatBucketPeriod(
 }
 
 /** 요약용 기간 `7월 13일부터 10월 4일까지`. 해가 다르면 연도를 붙인다 */
-export function formatRange(start: Date | LocalDate | number, end: Date | LocalDate | number): string {
+export function formatRange(
+  start: Date | LocalDate | number,
+  end: Date | LocalDate | number,
+): string {
   const s = toDate(start);
   const e = toDate(end);
   const withYear = s.getFullYear() !== e.getFullYear();

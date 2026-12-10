@@ -55,7 +55,9 @@ export const TRACKING_TYPE_DESCRIPTIONS: Record<
 const ROUTINE_NAMES_SHOWN = 2;
 
 /** 삭제 확인 다이얼로그 설명 (T3 7.4.2절) */
-export function deleteDescription(usage: Pick<ExerciseUsage, 'routineNames' | 'completedSetCount'>) {
+export function deleteDescription(
+  usage: Pick<ExerciseUsage, 'routineNames' | 'completedSetCount'>,
+) {
   const { routineNames, completedSetCount } = usage;
   const parts: string[] = [];
   if (routineNames.length > 0) {
