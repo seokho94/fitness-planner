@@ -147,7 +147,7 @@ export function StatsPage() {
 function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-lg border p-4">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-2xl bg-card p-4">
       <h2 id={headingId} className="text-base font-semibold">
         {title}
       </h2>
@@ -172,7 +172,7 @@ function TableToggle({
       <div>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}

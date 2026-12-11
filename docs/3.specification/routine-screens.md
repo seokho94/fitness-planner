@@ -72,3 +72,11 @@
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`(60파일 874건), `pnpm build`를 직접 돌려 통과를 확인했다.
 - jsdom은 레이아웃을 계산하지 않아 끌기 테스트는 `getBoundingClientRect`를 항목당 100px로 흉내 냈다. 실제 기기에서 터치 길게 누르기·스크롤 충돌, 하단 고정 버튼 위치 확인이 필요하다.
+
+## UI 개선 (FP-105)
+
+기능·라우트는 그대로 두고 시각만 바꿨다. 근거는 [ui-redesign.md](../5.improvements/ui-redesign.md) 5.2절이다.
+
+- S-05: 루틴 카드를 테두리 대신 `card` 면(반경 16px)으로 바꾸고, 운동·세트 수를 한 단계 굵게 올렸다. 바로가기 버튼은 `secondary`로 낮췄다.
+- S-06: `RoutineItemCard`의 테두리를 면으로 바꿨다.
+- 보류: 부위 색 점(최대 3개)은 `RoutineSummary`에 부위 정보가 없어 상태 훅 변경이 필요하므로 뺐다. 편집 카드의 접힘/펼침, 하단 고정 `저장`, 라이브러리 진입 아이콘도 구조 변경이라 후속으로 남긴다.

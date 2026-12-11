@@ -1,5 +1,5 @@
 // 지표별 축·툴팁 형식 (T7 7.3~7.4절)
-import { formatCompact, formatDecimal, formatDuration, formatInteger, formatKg } from './format';
+import { formatDecimal, formatDuration, formatInteger, formatKg } from './format';
 
 export type ChartMetric =
   'volume' | 'totalReps' | 'totalDuration' | 'oneRm' | 'maxReps' | 'maxDuration';
@@ -24,7 +24,7 @@ export const METRICS: Record<ChartMetric, MetricSpec> = {
     tooltipLabel: '볼륨',
     unit: 'kg',
     formatValue: formatKg,
-    formatTick: formatCompact,
+    formatTick: formatInteger,
     allowDecimals: false,
   },
   totalReps: {

@@ -503,7 +503,7 @@ function SessionView({ session, sets, exercises, routineName }: SessionViewProps
         <h2 className="text-xl font-semibold break-words">{routineName ?? T.emptySession}</h2>
         <p className="text-sm text-muted-foreground tabular-nums">{timeRange(session)}</p>
       </div>
-      <dl aria-label={T.summaryRegion} className="flex flex-col gap-1 rounded-lg border p-4">
+      <dl aria-label={T.summaryRegion} className="flex flex-col gap-1 rounded-2xl bg-card p-4">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
             <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -543,7 +543,7 @@ function ExerciseBlockView({ block, session }: { block: ExerciseBlock; session: 
   );
 
   return (
-    <section aria-label={name} className="flex flex-col gap-2 rounded-lg border p-4">
+    <section aria-label={name} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
       <h3>
         {exercise ? (
           <button
@@ -646,7 +646,7 @@ function DetailSkeleton() {
         <Skeleton className="h-6 w-32" />
         <Skeleton className="h-4 w-24" />
       </div>
-      <div className="flex flex-col gap-2 rounded-lg border p-4">
+      <div className="flex flex-col gap-2 rounded-2xl bg-card p-4">
         {Array.from({ length: 5 }, (_, i) => (
           <Skeleton key={i} className="h-5 w-full" />
         ))}

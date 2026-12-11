@@ -90,7 +90,7 @@ export function StorageSection({ onExported }: { onExported: () => void }) {
             {status === 'not-persisted' && (
               <BusyButton
                 type="button"
-                variant="outline"
+                variant="secondary"
                 busy={requesting}
                 onClick={() => void requestPersist()}
               >
