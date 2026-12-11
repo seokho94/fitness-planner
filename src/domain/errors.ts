@@ -134,7 +134,10 @@ export class RoutineValidationError extends DomainError {
 export class RoutineExerciseUnavailableError extends DomainError {
   readonly exerciseIds: readonly string[];
 
-  constructor(exerciseIds: readonly string[] = [], message = '삭제된 운동이 있어요. 빼고 저장해 주세요.') {
+  constructor(
+    exerciseIds: readonly string[] = [],
+    message = '삭제된 운동이 있어요. 빼고 저장해 주세요.',
+  ) {
     super(message);
     this.exerciseIds = exerciseIds;
   }

@@ -63,10 +63,7 @@
     },
     {
       "code": "DUMBBELL_FLY",
-      "frames": [
-        "/exercise-media/DUMBBELL_FLY/0.svg",
-        "/exercise-media/DUMBBELL_FLY/1.svg"
-      ],
+      "frames": ["/exercise-media/DUMBBELL_FLY/0.svg", "/exercise-media/DUMBBELL_FLY/1.svg"],
       "thumb": "/exercise-media/DUMBBELL_FLY/0.svg",
       "source": "self",
       "license": "own-work",
@@ -111,10 +108,7 @@
     },
     {
       "code": "PEC_DECK_FLY",
-      "frames": [
-        "/exercise-media/PEC_DECK_FLY/0.svg",
-        "/exercise-media/PEC_DECK_FLY/1.svg"
-      ],
+      "frames": ["/exercise-media/PEC_DECK_FLY/0.svg", "/exercise-media/PEC_DECK_FLY/1.svg"],
       "thumb": "/exercise-media/PEC_DECK_FLY/0.svg",
       "source": "self",
       "license": "own-work",
@@ -123,10 +117,7 @@
     },
     {
       "code": "CABLE_CROSSOVER",
-      "frames": [
-        "/exercise-media/CABLE_CROSSOVER/0.svg",
-        "/exercise-media/CABLE_CROSSOVER/1.svg"
-      ],
+      "frames": ["/exercise-media/CABLE_CROSSOVER/0.svg", "/exercise-media/CABLE_CROSSOVER/1.svg"],
       "thumb": "/exercise-media/CABLE_CROSSOVER/0.svg",
       "source": "self",
       "license": "own-work",
@@ -171,10 +162,7 @@
     },
     {
       "code": "PUSH_UP",
-      "frames": [
-        "/exercise-media/PUSH_UP/0.svg",
-        "/exercise-media/PUSH_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/PUSH_UP/0.svg", "/exercise-media/PUSH_UP/1.svg"],
       "thumb": "/exercise-media/PUSH_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -183,10 +171,7 @@
     },
     {
       "code": "CHEST_DIP",
-      "frames": [
-        "/exercise-media/CHEST_DIP/0.svg",
-        "/exercise-media/CHEST_DIP/1.svg"
-      ],
+      "frames": ["/exercise-media/CHEST_DIP/0.svg", "/exercise-media/CHEST_DIP/1.svg"],
       "thumb": "/exercise-media/CHEST_DIP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -195,10 +180,7 @@
     },
     {
       "code": "WEIGHTED_DIP",
-      "frames": [
-        "/exercise-media/WEIGHTED_DIP/0.svg",
-        "/exercise-media/WEIGHTED_DIP/1.svg"
-      ],
+      "frames": ["/exercise-media/WEIGHTED_DIP/0.svg", "/exercise-media/WEIGHTED_DIP/1.svg"],
       "thumb": "/exercise-media/WEIGHTED_DIP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -219,10 +201,7 @@
     },
     {
       "code": "BARBELL_ROW",
-      "frames": [
-        "/exercise-media/BARBELL_ROW/0.svg",
-        "/exercise-media/BARBELL_ROW/1.svg"
-      ],
+      "frames": ["/exercise-media/BARBELL_ROW/0.svg", "/exercise-media/BARBELL_ROW/1.svg"],
       "thumb": "/exercise-media/BARBELL_ROW/0.svg",
       "source": "self",
       "license": "own-work",
@@ -243,10 +222,7 @@
     },
     {
       "code": "LAT_PULLDOWN",
-      "frames": [
-        "/exercise-media/LAT_PULLDOWN/0.svg",
-        "/exercise-media/LAT_PULLDOWN/1.svg"
-      ],
+      "frames": ["/exercise-media/LAT_PULLDOWN/0.svg", "/exercise-media/LAT_PULLDOWN/1.svg"],
       "thumb": "/exercise-media/LAT_PULLDOWN/0.svg",
       "source": "self",
       "license": "own-work",
@@ -279,10 +255,7 @@
     },
     {
       "code": "T_BAR_ROW",
-      "frames": [
-        "/exercise-media/T_BAR_ROW/0.svg",
-        "/exercise-media/T_BAR_ROW/1.svg"
-      ],
+      "frames": ["/exercise-media/T_BAR_ROW/0.svg", "/exercise-media/T_BAR_ROW/1.svg"],
       "thumb": "/exercise-media/T_BAR_ROW/0.svg",
       "source": "self",
       "license": "own-work",
@@ -327,10 +300,7 @@
     },
     {
       "code": "PULL_UP",
-      "frames": [
-        "/exercise-media/PULL_UP/0.svg",
-        "/exercise-media/PULL_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/PULL_UP/0.svg", "/exercise-media/PULL_UP/1.svg"],
       "thumb": "/exercise-media/PULL_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -339,10 +309,7 @@
     },
     {
       "code": "CHIN_UP",
-      "frames": [
-        "/exercise-media/CHIN_UP/0.svg",
-        "/exercise-media/CHIN_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/CHIN_UP/0.svg", "/exercise-media/CHIN_UP/1.svg"],
       "thumb": "/exercise-media/CHIN_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -363,10 +330,7 @@
     },
     {
       "code": "INVERTED_ROW",
-      "frames": [
-        "/exercise-media/INVERTED_ROW/0.svg",
-        "/exercise-media/INVERTED_ROW/1.svg"
-      ],
+      "frames": ["/exercise-media/INVERTED_ROW/0.svg", "/exercise-media/INVERTED_ROW/1.svg"],
       "thumb": "/exercise-media/INVERTED_ROW/0.svg",
       "source": "self",
       "license": "own-work",
@@ -375,10 +339,7 @@
     },
     {
       "code": "BACK_EXTENSION",
-      "frames": [
-        "/exercise-media/BACK_EXTENSION/0.svg",
-        "/exercise-media/BACK_EXTENSION/1.svg"
-      ],
+      "frames": ["/exercise-media/BACK_EXTENSION/0.svg", "/exercise-media/BACK_EXTENSION/1.svg"],
       "thumb": "/exercise-media/BACK_EXTENSION/0.svg",
       "source": "self",
       "license": "own-work",
@@ -387,10 +348,7 @@
     },
     {
       "code": "RACK_PULL",
-      "frames": [
-        "/exercise-media/RACK_PULL/0.svg",
-        "/exercise-media/RACK_PULL/1.svg"
-      ],
+      "frames": ["/exercise-media/RACK_PULL/0.svg", "/exercise-media/RACK_PULL/1.svg"],
       "thumb": "/exercise-media/RACK_PULL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -399,10 +357,7 @@
     },
     {
       "code": "BARBELL_SHRUG",
-      "frames": [
-        "/exercise-media/BARBELL_SHRUG/0.svg",
-        "/exercise-media/BARBELL_SHRUG/1.svg"
-      ],
+      "frames": ["/exercise-media/BARBELL_SHRUG/0.svg", "/exercise-media/BARBELL_SHRUG/1.svg"],
       "thumb": "/exercise-media/BARBELL_SHRUG/0.svg",
       "source": "self",
       "license": "own-work",
@@ -411,10 +366,7 @@
     },
     {
       "code": "DUMBBELL_SHRUG",
-      "frames": [
-        "/exercise-media/DUMBBELL_SHRUG/0.svg",
-        "/exercise-media/DUMBBELL_SHRUG/1.svg"
-      ],
+      "frames": ["/exercise-media/DUMBBELL_SHRUG/0.svg", "/exercise-media/DUMBBELL_SHRUG/1.svg"],
       "thumb": "/exercise-media/DUMBBELL_SHRUG/0.svg",
       "source": "self",
       "license": "own-work",
@@ -471,10 +423,7 @@
     },
     {
       "code": "ARNOLD_PRESS",
-      "frames": [
-        "/exercise-media/ARNOLD_PRESS/0.svg",
-        "/exercise-media/ARNOLD_PRESS/1.svg"
-      ],
+      "frames": ["/exercise-media/ARNOLD_PRESS/0.svg", "/exercise-media/ARNOLD_PRESS/1.svg"],
       "thumb": "/exercise-media/ARNOLD_PRESS/0.svg",
       "source": "self",
       "license": "own-work",
@@ -555,10 +504,7 @@
     },
     {
       "code": "FACE_PULL",
-      "frames": [
-        "/exercise-media/FACE_PULL/0.svg",
-        "/exercise-media/FACE_PULL/1.svg"
-      ],
+      "frames": ["/exercise-media/FACE_PULL/0.svg", "/exercise-media/FACE_PULL/1.svg"],
       "thumb": "/exercise-media/FACE_PULL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -579,10 +525,7 @@
     },
     {
       "code": "LANDMINE_PRESS",
-      "frames": [
-        "/exercise-media/LANDMINE_PRESS/0.svg",
-        "/exercise-media/LANDMINE_PRESS/1.svg"
-      ],
+      "frames": ["/exercise-media/LANDMINE_PRESS/0.svg", "/exercise-media/LANDMINE_PRESS/1.svg"],
       "thumb": "/exercise-media/LANDMINE_PRESS/0.svg",
       "source": "self",
       "license": "own-work",
@@ -591,10 +534,7 @@
     },
     {
       "code": "PIKE_PUSH_UP",
-      "frames": [
-        "/exercise-media/PIKE_PUSH_UP/0.svg",
-        "/exercise-media/PIKE_PUSH_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/PIKE_PUSH_UP/0.svg", "/exercise-media/PIKE_PUSH_UP/1.svg"],
       "thumb": "/exercise-media/PIKE_PUSH_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -603,10 +543,7 @@
     },
     {
       "code": "BARBELL_CURL",
-      "frames": [
-        "/exercise-media/BARBELL_CURL/0.svg",
-        "/exercise-media/BARBELL_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/BARBELL_CURL/0.svg", "/exercise-media/BARBELL_CURL/1.svg"],
       "thumb": "/exercise-media/BARBELL_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -615,10 +552,7 @@
     },
     {
       "code": "EZ_BAR_CURL",
-      "frames": [
-        "/exercise-media/EZ_BAR_CURL/0.svg",
-        "/exercise-media/EZ_BAR_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/EZ_BAR_CURL/0.svg", "/exercise-media/EZ_BAR_CURL/1.svg"],
       "thumb": "/exercise-media/EZ_BAR_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -627,10 +561,7 @@
     },
     {
       "code": "DUMBBELL_CURL",
-      "frames": [
-        "/exercise-media/DUMBBELL_CURL/0.svg",
-        "/exercise-media/DUMBBELL_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/DUMBBELL_CURL/0.svg", "/exercise-media/DUMBBELL_CURL/1.svg"],
       "thumb": "/exercise-media/DUMBBELL_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -639,10 +570,7 @@
     },
     {
       "code": "HAMMER_CURL",
-      "frames": [
-        "/exercise-media/HAMMER_CURL/0.svg",
-        "/exercise-media/HAMMER_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/HAMMER_CURL/0.svg", "/exercise-media/HAMMER_CURL/1.svg"],
       "thumb": "/exercise-media/HAMMER_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -699,10 +627,7 @@
     },
     {
       "code": "CABLE_CURL",
-      "frames": [
-        "/exercise-media/CABLE_CURL/0.svg",
-        "/exercise-media/CABLE_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/CABLE_CURL/0.svg", "/exercise-media/CABLE_CURL/1.svg"],
       "thumb": "/exercise-media/CABLE_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -795,10 +720,7 @@
     },
     {
       "code": "BENCH_DIP",
-      "frames": [
-        "/exercise-media/BENCH_DIP/0.svg",
-        "/exercise-media/BENCH_DIP/1.svg"
-      ],
+      "frames": ["/exercise-media/BENCH_DIP/0.svg", "/exercise-media/BENCH_DIP/1.svg"],
       "thumb": "/exercise-media/BENCH_DIP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -807,10 +729,7 @@
     },
     {
       "code": "MACHINE_DIP",
-      "frames": [
-        "/exercise-media/MACHINE_DIP/0.svg",
-        "/exercise-media/MACHINE_DIP/1.svg"
-      ],
+      "frames": ["/exercise-media/MACHINE_DIP/0.svg", "/exercise-media/MACHINE_DIP/1.svg"],
       "thumb": "/exercise-media/MACHINE_DIP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -843,10 +762,7 @@
     },
     {
       "code": "DEAD_HANG",
-      "frames": [
-        "/exercise-media/DEAD_HANG/0.svg",
-        "/exercise-media/DEAD_HANG/1.svg"
-      ],
+      "frames": ["/exercise-media/DEAD_HANG/0.svg", "/exercise-media/DEAD_HANG/1.svg"],
       "thumb": "/exercise-media/DEAD_HANG/0.svg",
       "source": "self",
       "license": "own-work",
@@ -891,10 +807,7 @@
     },
     {
       "code": "LEG_PRESS",
-      "frames": [
-        "/exercise-media/LEG_PRESS/0.svg",
-        "/exercise-media/LEG_PRESS/1.svg"
-      ],
+      "frames": ["/exercise-media/LEG_PRESS/0.svg", "/exercise-media/LEG_PRESS/1.svg"],
       "thumb": "/exercise-media/LEG_PRESS/0.svg",
       "source": "self",
       "license": "own-work",
@@ -915,10 +828,7 @@
     },
     {
       "code": "V_SQUAT_MACHINE",
-      "frames": [
-        "/exercise-media/V_SQUAT_MACHINE/0.svg",
-        "/exercise-media/V_SQUAT_MACHINE/1.svg"
-      ],
+      "frames": ["/exercise-media/V_SQUAT_MACHINE/0.svg", "/exercise-media/V_SQUAT_MACHINE/1.svg"],
       "thumb": "/exercise-media/V_SQUAT_MACHINE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -927,10 +837,7 @@
     },
     {
       "code": "LEG_EXTENSION",
-      "frames": [
-        "/exercise-media/LEG_EXTENSION/0.svg",
-        "/exercise-media/LEG_EXTENSION/1.svg"
-      ],
+      "frames": ["/exercise-media/LEG_EXTENSION/0.svg", "/exercise-media/LEG_EXTENSION/1.svg"],
       "thumb": "/exercise-media/LEG_EXTENSION/0.svg",
       "source": "self",
       "license": "own-work",
@@ -939,10 +846,7 @@
     },
     {
       "code": "GOBLET_SQUAT",
-      "frames": [
-        "/exercise-media/GOBLET_SQUAT/0.svg",
-        "/exercise-media/GOBLET_SQUAT/1.svg"
-      ],
+      "frames": ["/exercise-media/GOBLET_SQUAT/0.svg", "/exercise-media/GOBLET_SQUAT/1.svg"],
       "thumb": "/exercise-media/GOBLET_SQUAT/0.svg",
       "source": "self",
       "license": "own-work",
@@ -963,10 +867,7 @@
     },
     {
       "code": "DUMBBELL_LUNGE",
-      "frames": [
-        "/exercise-media/DUMBBELL_LUNGE/0.svg",
-        "/exercise-media/DUMBBELL_LUNGE/1.svg"
-      ],
+      "frames": ["/exercise-media/DUMBBELL_LUNGE/0.svg", "/exercise-media/DUMBBELL_LUNGE/1.svg"],
       "thumb": "/exercise-media/DUMBBELL_LUNGE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1011,10 +912,7 @@
     },
     {
       "code": "JUMP_SQUAT",
-      "frames": [
-        "/exercise-media/JUMP_SQUAT/0.svg",
-        "/exercise-media/JUMP_SQUAT/1.svg"
-      ],
+      "frames": ["/exercise-media/JUMP_SQUAT/0.svg", "/exercise-media/JUMP_SQUAT/1.svg"],
       "thumb": "/exercise-media/JUMP_SQUAT/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1023,10 +921,7 @@
     },
     {
       "code": "WALL_SIT",
-      "frames": [
-        "/exercise-media/WALL_SIT/0.svg",
-        "/exercise-media/WALL_SIT/1.svg"
-      ],
+      "frames": ["/exercise-media/WALL_SIT/0.svg", "/exercise-media/WALL_SIT/1.svg"],
       "thumb": "/exercise-media/WALL_SIT/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1083,10 +978,7 @@
     },
     {
       "code": "LYING_LEG_CURL",
-      "frames": [
-        "/exercise-media/LYING_LEG_CURL/0.svg",
-        "/exercise-media/LYING_LEG_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/LYING_LEG_CURL/0.svg", "/exercise-media/LYING_LEG_CURL/1.svg"],
       "thumb": "/exercise-media/LYING_LEG_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1095,10 +987,7 @@
     },
     {
       "code": "SEATED_LEG_CURL",
-      "frames": [
-        "/exercise-media/SEATED_LEG_CURL/0.svg",
-        "/exercise-media/SEATED_LEG_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/SEATED_LEG_CURL/0.svg", "/exercise-media/SEATED_LEG_CURL/1.svg"],
       "thumb": "/exercise-media/SEATED_LEG_CURL/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1107,10 +996,7 @@
     },
     {
       "code": "GOOD_MORNING",
-      "frames": [
-        "/exercise-media/GOOD_MORNING/0.svg",
-        "/exercise-media/GOOD_MORNING/1.svg"
-      ],
+      "frames": ["/exercise-media/GOOD_MORNING/0.svg", "/exercise-media/GOOD_MORNING/1.svg"],
       "thumb": "/exercise-media/GOOD_MORNING/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1143,10 +1029,7 @@
     },
     {
       "code": "GLUTE_BRIDGE",
-      "frames": [
-        "/exercise-media/GLUTE_BRIDGE/0.svg",
-        "/exercise-media/GLUTE_BRIDGE/1.svg"
-      ],
+      "frames": ["/exercise-media/GLUTE_BRIDGE/0.svg", "/exercise-media/GLUTE_BRIDGE/1.svg"],
       "thumb": "/exercise-media/GLUTE_BRIDGE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1179,10 +1062,7 @@
     },
     {
       "code": "SUMO_DEADLIFT",
-      "frames": [
-        "/exercise-media/SUMO_DEADLIFT/0.svg",
-        "/exercise-media/SUMO_DEADLIFT/1.svg"
-      ],
+      "frames": ["/exercise-media/SUMO_DEADLIFT/0.svg", "/exercise-media/SUMO_DEADLIFT/1.svg"],
       "thumb": "/exercise-media/SUMO_DEADLIFT/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1215,10 +1095,7 @@
     },
     {
       "code": "DONKEY_KICK",
-      "frames": [
-        "/exercise-media/DONKEY_KICK/0.svg",
-        "/exercise-media/DONKEY_KICK/1.svg"
-      ],
+      "frames": ["/exercise-media/DONKEY_KICK/0.svg", "/exercise-media/DONKEY_KICK/1.svg"],
       "thumb": "/exercise-media/DONKEY_KICK/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1275,10 +1152,7 @@
     },
     {
       "code": "CRUNCH",
-      "frames": [
-        "/exercise-media/CRUNCH/0.svg",
-        "/exercise-media/CRUNCH/1.svg"
-      ],
+      "frames": ["/exercise-media/CRUNCH/0.svg", "/exercise-media/CRUNCH/1.svg"],
       "thumb": "/exercise-media/CRUNCH/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1287,10 +1161,7 @@
     },
     {
       "code": "SIT_UP",
-      "frames": [
-        "/exercise-media/SIT_UP/0.svg",
-        "/exercise-media/SIT_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/SIT_UP/0.svg", "/exercise-media/SIT_UP/1.svg"],
       "thumb": "/exercise-media/SIT_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1299,10 +1170,7 @@
     },
     {
       "code": "DECLINE_SIT_UP",
-      "frames": [
-        "/exercise-media/DECLINE_SIT_UP/0.svg",
-        "/exercise-media/DECLINE_SIT_UP/1.svg"
-      ],
+      "frames": ["/exercise-media/DECLINE_SIT_UP/0.svg", "/exercise-media/DECLINE_SIT_UP/1.svg"],
       "thumb": "/exercise-media/DECLINE_SIT_UP/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1311,10 +1179,7 @@
     },
     {
       "code": "BICYCLE_CRUNCH",
-      "frames": [
-        "/exercise-media/BICYCLE_CRUNCH/0.svg",
-        "/exercise-media/BICYCLE_CRUNCH/1.svg"
-      ],
+      "frames": ["/exercise-media/BICYCLE_CRUNCH/0.svg", "/exercise-media/BICYCLE_CRUNCH/1.svg"],
       "thumb": "/exercise-media/BICYCLE_CRUNCH/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1323,10 +1188,7 @@
     },
     {
       "code": "LYING_LEG_RAISE",
-      "frames": [
-        "/exercise-media/LYING_LEG_RAISE/0.svg",
-        "/exercise-media/LYING_LEG_RAISE/1.svg"
-      ],
+      "frames": ["/exercise-media/LYING_LEG_RAISE/0.svg", "/exercise-media/LYING_LEG_RAISE/1.svg"],
       "thumb": "/exercise-media/LYING_LEG_RAISE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1359,10 +1221,7 @@
     },
     {
       "code": "RUSSIAN_TWIST",
-      "frames": [
-        "/exercise-media/RUSSIAN_TWIST/0.svg",
-        "/exercise-media/RUSSIAN_TWIST/1.svg"
-      ],
+      "frames": ["/exercise-media/RUSSIAN_TWIST/0.svg", "/exercise-media/RUSSIAN_TWIST/1.svg"],
       "thumb": "/exercise-media/RUSSIAN_TWIST/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1395,10 +1254,7 @@
     },
     {
       "code": "CABLE_CRUNCH",
-      "frames": [
-        "/exercise-media/CABLE_CRUNCH/0.svg",
-        "/exercise-media/CABLE_CRUNCH/1.svg"
-      ],
+      "frames": ["/exercise-media/CABLE_CRUNCH/0.svg", "/exercise-media/CABLE_CRUNCH/1.svg"],
       "thumb": "/exercise-media/CABLE_CRUNCH/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1419,10 +1275,7 @@
     },
     {
       "code": "PLANK",
-      "frames": [
-        "/exercise-media/PLANK/0.svg",
-        "/exercise-media/PLANK/1.svg"
-      ],
+      "frames": ["/exercise-media/PLANK/0.svg", "/exercise-media/PLANK/1.svg"],
       "thumb": "/exercise-media/PLANK/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1431,10 +1284,7 @@
     },
     {
       "code": "SIDE_PLANK",
-      "frames": [
-        "/exercise-media/SIDE_PLANK/0.svg",
-        "/exercise-media/SIDE_PLANK/1.svg"
-      ],
+      "frames": ["/exercise-media/SIDE_PLANK/0.svg", "/exercise-media/SIDE_PLANK/1.svg"],
       "thumb": "/exercise-media/SIDE_PLANK/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1455,10 +1305,7 @@
     },
     {
       "code": "BURPEE",
-      "frames": [
-        "/exercise-media/BURPEE/0.svg",
-        "/exercise-media/BURPEE/1.svg"
-      ],
+      "frames": ["/exercise-media/BURPEE/0.svg", "/exercise-media/BURPEE/1.svg"],
       "thumb": "/exercise-media/BURPEE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1467,10 +1314,7 @@
     },
     {
       "code": "JUMPING_JACK",
-      "frames": [
-        "/exercise-media/JUMPING_JACK/0.svg",
-        "/exercise-media/JUMPING_JACK/1.svg"
-      ],
+      "frames": ["/exercise-media/JUMPING_JACK/0.svg", "/exercise-media/JUMPING_JACK/1.svg"],
       "thumb": "/exercise-media/JUMPING_JACK/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1479,10 +1323,7 @@
     },
     {
       "code": "POWER_CLEAN",
-      "frames": [
-        "/exercise-media/POWER_CLEAN/0.svg",
-        "/exercise-media/POWER_CLEAN/1.svg"
-      ],
+      "frames": ["/exercise-media/POWER_CLEAN/0.svg", "/exercise-media/POWER_CLEAN/1.svg"],
       "thumb": "/exercise-media/POWER_CLEAN/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1515,10 +1356,7 @@
     },
     {
       "code": "BATTLE_ROPE",
-      "frames": [
-        "/exercise-media/BATTLE_ROPE/0.svg",
-        "/exercise-media/BATTLE_ROPE/1.svg"
-      ],
+      "frames": ["/exercise-media/BATTLE_ROPE/0.svg", "/exercise-media/BATTLE_ROPE/1.svg"],
       "thumb": "/exercise-media/BATTLE_ROPE/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1626,10 +1464,7 @@
     },
     {
       "code": "BAND_PULL_APART",
-      "frames": [
-        "/exercise-media/BAND_PULL_APART/0.svg",
-        "/exercise-media/BAND_PULL_APART/1.svg"
-      ],
+      "frames": ["/exercise-media/BAND_PULL_APART/0.svg", "/exercise-media/BAND_PULL_APART/1.svg"],
       "thumb": "/exercise-media/BAND_PULL_APART/0.svg",
       "source": "self",
       "license": "own-work",
@@ -1638,10 +1473,7 @@
     },
     {
       "code": "BAND_CURL",
-      "frames": [
-        "/exercise-media/BAND_CURL/0.svg",
-        "/exercise-media/BAND_CURL/1.svg"
-      ],
+      "frames": ["/exercise-media/BAND_CURL/0.svg", "/exercise-media/BAND_CURL/1.svg"],
       "thumb": "/exercise-media/BAND_CURL/0.svg",
       "source": "self",
       "license": "own-work",

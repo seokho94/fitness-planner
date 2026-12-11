@@ -15,7 +15,11 @@ describe('newId (UUID v7)', () => {
   // uuid v7은 시계가 뒤로 가면 직전 시각을 이어 쓰므로(단조 증가) 실제 시각보다 미래 시각을 쓴다.
   it('시각이 흐르면 생성 결과가 시간순으로 정렬된다', () => {
     vi.useFakeTimers();
-    const times = ['2099-01-01T00:00:00.000Z', '2099-06-15T12:00:00.000Z', '2099-12-31T23:59:59.999Z'];
+    const times = [
+      '2099-01-01T00:00:00.000Z',
+      '2099-06-15T12:00:00.000Z',
+      '2099-12-31T23:59:59.999Z',
+    ];
     const ids = times.map((at) => {
       vi.setSystemTime(new Date(at));
       return newId();
