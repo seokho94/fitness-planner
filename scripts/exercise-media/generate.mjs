@@ -323,7 +323,13 @@ writeFileSync(
 );
 writeFileSync(
   join(outDir, 'LICENSE'),
-  '이 폴더의 SVG는 scripts/exercise-media/generate.mjs가 만든 자체 제작 그림이다. 외부 이미지를 쓰지 않았다.\n라이선스: own-work (저장소 소유자가 권리를 가진다).\n',
+  [
+    '이 폴더의 SVG는 scripts/exercise-media/generate.mjs가 만든 자체 제작 그림이다. 외부 이미지를 쓰지 않았다.',
+    '출처: 이 저장소의 scripts/exercise-media/generate.mjs (포즈 데이터에서 생성)',
+    '생성 날짜: 2026-12-10',
+    '라이선스: own-work (저장소 소유자가 권리를 가진다).',
+    '',
+  ].join('\n'),
 );
 console.log(
   `생성 ${entries.filter((e) => e.frames.length).length}개, 대체 ${entries.filter((e) => !e.frames.length).length}개`,

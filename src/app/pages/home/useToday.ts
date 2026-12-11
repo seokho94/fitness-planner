@@ -21,10 +21,13 @@ export function useToday(): LocalDate {
     const schedule = () => {
       const now = new Date();
       const untilMidnight = addDays(startOfDay(now), 1).getTime() - now.getTime();
-      timer = setTimeout(() => {
-        setToday(toLocalDate(new Date()));
-        schedule();
-      }, Math.max(untilMidnight, MIN_RECHECK_MS));
+      timer = setTimeout(
+        () => {
+          setToday(toLocalDate(new Date()));
+          schedule();
+        },
+        Math.max(untilMidnight, MIN_RECHECK_MS),
+      );
     };
     schedule();
     return () => clearTimeout(timer);

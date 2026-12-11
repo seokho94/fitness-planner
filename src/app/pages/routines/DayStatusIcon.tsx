@@ -13,7 +13,7 @@ const ICONS = {
 const TONES: Record<keyof typeof ICONS, string> = {
   completed: 'text-primary',
   today: 'text-primary',
-  missed: 'text-destructive',
+  missed: 'text-warning',
   planned: 'text-muted-foreground',
   rest: 'text-muted-foreground',
 };

@@ -18,7 +18,7 @@ export function ExerciseLibraryPage() {
           <Link
             to="/exercises/new"
             aria-label="운동 추가"
-            className="touch-target flex items-center justify-center rounded-md"
+            className="flex touch-target items-center justify-center rounded-md"
           >
             <PlusIcon aria-hidden="true" className="size-6" />
           </Link>

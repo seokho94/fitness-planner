@@ -49,3 +49,4 @@ export {
   type ExerciseMotionProps,
 } from './ExerciseMotion';
 export { ExerciseMediaFallback, type ExerciseMediaSubject } from './ExerciseMediaFallback';
+export { ProgressRing, type ProgressRingProps } from './ProgressRing';

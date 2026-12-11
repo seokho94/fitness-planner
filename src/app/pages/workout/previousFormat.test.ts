@@ -8,13 +8,13 @@ const values = (weight: number | null, reps: number | null, durationSec: number 
 });
 
 describe('previousCell (T6 4.5.3절)', () => {
-  it('WEIGHT_REPS는 `60 kg × 10` 형식이고 단위를 풀어 읽는다', () => {
+  it('WEIGHT_REPS는 `60×10` 형식이고 단위를 풀어 읽는다', () => {
     expect(previousCell(values(60, 10, null), 'WEIGHT_REPS')).toEqual({
-      text: '60 kg × 10',
+      text: '60×10',
       label: '지난 기록 60킬로그램 10회',
     });
-    expect(previousCell(values(57.5, 8, null), 'WEIGHT_REPS').text).toBe('57.5 kg × 8');
-    expect(previousCell(values(0, 15, null), 'WEIGHT_REPS').text).toBe('0 kg × 15');
+    expect(previousCell(values(57.5, 8, null), 'WEIGHT_REPS').text).toBe('57.5×8');
+    expect(previousCell(values(0, 15, null), 'WEIGHT_REPS').text).toBe('0×15');
   });
 
   it('REPS_ONLY는 `12회` 형식이다', () => {

@@ -370,7 +370,9 @@ describe('S-13 부위별 세트 수 (T7 5.2절)', () => {
     open(await createStatsHistoryDb(), '/history/stats?range=4w');
     const region = await card('부위별 세트 수');
     fireEvent.click(within(region).getByRole('button', { name: '모든 부위 보기' }));
-    expect(within(region).queryByRole('button', { name: '모든 부위 보기' })).not.toBeInTheDocument();
+    expect(
+      within(region).queryByRole('button', { name: '모든 부위 보기' }),
+    ).not.toBeInTheDocument();
     const rows = await tableRows('부위별 세트 수');
     expect(rows).toHaveLength(13);
     expect(rows.at(-1)).toEqual(['유산소', '0세트']);

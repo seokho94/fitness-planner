@@ -87,7 +87,10 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack?: () 
             </p>
           )}
         </div>
-        <dl aria-label="운동 정보" className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+        <dl
+          aria-label="운동 정보"
+          className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm"
+        >
           <dt className="text-muted-foreground">주 부위</dt>
           <dd>{MUSCLE_LABELS[exercise.primaryMuscle]}</dd>
           <dt className="text-muted-foreground">보조 부위</dt>

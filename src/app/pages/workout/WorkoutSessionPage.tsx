@@ -285,6 +285,7 @@ export function WorkoutSessionPage() {
               <Button
                 type="button"
                 size="sm"
+                variant="secondary"
                 disabled={hasUnsaved}
                 aria-describedby={hasUnsaved ? 'workout-unsaved' : undefined}
                 onClick={onFinish}
@@ -453,7 +454,7 @@ function ElapsedTime({ startedAt }: { startedAt: IsoDateTime }) {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span aria-live="off" className="text-sm tabular-nums">
+    <span aria-live="off" className="text-num-lg tabular-nums">
       <span className="sr-only">경과 시간 </span>
       {formatTimer((now - Date.parse(startedAt)) / 1000)}
     </span>

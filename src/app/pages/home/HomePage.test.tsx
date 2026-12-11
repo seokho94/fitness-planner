@@ -111,11 +111,12 @@ describe('S-01 홈 상태 판정과 표시 (T5 6.7절 HOME-AC)', () => {
     const start = await within(region).findByRole('button', { name: '운동 시작' });
     expect(within(region).getByText('오늘의 루틴')).toBeInTheDocument();
     expect(within(region).getByText('상체 A')).toBeInTheDocument();
-    expect(within(region).getByText('(운동 5개, 18세트)')).toBeInTheDocument();
+    expect(within(region).getByText('운동 5개, 18세트')).toBeInTheDocument();
     expect(within(region).getByText('바벨 벤치프레스, 바벨 로우, 풀업 외 2개')).toBeInTheDocument();
     expect(start).toBeEnabled();
-    // Primary(기본) 버튼이다. 다른 버튼은 outline이다.
-    expect(start).toHaveClass('bg-primary');
+    // 오늘의 운동 카드가 primary 면이고, 그 위의 시작 버튼은 카드색 버튼이다.
+    expect(region.firstElementChild).toHaveClass('bg-primary');
+    expect(start).toHaveClass('bg-card');
     expect(within(region).getByRole('button', { name: '빈 세션으로 시작' })).toBeEnabled();
   });
 
@@ -284,8 +285,7 @@ describe('S-01 홈 상태 판정과 표시 (T5 6.7절 HOME-AC)', () => {
     let stale = true;
     const tab = Object.assign(Object.create(real) as DexieSessionRepository, {
       // 세션 표는 읽어서 구독은 하되, 갱신 전 화면처럼 없음으로 답한다
-      getInProgress: () =>
-        stale ? real.getInProgress().then(() => null) : real.getInProgress(),
+      getInProgress: () => (stale ? real.getInProgress().then(() => null) : real.getInProgress()),
       start: (input: Parameters<typeof real.start>[0]) => {
         stale = false;
         return real.start(input);
@@ -351,12 +351,10 @@ describe('S-01 홈 상태 판정과 표시 (T5 6.7절 HOME-AC)', () => {
     const start = await within(region).findByRole('button', { name: '운동 시작' });
     expect(start).toBeDisabled();
     expect(start).toHaveAccessibleDescription('루틴에 운동이 없어요');
-    expect(within(region).getByText('(운동 0개)')).toBeInTheDocument();
+    expect(within(region).getByText('운동 0개')).toBeInTheDocument();
 
     fireEvent.click(within(region).getByRole('button', { name: '루틴 편집' }));
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/routines/${routineId}/edit`),
-    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/routines/${routineId}/edit`));
   });
 
   it('HOME-AC-13 오늘 이미 완료: 오늘 완료 표시와 일반 버튼 한 번 더 운동하기', async () => {
@@ -400,9 +398,7 @@ describe('S-01 홈 상태 판정과 표시 (T5 6.7절 HOME-AC)', () => {
     fireEvent.click(
       await within(await todayRegion()).findByRole('button', { name: /^상체 A.*, 루틴 편집$/ }),
     );
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/routines/${routineId}/edit`),
-    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/routines/${routineId}/edit`));
   });
 });
 

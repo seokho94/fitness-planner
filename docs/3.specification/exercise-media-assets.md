@@ -13,6 +13,15 @@
 - LICENSE: 외부 소스가 없어 `public/exercise-media/LICENSE`에 자체 제작 고지를 둔다.
 - 대체 소스를 쓰게 되면 manifest의 `source`·`license`만 바꾸면 된다.
 
+### 1.1 출처와 날짜
+
+| 구분 | 출처 | 날짜 | 라이선스 | 사용 |
+| --- | --- | --- | --- | --- |
+| 번들한 SVG 260장 | 이 저장소의 `scripts/exercise-media/generate.mjs` (포즈 데이터에서 생성) | 생성 2026-12-10 | own-work. 고지는 `public/exercise-media/LICENSE` | 사용 |
+| 검토한 외부 소스 | https://github.com/yuhonas/free-exercise-db | 확인 2026-12-10 | Unlicense(코드·데이터만). 이미지 권리 불명 | 사용 안 함(설계 1장) |
+
+외부 소스에서 받은 파일이 없으므로 외부 LICENSE 사본은 없다. 외부 이미지를 섞게 되면 그 소스의 LICENSE 원문을 `public/exercise-media/`에 함께 두고 이 표에 수집 날짜를 더한다.
+
 ## 2. 파일
 
 | 경로 | 내용 |
@@ -40,7 +49,7 @@
 | manifest가 스키마를 통과한다 | 완료 | `exerciseMedia.test.ts` |
 | 시드 141개 code가 모두 있고 항목마다 frames 또는 fallbackReason이 있다 | 완료 | 같은 테스트 |
 | 참조 파일이 있고 프레임당 60KB·전체 15MB 이하다 | 완료 | 같은 테스트. 실측 전체 약 0.3MB |
-| 소스 LICENSE 사본, 출처 URL·수집 날짜 | 해당 없음 | 외부 소스를 쓰지 않아 1장의 자체 제작 고지로 대신한다 |
+| 소스 LICENSE 사본, 출처 URL·수집 날짜 | 완료(대체) | 외부 소스를 쓰지 않았다. `public/exercise-media/LICENSE`에 출처와 생성 날짜를 적은 자체 제작 고지를 두고, 출처·날짜는 1.1절에 적었다 |
 
 ## 5. 남은 일
 

@@ -54,10 +54,10 @@ test.describe('시나리오 1 운동하기', () => {
     const previous1 = page.getByRole('button', {
       name: `${BENCH} 1세트 지난 기록 60킬로그램 10회`,
     });
-    await expect(previous1).toHaveText('60 kg × 10');
+    await expect(previous1).toHaveText('60×10');
     await expect(
       page.getByRole('button', { name: `${BENCH} 2세트 지난 기록 60킬로그램 8회` }),
-    ).toHaveText('60 kg × 8');
+    ).toHaveText('60×8');
     await previous1.click();
     await expect(setInput(page, BENCH, 1, '중량')).toHaveValue('60');
     await expect(setInput(page, BENCH, 1, '횟수')).toHaveValue('10');
