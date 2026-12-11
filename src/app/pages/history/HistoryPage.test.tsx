@@ -5,7 +5,13 @@ import type { WorkoutSession, WorkoutSet } from '@/domain/types';
 import { EX, SES, STATS_TODAY, statsSession, statsSet } from '@/test/statsFixture';
 import { notify } from '@/ui/components/common';
 import { createTestRepositories, renderAt } from '../../testUtils';
-import { createHistoryDb, createStatsHistoryDb, freeze, HISTORY_SESSIONS, ROUTINE } from './historyTestUtils';
+import {
+  createHistoryDb,
+  createStatsHistoryDb,
+  freeze,
+  HISTORY_SESSIONS,
+  ROUTINE,
+} from './historyTestUtils';
 
 afterEach(() => {
   act(() => notify.dismiss());
@@ -20,7 +26,9 @@ function open(db: FitnessDb, path = '/history') {
 
 const weekSection = (name: string | RegExp) => screen.findByRole('region', { name });
 const sessionLinks = (container: HTMLElement = document.body) =>
-  within(container).queryAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/history/sessions/'));
+  within(container)
+    .queryAllByRole('link')
+    .filter((a) => a.getAttribute('href')?.startsWith('/history/sessions/'));
 
 /** 그 주 안 세션 항목 글자, 위에서부터 */
 async function itemsOf(name: string | RegExp) {
@@ -52,8 +60,12 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
     // 주 순서도 최신순이고, 진행 중 세션 C는 목록에 없다
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual(['이번 주 9월 28일 ~ 10월 4일', '지난주 9월 21일 ~ 9월 27일']);
-    expect(sessionLinks().map((a) => a.getAttribute('href'))).not.toContain(`/history/sessions/${SES.C}`);
-    expect(await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ })).toBeInTheDocument();
+    expect(sessionLinks().map((a) => a.getAttribute('href'))).not.toContain(
+      `/history/sessions/${SES.C}`,
+    );
+    expect(
+      await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ }),
+    ).toBeInTheDocument();
   });
 
   it('자정을 넘긴 세션은 시작한 날짜에 속한다', async () => {
@@ -96,7 +108,10 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
     const db = await createHistoryDb();
     const id = '0193b000-0000-7000-8000-0000000000bb';
     await db.workoutSessions.add(
-      statsSession(id, { startedAt: '2026-09-29T10:00:00.000Z', endedAt: '2026-09-29T10:30:00.000Z' }),
+      statsSession(id, {
+        startedAt: '2026-09-29T10:00:00.000Z',
+        endedAt: '2026-09-29T10:30:00.000Z',
+      }),
     );
     await db.workoutSets.bulkAdd([
       statsSet(id, EX.pullup, 0, { reps: 10 }),
@@ -116,7 +131,10 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
     const db = await createHistoryDb();
     const id = '0193b000-0000-7000-8000-0000000000cc';
     await db.workoutSessions.add(
-      statsSession(id, { startedAt: '2026-09-29T10:00:00.000Z', endedAt: '2026-09-29T10:30:00.000Z' }),
+      statsSession(id, {
+        startedAt: '2026-09-29T10:00:00.000Z',
+        endedAt: '2026-09-29T10:30:00.000Z',
+      }),
     );
     await db.workoutSets.add(statsSet(id, EX.bench, 0, { weight: 0, reps: 10 }));
     open(db);
@@ -133,7 +151,9 @@ describe('S-11 히스토리 목록 (T7 4.1.5절)', () => {
 
     expect(await screen.findByText('아직 운동 기록이 없어요')).toBeInTheDocument();
     expect(screen.getByText('운동을 마치면 여기에 쌓여요')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /^진행 중인 운동\s*상체 A.*, 이어하기$/ }),
+    ).toBeInTheDocument();
     // 빈 상태에서도 통계로 갈 수 있다
     expect(screen.getByRole('button', { name: '통계' })).toBeInTheDocument();
 

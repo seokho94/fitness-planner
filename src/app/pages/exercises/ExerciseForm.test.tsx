@@ -249,7 +249,9 @@ describe('S-04 기록 유형 (T3 8.8절)', () => {
     ]);
     expect(trackingRadio('중량 × 횟수')).toHaveAttribute('aria-checked', 'true');
     expect(trackingRadio('횟수만')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText('무게와 횟수를 기록해요. 볼륨과 추정 1RM에 쓰여요.')).toBeInTheDocument();
+    expect(
+      screen.getByText('무게와 횟수를 기록해요. 볼륨과 추정 1RM에 쓰여요.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('무게 없이 횟수만 기록해요.')).toBeInTheDocument();
     expect(screen.getByText('수행 시간을 기록해요.')).toBeInTheDocument();
     expect(screen.getByText('예: 플랭크, 트레드밀 러닝')).toBeInTheDocument();
@@ -308,8 +310,7 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
     `/exercises/${exercise.id}`,
     `/exercises/${exercise.id}/edit`,
   ];
-  const waitUnlocked = () =>
-    waitFor(() => expect(trackingRadio('중량 × 횟수')).not.toBeDisabled());
+  const waitUnlocked = () => waitFor(() => expect(trackingRadio('중량 × 횟수')).not.toBeDisabled());
   const lockNotice = '기록이 있는 운동은 기록 유형을 바꿀 수 없습니다. 새 운동을 추가하세요.';
 
   it('저장된 값을 채워 열고 바뀐 값이 없으면 쓰지 않고 S-03으로 돌아간다', async () => {
@@ -578,7 +579,9 @@ describe('S-04 운동 편집 (T3 7.7·8.8절)', () => {
     expect(await screen.findByRole('menuitem', { name: '삭제' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: '편집' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: '삭제' }));
-    const dialog = await screen.findByRole('alertdialog', { name: "'케이블 Y 레이즈'를 삭제할까요?" });
+    const dialog = await screen.findByRole('alertdialog', {
+      name: "'케이블 Y 레이즈'를 삭제할까요?",
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/exercises'));

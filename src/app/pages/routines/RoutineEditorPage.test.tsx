@@ -529,7 +529,9 @@ describe('S-06 복제·삭제 (T5 7.1절, F-RT-03)', () => {
     fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: '삭제' }));
 
     const dialog = await screen.findByRole('alertdialog', { name: '루틴을 삭제할까요?' });
-    expect(dialog).toHaveTextContent("'상체 B'와 월, 목 요일 배정이 삭제돼요. 지난 운동 기록은 남아요.");
+    expect(dialog).toHaveTextContent(
+      "'상체 B'와 월, 목 요일 배정이 삭제돼요. 지난 운동 기록은 남아요.",
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/routines'));
@@ -544,7 +546,9 @@ describe('S-06 복제·삭제 (T5 7.1절, F-RT-03)', () => {
       await db.routineExercises.filter((i) => i.routineId === id && i.deletedAt === null).count(),
     ).toBe(3);
     expect(
-      (await db.weeklyPlans.filter((p) => p.deletedAt === null).toArray()).map((p) => p.dayOfWeek).sort(),
+      (await db.weeklyPlans.filter((p) => p.deletedAt === null).toArray())
+        .map((p) => p.dayOfWeek)
+        .sort(),
     ).toEqual([1, 4]);
     expect(await screen.findByText('매주 월, 목')).toBeInTheDocument();
   });

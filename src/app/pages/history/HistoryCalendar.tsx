@@ -39,7 +39,11 @@ export function HistoryCalendar() {
     result.status === 'ready' ? resolveCalendarMonth(raw, today, result.firstSessionDate) : null;
   // 잘못되었거나 갈 수 없는 달은 고쳐 쓴다. `month`가 없으면(이번 달) 그대로 둔다.
   const replaceMonth =
-    bounds && result.status === 'ready' && result.month === requested && raw !== null && raw !== bounds.month
+    bounds &&
+    result.status === 'ready' &&
+    result.month === requested &&
+    raw !== null &&
+    raw !== bounds.month
       ? bounds.month
       : null;
   useEffect(() => {

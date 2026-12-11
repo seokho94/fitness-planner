@@ -79,7 +79,11 @@ const NO_ERRORS: DraftErrors = { sets: {} };
 let editToken = 0;
 
 /** 초안을 바꾸고 검증을 다시 한다 */
-function withDraft(edit: EditState, draft: SessionDraft, touched: string[] = edit.touched): EditState {
+function withDraft(
+  edit: EditState,
+  draft: SessionDraft,
+  touched: string[] = edit.touched,
+): EditState {
   return {
     ...edit,
     draft,
@@ -304,7 +308,13 @@ export function SessionDetailPage() {
     <PageHeader
       title={title}
       leading={
-        <Button type="button" variant="ghost" className="px-2" disabled={saving} onClick={cancelEdit}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="px-2"
+          disabled={saving}
+          onClick={cancelEdit}
+        >
           {E.cancel}
         </Button>
       }
@@ -412,7 +422,7 @@ function SessionMoreMenu({
       <DropdownMenuTrigger
         aria-label={T.more}
         disabled={disabled}
-        className="touch-target flex items-center justify-center rounded-md disabled:opacity-50"
+        className="flex touch-target items-center justify-center rounded-md disabled:opacity-50"
       >
         <EllipsisVerticalIcon aria-hidden="true" className="size-6" />
       </DropdownMenuTrigger>
@@ -469,7 +479,8 @@ function timeRange(session: WorkoutSession): string {
   const start = formatTime(session.startedAt);
   if (session.endedAt === null) return start;
   const end = formatTime(session.endedAt);
-  const sameDay = new Date(session.startedAt).toDateString() === new Date(session.endedAt).toDateString();
+  const sameDay =
+    new Date(session.startedAt).toDateString() === new Date(session.endedAt).toDateString();
   return `${start} ~ ${sameDay ? end : `${formatMonthDay(session.endedAt)} ${end}`}`;
 }
 
@@ -477,10 +488,13 @@ function SessionView({ session, sets, exercises, routineName }: SessionViewProps
   const lookup = new Map(exercises.map((e) => [e.id, e]));
   const summary = sessionSummary(session, sets, lookup);
   const blocks = toBlocks(sets, exercises);
-  const rows: Array<[string, string]> = [[T.sessionDuration, formatDuration(summary.sessionDurationSec)]];
+  const rows: Array<[string, string]> = [
+    [T.sessionDuration, formatDuration(summary.sessionDurationSec)],
+  ];
   if (summary.weightRepsSetCount > 0) rows.push([T.volume, formatVolume(summary.volumeKg)]);
   if (summary.repsOnlySetCount > 0) rows.push([T.totalReps, formatReps(summary.totalReps)]);
-  if (summary.durationSetCount > 0) rows.push([T.totalDuration, formatTimer(summary.totalDurationSec)]);
+  if (summary.durationSetCount > 0)
+    rows.push([T.totalDuration, formatTimer(summary.totalDurationSec)]);
   rows.push([T.setCount, formatSetCount(summary.setCount)]);
 
   return (
@@ -539,7 +553,10 @@ function ExerciseBlockView({ block, session }: { block: ExerciseBlock; session: 
           >
             {heading}
             <span className="sr-only">, {T.exerciseHint}</span>
-            <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 text-muted-foreground"
+            />
           </button>
         ) : (
           heading
@@ -574,7 +591,9 @@ function ExerciseBlockView({ block, session }: { block: ExerciseBlock; session: 
         })}
       </ol>
       {summary && trackingType && (
-        <p className="text-sm text-muted-foreground tabular-nums">{blockTotal(summary, trackingType)}</p>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {blockTotal(summary, trackingType)}
+        </p>
       )}
     </section>
   );

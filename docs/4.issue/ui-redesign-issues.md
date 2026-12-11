@@ -18,13 +18,13 @@
 - 반영: [ui-redesign-result.md](../3.specification/ui-redesign-result.md) 4·5장.
 - 확인: 열림. 다음에 정의서를 고치거나 구현을 맞춘다.
 
-## 3. 우선 화면과 모션 작업이 비어 있다
+## 3. 작업 브랜치에 FP-101이 빠져 결과를 잘못 판정했다
 
-- 현상: S-01, S-08, S-09, S-10 개선과 모션·피드백(ui-redesign 7장 S2, S4)에 해당하는 커밋이 없다. 이후 캡처에서 S-08 지난 기록이 `60 kg × ...`로 잘리고 홈은 같은 테두리 카드 3개다.
-- 원인: 하위 작업이 토큰(FP-99), 공통 컴포넌트(FP-100), 미디어(FP-102~104), 나머지 화면(FP-105)으로 나뉘었고 우선 화면 작업은 만들어지지 않았다.
-- 조치: 결과 문서 3장에서 H-3, H-5, H-6을 보류로 표시하고 6장에 남은 일로 적었다.
-- 반영: [ui-redesign-result.md](../3.specification/ui-redesign-result.md) 3·6장.
-- 확인: 열림. 별도 작업으로 진행해야 한다.
+- 현상: 처음 작성할 때 S-01, S-08, S-09, S-10 개선 커밋이 보이지 않았다. 그래서 H-5를 보류로, S2를 미착수로 적었다. 통합 브랜치에 병합할 때는 `ui-audit/after/` PNG 19개와 `SessionCard.tsx`, `SessionDetailPage.tsx`, `InProgressBanner.tsx`가 양쪽에서 달라 충돌했다.
+- 원인: 이 브랜치는 선행 브랜치 `agile/FP-104`(+FP-105) 위에서 시작했다. 그 사이 통합 브랜치에 FP-101(우선 화면)과 FP-102 후속 커밋(`2f3492c`, LICENSE 출처 명시)이 들어갔다. FP-101과 FP-105가 같은 캡처 파일을 각자 다시 찍었다.
+- 조치: `git merge`가 허용되지 않아, 이 작업의 문서 4개를 뺀 모든 경로를 `git restore --source=agile/integration`으로 통합 브랜치 내용과 맞췄다. 그다음 새 캡처와 FP-101 명세로 결과 문서를 다시 판정했다.
+- 반영: [ui-redesign-result.md](../3.specification/ui-redesign-result.md) 1·2·3·5·6장. H-5는 해결로 바꿨고, H-3 잔여는 `SessionEditor.tsx` 두 곳만 남았다.
+- 확인: 통합 브랜치와의 차이가 이 작업의 문서 4개뿐이다(`git diff --stat agile/integration`). 모션·피드백 전반(S4)은 아직 별도 작업이 없다.
 
 ## 4. 오프라인 이미지 캐시가 없다
 
@@ -45,7 +45,7 @@
   기준일 2026-12-10.
 
   - MVP M 기능 27개 구현 완료. 요약은 `docs/3.specification/mvp-completion-summary.md`.
-  - UI 개선(FP-92): 디자인 토큰 v2·Pretendard·공통 컴포넌트·나머지 화면(S-05~S-07, S-11~S-16) 개선 완료. 우선 화면 S-01·S-08~S-10 개선과 모션·피드백은 미착수. 상세와 H-3·H-5·H-6 보류 사유는 `docs/3.specification/ui-redesign-result.md`.
+  - UI 개선(FP-92): 디자인 토큰 v2·Pretendard·공통 컴포넌트·우선 화면(S-01, S-08~S-10)·나머지 화면 개선 완료. 모션·피드백 전반은 미착수. 상세와 H-3·H-6 보류 사유는 `docs/3.specification/ui-redesign-result.md`.
   - 운동 미디어(FP-93): 자체 제작 SVG 130개 운동과 manifest 141개, 목록 썸네일, 상세 2프레임 동작 시연, 대체 이미지 구현 완료. 외부 이미지는 쓰지 않는다. 오프라인 캐시(AC-EXM-11)는 미구현이다.
   ```
 

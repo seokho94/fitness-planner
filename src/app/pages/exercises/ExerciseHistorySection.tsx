@@ -126,7 +126,14 @@ interface TrendCardProps {
   onRangeChange: (range: StatsRange) => void;
 }
 
-function TrendCard({ exercise, records, metric, range, onMetricChange, onRangeChange }: TrendCardProps) {
+function TrendCard({
+  exercise,
+  records,
+  metric,
+  range,
+  onMetricChange,
+  onRangeChange,
+}: TrendCardProps) {
   const [asTable, setAsTable] = useState(false);
   const now = new Date();
   // `all`은 이 운동의 첫 기록부터 본다. 기록 목록은 최신순이라 마지막 항목이 첫 기록이다.
@@ -162,7 +169,12 @@ function TrendCard({ exercise, records, metric, range, onMetricChange, onRangeCh
   if (points.length === 0) {
     chart = emptyState;
   } else if (asTable) {
-    chart = <TrendTable metric={metric} rows={toTableRows(metric, points, resolved, (p) => formatDate(p.startedAt, now))} />;
+    chart = (
+      <TrendTable
+        metric={metric}
+        rows={toTableRows(metric, points, resolved, (p) => formatDate(p.startedAt, now))}
+      />
+    );
   } else if (isLineMetric(metric)) {
     chart = (
       <LineTrendChart
@@ -374,15 +386,19 @@ function RecordItem({
         className="hit-area flex items-center gap-2 py-1 text-sm font-medium"
       >
         <span>{dateText}</span>
-        {routineName && <span className="min-w-0 truncate text-muted-foreground">{routineName}</span>}
-        <ChevronRightIcon aria-hidden="true" className="ml-auto size-4 shrink-0 text-muted-foreground" />
+        {routineName && (
+          <span className="min-w-0 truncate text-muted-foreground">{routineName}</span>
+        )}
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="ml-auto size-4 shrink-0 text-muted-foreground"
+        />
       </Link>
       <ol className="mt-1 flex flex-col text-sm tabular-nums">
         {toSetRows(record, trackingType).map((row) => (
           <li key={row.key} className="flex flex-col py-0.5">
             <span className="flex gap-3">
-              <span className="w-5 text-muted-foreground">{row.mark}</span>{' '}
-              <span>{row.value}</span>
+              <span className="w-5 text-muted-foreground">{row.mark}</span> <span>{row.value}</span>
               {row.aside && (
                 <>
                   {' '}
