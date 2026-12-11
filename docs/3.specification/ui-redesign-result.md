@@ -70,10 +70,10 @@
 | AC-EXM-09 대체 텍스트 규칙 | 일부 | 정의서는 플레이어 `role="img"`+`aria-label`, 썸네일 `aria-hidden`이다. 구현은 프레임 `img`에 한국어 `alt`를 둔다(`ExerciseMedia.test.tsx` "모든 img에 한국어 alt"). 5장 참고 |
 | AC-EXM-10 DB·백업 포맷 불변 | 충족 | `src/data/dexie/db.test.ts`(`SCHEMA_VERSIONS`가 `[1]`)와 기존 가져오기·내보내기 테스트 수정 없이 통과 |
 | AC-EXM-11 오프라인 이미지 | 미충족 | 서비스 워커·캐시 구현이 이 저장소에 없고 오프라인 e2e도 없다. PWA 도입 때 같이 한다 |
-| AC-EXM-12 라이선스 표기 | 충족 | `public/exercise-media/LICENSE`(파일 확인은 `exerciseMedia.test.ts`), 설정 시트 줄은 `e2e/exercise-media.spec.ts`. 파일 이름이 정의서의 `LICENSE.md`와 다르다(5장) |
+| AC-EXM-12 라이선스 표기 | 일부 | `public/exercise-media/LICENSE`(파일 확인은 `exerciseMedia.test.ts`), 설정 시트 줄은 `e2e/exercise-media.spec.ts`. 파일 이름이 정의서의 `LICENSE.md`와 다르다(5장) |
 | AC-EXM-13 대비 4.5:1 | 일부 | `src/styles/tokens.test.ts`가 근육 13개 토큰을 카드 배경에 3:1로 확인한다. 대체 이미지 타일의 그림·배경 4.5:1 검사는 없다 |
 
-충족 9, 일부 3, 미충족 1이다.
+충족 8, 일부 4, 미충족 1이다. AC-EXM-12는 파일과 설정 줄은 있지만 이름이 정의서와 달라 일부로 본다.
 
 ## 5. 정의서와 달라진 점
 

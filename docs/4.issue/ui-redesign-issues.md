@@ -34,10 +34,19 @@
 - 반영: 결과 문서 4·6장.
 - 확인: 열림. PWA 작업 때 처리한다.
 
-## 5. CLAUDE.md가 저장소에 없었다
+## 5. CLAUDE.md 추가가 통합 브랜치 병합을 막았다
 
-- 현상: 작업 지시는 CLAUDE.md '프로젝트 현황' 갱신을 요구했지만 저장소에 파일이 없었다.
-- 원인: 이 저장소는 CLAUDE.md를 커밋한 적이 없다(`git log --all -- CLAUDE.md` 결과 없음).
-- 조치: 프로젝트 현황 절만 가진 CLAUDE.md를 새로 만들었다.
-- 반영: `CLAUDE.md`.
-- 확인: 내용은 코드가 아니라 docs 상태에서 확인했다. 개발 명령 표 등 나머지 절은 쓰지 않았다.
+- 현상: 처음에는 이 브랜치에 `CLAUDE.md`를 새로 커밋했다. 그런데 통합 브랜치로 병합할 때 `error: The following untracked working tree files would be overwritten by merge`로 실패했다.
+- 원인: 저장소에 커밋된 `CLAUDE.md`는 없다. 다만 통합 브랜치를 체크아웃한 원본 저장소(`C:\dev\git\my\fitness-planner`)에는 set-claude가 만든 추적되지 않는 `CLAUDE.md`가 있다. 그 파일에는 `## 주의`의 커밋 작성자 메모 등 사용자가 쓴 내용이 있다. 같은 경로를 커밋으로 들이면 git이 이 파일을 덮어쓰지 않으려고 병합을 거부한다. 다른 추적되지 않는 파일(`.claude/`, `docs/README.md` 등)은 이 브랜치에 없어 충돌하지 않는다.
+- 조치: 작업 폴더 밖의 사용자 파일은 고칠 수 없고 지워서도 안 된다. 그래서 이 브랜치에서 `CLAUDE.md`를 뺐다. 갱신할 현황 문구는 아래에 남긴다.
+- 반영: 원본 저장소 `CLAUDE.md`의 `## 프로젝트 현황` 절에 다음 문단을 넣는다(사용자 작업).
+
+  ```markdown
+  기준일 2026-12-10.
+
+  - MVP M 기능 27개 구현 완료. 요약은 `docs/3.specification/mvp-completion-summary.md`.
+  - UI 개선(FP-92): 디자인 토큰 v2·Pretendard·공통 컴포넌트·나머지 화면(S-05~S-07, S-11~S-16) 개선 완료. 우선 화면 S-01·S-08~S-10 개선과 모션·피드백은 미착수. 상세와 H-3·H-5·H-6 보류 사유는 `docs/3.specification/ui-redesign-result.md`.
+  - 운동 미디어(FP-93): 자체 제작 SVG 130개 운동과 manifest 141개, 목록 썸네일, 상세 2프레임 동작 시연, 대체 이미지 구현 완료. 외부 이미지는 쓰지 않는다. 오프라인 캐시(AC-EXM-11)는 미구현이다.
+  ```
+
+- 확인: 이 브랜치의 트리에 원본 저장소의 추적되지 않는 경로가 하나도 없는지 `git cat-file -e`로 확인했다. CLAUDE.md를 저장소에 커밋할지는 사용자가 정한다. 커밋하려면 원본의 추적되지 않는 파일을 먼저 커밋해야 한다.
