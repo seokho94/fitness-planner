@@ -50,3 +50,4 @@ export {
 } from './ExerciseMotion';
 export { ExerciseMediaFallback, type ExerciseMediaSubject } from './ExerciseMediaFallback';
 export { ProgressRing, type ProgressRingProps } from './ProgressRing';
+export { MuscleMap, type MuscleMapProps, type MuscleRole } from './MuscleMap';

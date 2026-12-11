@@ -17,6 +17,11 @@ const MUSCLE_VAR: Record<MuscleGroup, string> = {
   CARDIO: 'cardio',
 };
 
+/** 부위 색 CSS 값 (라이트·다크 테마는 토큰이 처리한다) */
+export function muscleColorVar(muscle: MuscleGroup): string {
+  return `var(--muscle-${MUSCLE_VAR[muscle]})`;
+}
+
 /** 주 근육 색의 옅은 톤 타일 배경 (exercise-media.md 5.1절) */
 export function muscleTint(muscle: MuscleGroup): string {
   return `color-mix(in oklch, var(--muscle-${MUSCLE_VAR[muscle]}) 14%, var(--background))`;
