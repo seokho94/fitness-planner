@@ -108,7 +108,8 @@ export function checkBodyMeasurementInput(
   const { bodyFatPercent } = values;
   let fatOk = false;
   if (bodyFatPercent !== null) {
-    if (!inRange(bodyFatPercent, RANGES.bodyFatPercent)) add('bodyFatPercent', 'V-7', M.bodyFatRange);
+    if (!inRange(bodyFatPercent, RANGES.bodyFatPercent))
+      add('bodyFatPercent', 'V-7', M.bodyFatRange);
     else if (!hasMaxDecimals(bodyFatPercent, BODY_MEASUREMENT_DECIMALS.bodyFatPercent)) {
       add('bodyFatPercent', 'V-11b', M.bodyFatDecimals);
     } else fatOk = true;
@@ -132,7 +133,8 @@ export function checkBodyMeasurementInput(
   }
 
   // 메모: V-12
-  if (values.note.trim().length > TEXT_LIMITS.measurementNote.max) add('note', 'V-12', M.noteTooLong);
+  if (values.note.trim().length > TEXT_LIMITS.measurementNote.max)
+    add('note', 'V-12', M.noteTooLong);
 
   return issues;
 }
@@ -160,11 +162,9 @@ export function bodyMeasurementFormSchema(today: LocalDate) {
         });
       }
     })
-    .transform(
-      (values): BodyMeasurementInput => ({
-        ...values,
-        weightKg: values.weightKg as number, // V-5를 통과했으므로 null이 아니다
-        note: values.note.trim(),
-      }),
-    );
+    .transform((values): BodyMeasurementInput => ({
+      ...values,
+      weightKg: values.weightKg as number, // V-5를 통과했으므로 null이 아니다
+      note: values.note.trim(),
+    }));
 }

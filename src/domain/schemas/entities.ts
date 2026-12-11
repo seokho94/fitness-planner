@@ -4,7 +4,13 @@
 //   여기서 검사하지 않는다(T9 3.3절). 폼에서 따로 검사한다.
 // - Zod v4는 refine한 object를 extend할 수 없으므로 *BaseSchema(refine 전)도 내보낸다.
 import { z } from 'zod';
-import { MAX_SECONDARY_MUSCLES, MIN_MEASURED_ON, RANGES, RPE_STEP, TEXT_LIMITS } from '../constants';
+import {
+  MAX_SECONDARY_MUSCLES,
+  MIN_MEASURED_ON,
+  RANGES,
+  RPE_STEP,
+  TEXT_LIMITS,
+} from '../constants';
 import {
   EquipmentSchema,
   IsoDateTimeSchema,
@@ -97,9 +103,17 @@ export const WorkoutSessionSchema = WorkoutSessionBaseSchema.superRefine((s, ctx
   checkBaseEntity(s, ctx);
   if (s.status === 'COMPLETED') {
     if (s.endedAt === null) {
-      ctx.addIssue({ code: 'custom', path: ['endedAt'], message: '종료한 세션에는 종료 시각이 필요해요' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endedAt'],
+        message: '종료한 세션에는 종료 시각이 필요해요',
+      });
     } else if (s.endedAt < s.startedAt) {
-      ctx.addIssue({ code: 'custom', path: ['endedAt'], message: '종료 시각이 시작 시각보다 빨라요' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endedAt'],
+        message: '종료 시각이 시작 시각보다 빨라요',
+      });
     }
     if (s.restTimerEndsAt !== null) {
       ctx.addIssue({
@@ -109,7 +123,11 @@ export const WorkoutSessionSchema = WorkoutSessionBaseSchema.superRefine((s, ctx
       });
     }
   } else if (s.endedAt !== null) {
-    ctx.addIssue({ code: 'custom', path: ['endedAt'], message: '진행 중 세션에는 종료 시각이 없어야 해요' });
+    ctx.addIssue({
+      code: 'custom',
+      path: ['endedAt'],
+      message: '진행 중 세션에는 종료 시각이 없어야 해요',
+    });
   }
 });
 
@@ -138,10 +156,18 @@ export const WorkoutSetBaseSchema = z.object({
 export const WorkoutSetSchema = WorkoutSetBaseSchema.superRefine((s, ctx) => {
   checkBaseEntity(s, ctx);
   if (s.isCompleted && s.completedAt === null) {
-    ctx.addIssue({ code: 'custom', path: ['completedAt'], message: '완료한 세트에는 완료 시각이 필요해요' });
+    ctx.addIssue({
+      code: 'custom',
+      path: ['completedAt'],
+      message: '완료한 세트에는 완료 시각이 필요해요',
+    });
   }
   if (!s.isCompleted && s.completedAt !== null) {
-    ctx.addIssue({ code: 'custom', path: ['completedAt'], message: '미완료 세트에는 완료 시각이 없어야 해요' });
+    ctx.addIssue({
+      code: 'custom',
+      path: ['completedAt'],
+      message: '미완료 세트에는 완료 시각이 없어야 해요',
+    });
   }
 });
 

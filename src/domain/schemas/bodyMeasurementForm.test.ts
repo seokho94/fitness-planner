@@ -37,7 +37,12 @@ describe('체성분 폼 스키마 (T8 2.3절)', () => {
   });
 
   it('스키마 이슈에 규칙 번호와 문구를 담는다', () => {
-    const result = schema.safeParse({ ...valid, weightKg: 70, bodyFatPercent: 30, skeletalMuscleKg: 50 });
+    const result = schema.safeParse({
+      ...valid,
+      weightKg: 70,
+      bodyFatPercent: 30,
+      skeletalMuscleKg: 50,
+    });
 
     expect(result.success).toBe(false);
     expect(result.error?.issues).toEqual([
@@ -80,7 +85,9 @@ describe('체성분 폼 스키마 (T8 2.3절)', () => {
       expect(rules({ bodyFatPercent: 80 })).toEqual([['bodyFatPercent', 'V-7']]);
       expect(rules({ bodyFatPercent: 0.9 })).toEqual([['bodyFatPercent', 'V-7']]);
       expect(rules({ skeletalMuscleKg: 3 })).toEqual([['skeletalMuscleKg', 'V-8']]);
-      expect(rules({ skeletalMuscleKg: 100.1, weightKg: 150 })).toEqual([['skeletalMuscleKg', 'V-8']]);
+      expect(rules({ skeletalMuscleKg: 100.1, weightKg: 150 })).toEqual([
+        ['skeletalMuscleKg', 'V-8'],
+      ]);
     });
   });
 
@@ -99,9 +106,10 @@ describe('체성분 폼 스키마 (T8 2.3절)', () => {
       expect(rules({ weightKg: 70, bodyFatPercent: 30, skeletalMuscleKg: 50 })).toEqual([
         ['skeletalMuscleKg', 'V-10'],
       ]);
-      expect(schema.safeParse({ ...valid, weightKg: 70, bodyFatPercent: 30, skeletalMuscleKg: 50 }).success).toBe(
-        false,
-      );
+      expect(
+        schema.safeParse({ ...valid, weightKg: 70, bodyFatPercent: 30, skeletalMuscleKg: 50 })
+          .success,
+      ).toBe(false);
     });
 
     it('합이 체중과 같으면 통과한다 (계산 중 반올림 없음)', () => {
@@ -119,7 +127,9 @@ describe('체성분 폼 스키마 (T8 2.3절)', () => {
       );
 
       expect(issue.message).toBe(BODY_MEASUREMENT_MESSAGES.compositionOverWeight(30));
-      expect(issue.message).toBe('체지방량(30.0 kg)과 골격근량의 합이 체중보다 커요. 값을 확인해 주세요');
+      expect(issue.message).toBe(
+        '체지방량(30.0 kg)과 골격근량의 합이 체중보다 커요. 값을 확인해 주세요',
+      );
     });
 
     it('체지방률이나 골격근량이 없으면 V-10을 검사하지 않는다', () => {
