@@ -54,11 +54,17 @@ export function EmptyState({
         className,
       )}
     >
-      <Icon
+      <div
         aria-hidden="true"
-        strokeWidth={1.5}
-        className={cn('size-10', isError ? 'text-destructive' : 'text-muted-foreground')}
-      />
+        className={cn(
+          'flex size-16 items-center justify-center rounded-full',
+          isError
+            ? 'bg-destructive-soft text-destructive-soft-foreground'
+            : 'bg-surface-2 text-muted-foreground',
+        )}
+      >
+        <Icon strokeWidth={1.75} className="size-8" />
+      </div>
       <div className="flex flex-col gap-1">
         <p className="text-base font-semibold">
           {title ?? (isError ? EMPTY_STATE_ERROR_TITLE : '')}
@@ -69,7 +75,7 @@ export function EmptyState({
         <div className="flex flex-col items-center gap-2">
           <Button
             type="button"
-            variant={isError ? 'outline' : 'default'}
+            variant={isError ? 'secondary' : 'default'}
             disabled={action.disabled}
             aria-describedby={showReason ? reasonId : undefined}
             onClick={action.onClick}

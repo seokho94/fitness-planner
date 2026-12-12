@@ -5,13 +5,7 @@ import { formatDate, formatTimer } from '@/domain/format';
 import type { UUID } from '@/domain/types';
 import type { InProgressSessionResult, SessionSummary } from '@/state/useInProgressSession';
 import { useRepositories } from '@/state/useRepositories';
-import {
-  BusyButton,
-  ConfirmDialog,
-  EmptyState,
-  notify,
-  RETRY_LABEL,
-} from '@/ui/components/common';
+import { BusyButton, ConfirmDialog, EmptyState, notify, RETRY_LABEL } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { SESSION_TEXTS } from './sessionTexts';
 import { useSessionClock } from './useSessionClock';
@@ -77,7 +71,7 @@ function ResumeCard({ summary }: { summary: SessionSummary }) {
   return (
     <section
       aria-labelledby="in-progress-title"
-      className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+      className="flex flex-col gap-2 rounded-2xl bg-card p-4"
     >
       <h2 id="in-progress-title" className="text-sm font-semibold text-muted-foreground">
         {SESSION_TEXTS.bannerTitle}
@@ -144,7 +138,7 @@ function CleanupNotice({ others }: { others: SessionSummary[] }) {
   return (
     <section
       aria-labelledby="cleanup-title"
-      className="flex flex-col gap-2 rounded-lg border bg-warning-soft p-4 text-warning-soft-foreground"
+      className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-4 text-warning-soft-foreground"
     >
       <h2 id="cleanup-title" className="text-sm font-semibold">
         {SESSION_TEXTS.cleanupTitle(others.length)}

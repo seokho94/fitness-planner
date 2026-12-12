@@ -38,7 +38,9 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     expect(screen.getByText('19:30 ~ 20:32')).toBeInTheDocument();
 
     const summary = within(screen.getByLabelText('세션 요약'));
-    const pairs = summary.getAllByRole('term').map((dt) => [dt.textContent, dt.nextSibling?.textContent]);
+    const pairs = summary
+      .getAllByRole('term')
+      .map((dt) => [dt.textContent, dt.nextSibling?.textContent]);
     expect(pairs).toEqual([
       ['세션 시간', '1시간 2분'],
       ['볼륨', '1,830 kg'],
@@ -48,9 +50,9 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     ]);
 
     const bench = await block('바벨 벤치프레스');
-    expect(within(bench).getByRole('button', { name: /^1\. 바벨 벤치프레스, 운동 상세$/ })).toHaveTextContent(
-      '1. 바벨 벤치프레스',
-    );
+    expect(
+      within(bench).getByRole('button', { name: /^1\. 바벨 벤치프레스, 운동 상세$/ }),
+    ).toHaveTextContent('1. 바벨 벤치프레스');
     // 워밍업은 W와 집계 제외, 삭제된 세트(a5)는 보이지 않는다
     expect(rowsOf(bench)).toEqual([
       'W40 kg × 12회집계 제외',
@@ -58,11 +60,15 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
       '260 kg × 8회',
       '350 kg × 15회',
     ]);
-    expect(within(bench).getByRole('listitem', { name: '1세트 60킬로그램 10회' })).toBeInTheDocument();
+    expect(
+      within(bench).getByRole('listitem', { name: '1세트 60킬로그램 10회' }),
+    ).toBeInTheDocument();
     expect(within(bench).getByText('볼륨 1,830 kg')).toBeInTheDocument();
 
     const pullup = await block('풀업');
-    expect(within(pullup).getByRole('button', { name: /^2\. 풀업, 운동 상세$/ })).toHaveTextContent('2. 풀업');
+    expect(within(pullup).getByRole('button', { name: /^2\. 풀업, 운동 상세$/ })).toHaveTextContent(
+      '2. 풀업',
+    );
     expect(rowsOf(pullup)).toEqual(['110회', '28회']);
     expect(within(pullup).getByText('총 횟수 18회')).toBeInTheDocument();
 
@@ -87,15 +93,18 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     const db = await createHistoryDb();
     const id = '0193b000-0000-7000-8000-0000000000dd';
     await db.workoutSessions.add(
-      statsSession(id, { startedAt: '2026-09-29T10:00:00.000Z', endedAt: '2026-09-29T10:30:00.000Z' }),
+      statsSession(id, {
+        startedAt: '2026-09-29T10:00:00.000Z',
+        endedAt: '2026-09-29T10:30:00.000Z',
+      }),
     );
     await db.workoutSets.add(statsSet(id, EX.bench, 0, { weight: 60, reps: 10, rpe: 8.5 }));
     open(db, id);
 
     const bench = await block('바벨 벤치프레스');
-    expect(within(bench).getByRole('listitem', { name: '1세트 60킬로그램 10회 RPE 8.5' })).toHaveTextContent(
-      'RPE 8.5',
-    );
+    expect(
+      within(bench).getByRole('listitem', { name: '1세트 60킬로그램 10회 RPE 8.5' }),
+    ).toHaveTextContent('RPE 8.5');
     expect(screen.getByRole('heading', { level: 2, name: '빈 세션' })).toBeInTheDocument();
   });
 
@@ -112,7 +121,10 @@ describe('S-12 세션 상세 보기 모드 (T6 3.4절)', () => {
     });
     const id = '0193b000-0000-7000-8000-0000000000ee';
     await db.workoutSessions.add(
-      statsSession(id, { startedAt: '2026-09-29T10:00:00.000Z', endedAt: '2026-09-29T10:30:00.000Z' }),
+      statsSession(id, {
+        startedAt: '2026-09-29T10:00:00.000Z',
+        endedAt: '2026-09-29T10:30:00.000Z',
+      }),
     );
     await db.workoutSets.bulkAdd([
       statsSet(id, EX.bench, 0, { weight: 60, reps: 10 }),

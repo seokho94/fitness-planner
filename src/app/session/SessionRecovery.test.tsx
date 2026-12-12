@@ -289,7 +289,9 @@ describe('진행 중 세션 바 (IA 1.4절)', () => {
     );
     const { router } = renderAt(['/routines'], { repositories: createTestRepositories(db) });
 
-    const bar = await screen.findByRole('button', { name: /^진행 중인 운동\s*빈 세션.*, 이어하기$/ });
+    const bar = await screen.findByRole('button', {
+      name: /^진행 중인 운동\s*빈 세션.*, 이어하기$/,
+    });
     expect(bar).toHaveTextContent('경과 01:05');
     expect(bar).toHaveTextContent('휴식 01:12');
     expect(screen.getByTestId('session-badge')).toBeInTheDocument();
@@ -321,7 +323,9 @@ describe('진행 중 세션 바 (IA 1.4절)', () => {
     await screen.findByRole('heading', { level: 1, name: '히스토리' });
 
     const session = await repos.sessions.start({ routineId: null });
-    const bar = await screen.findByRole('button', { name: /^진행 중인 운동\s*빈 세션.*, 이어하기$/ });
+    const bar = await screen.findByRole('button', {
+      name: /^진행 중인 운동\s*빈 세션.*, 이어하기$/,
+    });
     expect(bar).toBeInTheDocument();
 
     await repos.sessions.cancel(session.id);

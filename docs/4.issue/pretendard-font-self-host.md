@@ -43,3 +43,8 @@ S2 5.1절은 Pretendard Variable 동적 서브셋 CSS + woff2와 OFL 라이선�
 
 - [ ] 글꼴 파일과 라이선스 파일이 저장소에 포함되고 CDN에 의존하지 않는다
 - [ ] globals.css에서 글꼴 CSS를 import하고 font-display: swap으로 시스템 글꼴이 먼저 보인다
+
+## 6. 해결 (FP-99, 2026-12-10)
+
+- 상태: 해결. `npm pack` 대신 `npm view pretendard dist.tarball`로 받은 패키지에서 동적 서브셋 CSS·woff2 92개를 `src/assets/fonts/pretendard/`에 복사하고, LICENSE는 orioncactus/pretendard 저장소 원문을 넣었다.
+- `globals.css`에서 import, `index.html`에서 서브셋 91 preload. 내용은 [ui-tokens-v2.md](../3.specification/ui-tokens-v2.md).

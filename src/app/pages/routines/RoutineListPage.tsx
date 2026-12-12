@@ -82,7 +82,7 @@ export function RoutineListPage() {
 
 function Shortcut({ to, icon, children }: { to: string; icon: ReactNode; children: string }) {
   return (
-    <Button asChild variant="outline" className="flex-1">
+    <Button asChild variant="secondary" className="flex-1">
       <Link to={to}>
         {icon}
         {children}
@@ -98,11 +98,11 @@ function RoutineCard({ summary, onDelete }: { summary: RoutineSummary; onDelete:
   const { routine, exerciseCount, setCount, days } = summary;
   const editPath = `/routines/${routine.id}/edit`;
   return (
-    <li className="flex min-w-0 items-center gap-1 rounded-lg border pr-1 hover:bg-accent">
-      <Link to={editPath} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg p-4">
+    <li className="flex min-w-0 items-center gap-1 rounded-2xl bg-card pr-1">
+      <Link to={editPath} className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl p-4">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{routine.name}</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="truncate text-lg font-semibold">{routine.name}</p>
+          <p className="mt-1 text-base font-medium tabular-nums">
             {formatRoutineSummary(exerciseCount, setCount)}
           </p>
           <p className="text-sm text-muted-foreground">{formatAssignedDays(days)}</p>
@@ -122,7 +122,7 @@ function CardSkeleton() {
   return (
     <ul className="flex flex-col gap-3 px-4">
       {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-        <li key={i} className="flex flex-col gap-2 rounded-lg border p-4">
+        <li key={i} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="h-3 w-1/4" />
           <Skeleton className="h-3 w-1/5" />

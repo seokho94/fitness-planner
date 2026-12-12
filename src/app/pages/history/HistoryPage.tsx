@@ -61,7 +61,7 @@ export function HistoryPage() {
         }
       />
       <div data-screen="S-11" className="flex flex-col">
-        <div role="tablist" aria-label={T.viewTabs} className="flex gap-1 border-b px-4 py-2">
+        <div role="tablist" aria-label={T.viewTabs} className="mx-4 my-3 flex gap-1 rounded-full bg-secondary p-1">
           {VIEWS.map(({ value, label }) => (
             <button
               key={value}
@@ -70,8 +70,10 @@ export function HistoryPage() {
               aria-selected={view === value}
               onClick={() => changeView(value)}
               className={cn(
-                'touch-target rounded-md px-4 text-sm',
-                view === value ? 'bg-secondary font-semibold' : 'text-muted-foreground',
+                'touch-target flex-1 rounded-full px-4 text-sm',
+                view === value
+                  ? 'bg-card font-semibold text-foreground shadow-none'
+                  : 'text-muted-foreground',
               )}
             >
               {label}
@@ -170,8 +172,8 @@ function WeekSection({ week, today, routineNames }: WeekSectionProps) {
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col">
-      <div className="border-b bg-muted px-4 py-2">
-        <h2 id={headingId} className="text-sm font-semibold">
+      <div className="px-4 pt-5 pb-2">
+        <h2 id={headingId} className="text-base font-bold">
           {label && <span className="mr-1">{label}</span>}{' '}
           <span className={cn(label && 'font-normal text-muted-foreground')}>{range}</span>
         </h2>

@@ -16,12 +16,20 @@ function useNavItemClick() {
 }
 
 /** 진행 중 세션이 있으면 홈 탭 아이콘에 점 배지 (IA 1.1절). 바·배너가 같은 정보를 주므로 장식으로 둔다 */
-function NavIcon({ item, className }: { item: NavItem; className: string }) {
+function NavIcon({
+  item,
+  className,
+  active = false,
+}: {
+  item: NavItem;
+  className: string;
+  active?: boolean;
+}) {
   const hasSession = useHasInProgressSession();
   const badge = hasSession && item.to === '/';
   return (
     <span className="relative inline-flex">
-      <item.Icon aria-hidden="true" className={className} />
+      <item.Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} className={className} />
       {badge && (
         <span
           data-testid="session-badge"
@@ -42,7 +50,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label="하단 탭"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background pb-(--fp-safe-bottom) pl-(--fp-safe-left) pr-(--fp-safe-right)"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pr-(--fp-safe-right) pb-(--fp-safe-bottom) pl-(--fp-safe-left)"
     >
       <ul className="flex h-14">
         {NAV_ITEMS.map((item) => {
@@ -55,10 +63,17 @@ export function BottomTabBar() {
                 onClick={onItemClick(item)}
                 className={cn(
                   'flex h-full flex-col items-center justify-center gap-0.5 text-xs',
-                  isActive ? 'text-primary' : 'text-muted-foreground',
+                  isActive ? 'font-medium text-primary' : 'text-muted-foreground',
                 )}
               >
-                <NavIcon item={item} className="size-6" />
+                <span
+                  className={cn(
+                    'inline-flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-(--duration-fast)',
+                    isActive && 'bg-accent',
+                  )}
+                >
+                  <NavIcon item={item} active={isActive} className="size-6" />
+                </span>
                 {item.label}
               </Link>
             </li>
@@ -80,7 +95,15 @@ export function SideNav() {
       aria-label="사이드 내비게이션"
       className="fixed inset-y-0 left-0 z-30 w-60 border-r bg-sidebar pt-[calc(var(--fp-safe-top)+1rem)] pb-(--fp-safe-bottom) pl-(--fp-safe-left) text-sidebar-foreground"
     >
-      <p className="px-6 pb-4 text-lg font-semibold">헬스 플래너</p>
+      <div className="flex items-center gap-3 px-6 pb-4">
+        <span
+          aria-hidden="true"
+          className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+        >
+          헬
+        </span>
+        <p className="text-lg font-bold">헬스 플래너</p>
+      </div>
       <ul className="flex flex-col gap-1 px-3">
         {NAV_ITEMS.map((item) => {
           const isActive = item === active;
@@ -91,13 +114,13 @@ export function SideNav() {
                 aria-current={isActive ? 'page' : undefined}
                 onClick={onItemClick(item)}
                 className={cn(
-                  'touch-target flex items-center gap-3 rounded-md px-3 text-sm',
+                  'flex touch-target items-center gap-3 rounded-full px-4 text-sm',
                   isActive
                     ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
                     : 'hover:bg-sidebar-accent/60',
                 )}
               >
-                <NavIcon item={item} className="size-5" />
+                <NavIcon item={item} active={isActive} className="size-5" />
                 {item.label}
               </Link>
             </li>

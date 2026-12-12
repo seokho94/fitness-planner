@@ -1,0 +1,1496 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "code": "BARBELL_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/BARBELL_BENCH_PRESS/0.svg",
+        "/exercise-media/BARBELL_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "INCLINE_BARBELL_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/INCLINE_BARBELL_BENCH_PRESS/0.svg",
+        "/exercise-media/INCLINE_BARBELL_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/INCLINE_BARBELL_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "DECLINE_BARBELL_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/DECLINE_BARBELL_BENCH_PRESS/0.svg",
+        "/exercise-media/DECLINE_BARBELL_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/DECLINE_BARBELL_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/DUMBBELL_BENCH_PRESS/0.svg",
+        "/exercise-media/DUMBBELL_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "INCLINE_DUMBBELL_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/INCLINE_DUMBBELL_BENCH_PRESS/0.svg",
+        "/exercise-media/INCLINE_DUMBBELL_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/INCLINE_DUMBBELL_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_FLY",
+      "frames": ["/exercise-media/DUMBBELL_FLY/0.svg", "/exercise-media/DUMBBELL_FLY/1.svg"],
+      "thumb": "/exercise-media/DUMBBELL_FLY/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P02",
+      "fallbackReason": null
+    },
+    {
+      "code": "INCLINE_DUMBBELL_FLY",
+      "frames": [
+        "/exercise-media/INCLINE_DUMBBELL_FLY/0.svg",
+        "/exercise-media/INCLINE_DUMBBELL_FLY/1.svg"
+      ],
+      "thumb": "/exercise-media/INCLINE_DUMBBELL_FLY/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P02",
+      "fallbackReason": null
+    },
+    {
+      "code": "MACHINE_CHEST_PRESS",
+      "frames": [
+        "/exercise-media/MACHINE_CHEST_PRESS/0.svg",
+        "/exercise-media/MACHINE_CHEST_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/MACHINE_CHEST_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "INCLINE_MACHINE_CHEST_PRESS",
+      "frames": [
+        "/exercise-media/INCLINE_MACHINE_CHEST_PRESS/0.svg",
+        "/exercise-media/INCLINE_MACHINE_CHEST_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/INCLINE_MACHINE_CHEST_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "PEC_DECK_FLY",
+      "frames": ["/exercise-media/PEC_DECK_FLY/0.svg", "/exercise-media/PEC_DECK_FLY/1.svg"],
+      "thumb": "/exercise-media/PEC_DECK_FLY/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P02",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_CROSSOVER",
+      "frames": ["/exercise-media/CABLE_CROSSOVER/0.svg", "/exercise-media/CABLE_CROSSOVER/1.svg"],
+      "thumb": "/exercise-media/CABLE_CROSSOVER/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P02",
+      "fallbackReason": null
+    },
+    {
+      "code": "SMITH_MACHINE_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/SMITH_MACHINE_BENCH_PRESS/0.svg",
+        "/exercise-media/SMITH_MACHINE_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/SMITH_MACHINE_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "SMITH_MACHINE_INCLINE_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/SMITH_MACHINE_INCLINE_BENCH_PRESS/0.svg",
+        "/exercise-media/SMITH_MACHINE_INCLINE_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/SMITH_MACHINE_INCLINE_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_PULLOVER",
+      "frames": [
+        "/exercise-media/DUMBBELL_PULLOVER/0.svg",
+        "/exercise-media/DUMBBELL_PULLOVER/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_PULLOVER/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P03",
+      "fallbackReason": null
+    },
+    {
+      "code": "PUSH_UP",
+      "frames": ["/exercise-media/PUSH_UP/0.svg", "/exercise-media/PUSH_UP/1.svg"],
+      "thumb": "/exercise-media/PUSH_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P04",
+      "fallbackReason": null
+    },
+    {
+      "code": "CHEST_DIP",
+      "frames": ["/exercise-media/CHEST_DIP/0.svg", "/exercise-media/CHEST_DIP/1.svg"],
+      "thumb": "/exercise-media/CHEST_DIP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P05",
+      "fallbackReason": null
+    },
+    {
+      "code": "WEIGHTED_DIP",
+      "frames": ["/exercise-media/WEIGHTED_DIP/0.svg", "/exercise-media/WEIGHTED_DIP/1.svg"],
+      "thumb": "/exercise-media/WEIGHTED_DIP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P05",
+      "fallbackReason": null
+    },
+    {
+      "code": "CONVENTIONAL_DEADLIFT",
+      "frames": [
+        "/exercise-media/CONVENTIONAL_DEADLIFT/0.svg",
+        "/exercise-media/CONVENTIONAL_DEADLIFT/1.svg"
+      ],
+      "thumb": "/exercise-media/CONVENTIONAL_DEADLIFT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P07",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_ROW",
+      "frames": ["/exercise-media/BARBELL_ROW/0.svg", "/exercise-media/BARBELL_ROW/1.svg"],
+      "thumb": "/exercise-media/BARBELL_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P09",
+      "fallbackReason": null
+    },
+    {
+      "code": "ONE_ARM_DUMBBELL_ROW",
+      "frames": [
+        "/exercise-media/ONE_ARM_DUMBBELL_ROW/0.svg",
+        "/exercise-media/ONE_ARM_DUMBBELL_ROW/1.svg"
+      ],
+      "thumb": "/exercise-media/ONE_ARM_DUMBBELL_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P09",
+      "fallbackReason": null
+    },
+    {
+      "code": "LAT_PULLDOWN",
+      "frames": ["/exercise-media/LAT_PULLDOWN/0.svg", "/exercise-media/LAT_PULLDOWN/1.svg"],
+      "thumb": "/exercise-media/LAT_PULLDOWN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P11",
+      "fallbackReason": null
+    },
+    {
+      "code": "CLOSE_GRIP_LAT_PULLDOWN",
+      "frames": [
+        "/exercise-media/CLOSE_GRIP_LAT_PULLDOWN/0.svg",
+        "/exercise-media/CLOSE_GRIP_LAT_PULLDOWN/1.svg"
+      ],
+      "thumb": "/exercise-media/CLOSE_GRIP_LAT_PULLDOWN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P11",
+      "fallbackReason": null
+    },
+    {
+      "code": "SEATED_CABLE_ROW",
+      "frames": [
+        "/exercise-media/SEATED_CABLE_ROW/0.svg",
+        "/exercise-media/SEATED_CABLE_ROW/1.svg"
+      ],
+      "thumb": "/exercise-media/SEATED_CABLE_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P13",
+      "fallbackReason": null
+    },
+    {
+      "code": "T_BAR_ROW",
+      "frames": ["/exercise-media/T_BAR_ROW/0.svg", "/exercise-media/T_BAR_ROW/1.svg"],
+      "thumb": "/exercise-media/T_BAR_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P09",
+      "fallbackReason": null
+    },
+    {
+      "code": "SEATED_ROW_MACHINE",
+      "frames": [
+        "/exercise-media/SEATED_ROW_MACHINE/0.svg",
+        "/exercise-media/SEATED_ROW_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/SEATED_ROW_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P13",
+      "fallbackReason": null
+    },
+    {
+      "code": "HIGH_ROW_MACHINE",
+      "frames": [
+        "/exercise-media/HIGH_ROW_MACHINE/0.svg",
+        "/exercise-media/HIGH_ROW_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/HIGH_ROW_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P11",
+      "fallbackReason": null
+    },
+    {
+      "code": "STRAIGHT_ARM_PULLDOWN",
+      "frames": [
+        "/exercise-media/STRAIGHT_ARM_PULLDOWN/0.svg",
+        "/exercise-media/STRAIGHT_ARM_PULLDOWN/1.svg"
+      ],
+      "thumb": "/exercise-media/STRAIGHT_ARM_PULLDOWN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P11",
+      "fallbackReason": null
+    },
+    {
+      "code": "PULL_UP",
+      "frames": ["/exercise-media/PULL_UP/0.svg", "/exercise-media/PULL_UP/1.svg"],
+      "thumb": "/exercise-media/PULL_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P12",
+      "fallbackReason": null
+    },
+    {
+      "code": "CHIN_UP",
+      "frames": ["/exercise-media/CHIN_UP/0.svg", "/exercise-media/CHIN_UP/1.svg"],
+      "thumb": "/exercise-media/CHIN_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P12",
+      "fallbackReason": null
+    },
+    {
+      "code": "WEIGHTED_PULL_UP",
+      "frames": [
+        "/exercise-media/WEIGHTED_PULL_UP/0.svg",
+        "/exercise-media/WEIGHTED_PULL_UP/1.svg"
+      ],
+      "thumb": "/exercise-media/WEIGHTED_PULL_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P12",
+      "fallbackReason": null
+    },
+    {
+      "code": "INVERTED_ROW",
+      "frames": ["/exercise-media/INVERTED_ROW/0.svg", "/exercise-media/INVERTED_ROW/1.svg"],
+      "thumb": "/exercise-media/INVERTED_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P10",
+      "fallbackReason": null
+    },
+    {
+      "code": "BACK_EXTENSION",
+      "frames": ["/exercise-media/BACK_EXTENSION/0.svg", "/exercise-media/BACK_EXTENSION/1.svg"],
+      "thumb": "/exercise-media/BACK_EXTENSION/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P14",
+      "fallbackReason": null
+    },
+    {
+      "code": "RACK_PULL",
+      "frames": ["/exercise-media/RACK_PULL/0.svg", "/exercise-media/RACK_PULL/1.svg"],
+      "thumb": "/exercise-media/RACK_PULL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P07",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_SHRUG",
+      "frames": ["/exercise-media/BARBELL_SHRUG/0.svg", "/exercise-media/BARBELL_SHRUG/1.svg"],
+      "thumb": "/exercise-media/BARBELL_SHRUG/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P15",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_SHRUG",
+      "frames": ["/exercise-media/DUMBBELL_SHRUG/0.svg", "/exercise-media/DUMBBELL_SHRUG/1.svg"],
+      "thumb": "/exercise-media/DUMBBELL_SHRUG/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P15",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_OVERHEAD_PRESS",
+      "frames": [
+        "/exercise-media/BARBELL_OVERHEAD_PRESS/0.svg",
+        "/exercise-media/BARBELL_OVERHEAD_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_OVERHEAD_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_SHOULDER_PRESS",
+      "frames": [
+        "/exercise-media/DUMBBELL_SHOULDER_PRESS/0.svg",
+        "/exercise-media/DUMBBELL_SHOULDER_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_SHOULDER_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "MACHINE_SHOULDER_PRESS",
+      "frames": [
+        "/exercise-media/MACHINE_SHOULDER_PRESS/0.svg",
+        "/exercise-media/MACHINE_SHOULDER_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/MACHINE_SHOULDER_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "SMITH_MACHINE_SHOULDER_PRESS",
+      "frames": [
+        "/exercise-media/SMITH_MACHINE_SHOULDER_PRESS/0.svg",
+        "/exercise-media/SMITH_MACHINE_SHOULDER_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/SMITH_MACHINE_SHOULDER_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "ARNOLD_PRESS",
+      "frames": ["/exercise-media/ARNOLD_PRESS/0.svg", "/exercise-media/ARNOLD_PRESS/1.svg"],
+      "thumb": "/exercise-media/ARNOLD_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_LATERAL_RAISE",
+      "frames": [
+        "/exercise-media/DUMBBELL_LATERAL_RAISE/0.svg",
+        "/exercise-media/DUMBBELL_LATERAL_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_LATERAL_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P17",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_LATERAL_RAISE",
+      "frames": [
+        "/exercise-media/CABLE_LATERAL_RAISE/0.svg",
+        "/exercise-media/CABLE_LATERAL_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/CABLE_LATERAL_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P17",
+      "fallbackReason": null
+    },
+    {
+      "code": "MACHINE_LATERAL_RAISE",
+      "frames": [
+        "/exercise-media/MACHINE_LATERAL_RAISE/0.svg",
+        "/exercise-media/MACHINE_LATERAL_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/MACHINE_LATERAL_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P17",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_FRONT_RAISE",
+      "frames": [
+        "/exercise-media/DUMBBELL_FRONT_RAISE/0.svg",
+        "/exercise-media/DUMBBELL_FRONT_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_FRONT_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P18",
+      "fallbackReason": null
+    },
+    {
+      "code": "BENT_OVER_LATERAL_RAISE",
+      "frames": [
+        "/exercise-media/BENT_OVER_LATERAL_RAISE/0.svg",
+        "/exercise-media/BENT_OVER_LATERAL_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/BENT_OVER_LATERAL_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P19",
+      "fallbackReason": null
+    },
+    {
+      "code": "REVERSE_PEC_DECK",
+      "frames": [
+        "/exercise-media/REVERSE_PEC_DECK/0.svg",
+        "/exercise-media/REVERSE_PEC_DECK/1.svg"
+      ],
+      "thumb": "/exercise-media/REVERSE_PEC_DECK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P19",
+      "fallbackReason": null
+    },
+    {
+      "code": "FACE_PULL",
+      "frames": ["/exercise-media/FACE_PULL/0.svg", "/exercise-media/FACE_PULL/1.svg"],
+      "thumb": "/exercise-media/FACE_PULL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P20",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_UPRIGHT_ROW",
+      "frames": [
+        "/exercise-media/BARBELL_UPRIGHT_ROW/0.svg",
+        "/exercise-media/BARBELL_UPRIGHT_ROW/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_UPRIGHT_ROW/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P20",
+      "fallbackReason": null
+    },
+    {
+      "code": "LANDMINE_PRESS",
+      "frames": ["/exercise-media/LANDMINE_PRESS/0.svg", "/exercise-media/LANDMINE_PRESS/1.svg"],
+      "thumb": "/exercise-media/LANDMINE_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P16",
+      "fallbackReason": null
+    },
+    {
+      "code": "PIKE_PUSH_UP",
+      "frames": ["/exercise-media/PIKE_PUSH_UP/0.svg", "/exercise-media/PIKE_PUSH_UP/1.svg"],
+      "thumb": "/exercise-media/PIKE_PUSH_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P53",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_CURL",
+      "frames": ["/exercise-media/BARBELL_CURL/0.svg", "/exercise-media/BARBELL_CURL/1.svg"],
+      "thumb": "/exercise-media/BARBELL_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "EZ_BAR_CURL",
+      "frames": ["/exercise-media/EZ_BAR_CURL/0.svg", "/exercise-media/EZ_BAR_CURL/1.svg"],
+      "thumb": "/exercise-media/EZ_BAR_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_CURL",
+      "frames": ["/exercise-media/DUMBBELL_CURL/0.svg", "/exercise-media/DUMBBELL_CURL/1.svg"],
+      "thumb": "/exercise-media/DUMBBELL_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "HAMMER_CURL",
+      "frames": ["/exercise-media/HAMMER_CURL/0.svg", "/exercise-media/HAMMER_CURL/1.svg"],
+      "thumb": "/exercise-media/HAMMER_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "INCLINE_DUMBBELL_CURL",
+      "frames": [
+        "/exercise-media/INCLINE_DUMBBELL_CURL/0.svg",
+        "/exercise-media/INCLINE_DUMBBELL_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/INCLINE_DUMBBELL_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "CONCENTRATION_CURL",
+      "frames": [
+        "/exercise-media/CONCENTRATION_CURL/0.svg",
+        "/exercise-media/CONCENTRATION_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/CONCENTRATION_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "EZ_BAR_PREACHER_CURL",
+      "frames": [
+        "/exercise-media/EZ_BAR_PREACHER_CURL/0.svg",
+        "/exercise-media/EZ_BAR_PREACHER_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/EZ_BAR_PREACHER_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "MACHINE_BICEPS_CURL",
+      "frames": [
+        "/exercise-media/MACHINE_BICEPS_CURL/0.svg",
+        "/exercise-media/MACHINE_BICEPS_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/MACHINE_BICEPS_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_CURL",
+      "frames": ["/exercise-media/CABLE_CURL/0.svg", "/exercise-media/CABLE_CURL/1.svg"],
+      "thumb": "/exercise-media/CABLE_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_TRICEPS_PUSHDOWN",
+      "frames": [
+        "/exercise-media/CABLE_TRICEPS_PUSHDOWN/0.svg",
+        "/exercise-media/CABLE_TRICEPS_PUSHDOWN/1.svg"
+      ],
+      "thumb": "/exercise-media/CABLE_TRICEPS_PUSHDOWN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P22",
+      "fallbackReason": null
+    },
+    {
+      "code": "ROPE_TRICEPS_PUSHDOWN",
+      "frames": [
+        "/exercise-media/ROPE_TRICEPS_PUSHDOWN/0.svg",
+        "/exercise-media/ROPE_TRICEPS_PUSHDOWN/1.svg"
+      ],
+      "thumb": "/exercise-media/ROPE_TRICEPS_PUSHDOWN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P22",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_OVERHEAD_TRICEPS_EXTENSION",
+      "frames": [
+        "/exercise-media/CABLE_OVERHEAD_TRICEPS_EXTENSION/0.svg",
+        "/exercise-media/CABLE_OVERHEAD_TRICEPS_EXTENSION/1.svg"
+      ],
+      "thumb": "/exercise-media/CABLE_OVERHEAD_TRICEPS_EXTENSION/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P23",
+      "fallbackReason": null
+    },
+    {
+      "code": "LYING_TRICEPS_EXTENSION",
+      "frames": [
+        "/exercise-media/LYING_TRICEPS_EXTENSION/0.svg",
+        "/exercise-media/LYING_TRICEPS_EXTENSION/1.svg"
+      ],
+      "thumb": "/exercise-media/LYING_TRICEPS_EXTENSION/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P24",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_OVERHEAD_TRICEPS_EXTENSION",
+      "frames": [
+        "/exercise-media/DUMBBELL_OVERHEAD_TRICEPS_EXTENSION/0.svg",
+        "/exercise-media/DUMBBELL_OVERHEAD_TRICEPS_EXTENSION/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_OVERHEAD_TRICEPS_EXTENSION/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P23",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_KICKBACK",
+      "frames": [
+        "/exercise-media/DUMBBELL_KICKBACK/0.svg",
+        "/exercise-media/DUMBBELL_KICKBACK/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_KICKBACK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P25",
+      "fallbackReason": null
+    },
+    {
+      "code": "CLOSE_GRIP_BENCH_PRESS",
+      "frames": [
+        "/exercise-media/CLOSE_GRIP_BENCH_PRESS/0.svg",
+        "/exercise-media/CLOSE_GRIP_BENCH_PRESS/1.svg"
+      ],
+      "thumb": "/exercise-media/CLOSE_GRIP_BENCH_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P01",
+      "fallbackReason": null
+    },
+    {
+      "code": "BENCH_DIP",
+      "frames": ["/exercise-media/BENCH_DIP/0.svg", "/exercise-media/BENCH_DIP/1.svg"],
+      "thumb": "/exercise-media/BENCH_DIP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P06",
+      "fallbackReason": null
+    },
+    {
+      "code": "MACHINE_DIP",
+      "frames": ["/exercise-media/MACHINE_DIP/0.svg", "/exercise-media/MACHINE_DIP/1.svg"],
+      "thumb": "/exercise-media/MACHINE_DIP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P05",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_WRIST_CURL",
+      "frames": [
+        "/exercise-media/BARBELL_WRIST_CURL/0.svg",
+        "/exercise-media/BARBELL_WRIST_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_WRIST_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P26",
+      "fallbackReason": null
+    },
+    {
+      "code": "REVERSE_BARBELL_CURL",
+      "frames": [
+        "/exercise-media/REVERSE_BARBELL_CURL/0.svg",
+        "/exercise-media/REVERSE_BARBELL_CURL/1.svg"
+      ],
+      "thumb": "/exercise-media/REVERSE_BARBELL_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "DEAD_HANG",
+      "frames": ["/exercise-media/DEAD_HANG/0.svg", "/exercise-media/DEAD_HANG/1.svg"],
+      "thumb": "/exercise-media/DEAD_HANG/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P27",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_BACK_SQUAT",
+      "frames": [
+        "/exercise-media/BARBELL_BACK_SQUAT/0.svg",
+        "/exercise-media/BARBELL_BACK_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_BACK_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_FRONT_SQUAT",
+      "frames": [
+        "/exercise-media/BARBELL_FRONT_SQUAT/0.svg",
+        "/exercise-media/BARBELL_FRONT_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_FRONT_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "SMITH_MACHINE_SQUAT",
+      "frames": [
+        "/exercise-media/SMITH_MACHINE_SQUAT/0.svg",
+        "/exercise-media/SMITH_MACHINE_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/SMITH_MACHINE_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "LEG_PRESS",
+      "frames": ["/exercise-media/LEG_PRESS/0.svg", "/exercise-media/LEG_PRESS/1.svg"],
+      "thumb": "/exercise-media/LEG_PRESS/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P29",
+      "fallbackReason": null
+    },
+    {
+      "code": "HACK_SQUAT_MACHINE",
+      "frames": [
+        "/exercise-media/HACK_SQUAT_MACHINE/0.svg",
+        "/exercise-media/HACK_SQUAT_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/HACK_SQUAT_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P29",
+      "fallbackReason": null
+    },
+    {
+      "code": "V_SQUAT_MACHINE",
+      "frames": ["/exercise-media/V_SQUAT_MACHINE/0.svg", "/exercise-media/V_SQUAT_MACHINE/1.svg"],
+      "thumb": "/exercise-media/V_SQUAT_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P29",
+      "fallbackReason": null
+    },
+    {
+      "code": "LEG_EXTENSION",
+      "frames": ["/exercise-media/LEG_EXTENSION/0.svg", "/exercise-media/LEG_EXTENSION/1.svg"],
+      "thumb": "/exercise-media/LEG_EXTENSION/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P30",
+      "fallbackReason": null
+    },
+    {
+      "code": "GOBLET_SQUAT",
+      "frames": ["/exercise-media/GOBLET_SQUAT/0.svg", "/exercise-media/GOBLET_SQUAT/1.svg"],
+      "thumb": "/exercise-media/GOBLET_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "BULGARIAN_SPLIT_SQUAT",
+      "frames": [
+        "/exercise-media/BULGARIAN_SPLIT_SQUAT/0.svg",
+        "/exercise-media/BULGARIAN_SPLIT_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/BULGARIAN_SPLIT_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P31",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_LUNGE",
+      "frames": ["/exercise-media/DUMBBELL_LUNGE/0.svg", "/exercise-media/DUMBBELL_LUNGE/1.svg"],
+      "thumb": "/exercise-media/DUMBBELL_LUNGE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P31",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_STEP_UP",
+      "frames": [
+        "/exercise-media/DUMBBELL_STEP_UP/0.svg",
+        "/exercise-media/DUMBBELL_STEP_UP/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_STEP_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P31",
+      "fallbackReason": null
+    },
+    {
+      "code": "BODYWEIGHT_SQUAT",
+      "frames": [
+        "/exercise-media/BODYWEIGHT_SQUAT/0.svg",
+        "/exercise-media/BODYWEIGHT_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/BODYWEIGHT_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "BODYWEIGHT_LUNGE",
+      "frames": [
+        "/exercise-media/BODYWEIGHT_LUNGE/0.svg",
+        "/exercise-media/BODYWEIGHT_LUNGE/1.svg"
+      ],
+      "thumb": "/exercise-media/BODYWEIGHT_LUNGE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P31",
+      "fallbackReason": null
+    },
+    {
+      "code": "JUMP_SQUAT",
+      "frames": ["/exercise-media/JUMP_SQUAT/0.svg", "/exercise-media/JUMP_SQUAT/1.svg"],
+      "thumb": "/exercise-media/JUMP_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "WALL_SIT",
+      "frames": ["/exercise-media/WALL_SIT/0.svg", "/exercise-media/WALL_SIT/1.svg"],
+      "thumb": "/exercise-media/WALL_SIT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P32",
+      "fallbackReason": null
+    },
+    {
+      "code": "HIP_ADDUCTION_MACHINE",
+      "frames": [
+        "/exercise-media/HIP_ADDUCTION_MACHINE/0.svg",
+        "/exercise-media/HIP_ADDUCTION_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/HIP_ADDUCTION_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P33",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_ROMANIAN_DEADLIFT",
+      "frames": [
+        "/exercise-media/BARBELL_ROMANIAN_DEADLIFT/0.svg",
+        "/exercise-media/BARBELL_ROMANIAN_DEADLIFT/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_ROMANIAN_DEADLIFT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P08",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_ROMANIAN_DEADLIFT",
+      "frames": [
+        "/exercise-media/DUMBBELL_ROMANIAN_DEADLIFT/0.svg",
+        "/exercise-media/DUMBBELL_ROMANIAN_DEADLIFT/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_ROMANIAN_DEADLIFT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P08",
+      "fallbackReason": null
+    },
+    {
+      "code": "STIFF_LEG_DEADLIFT",
+      "frames": [
+        "/exercise-media/STIFF_LEG_DEADLIFT/0.svg",
+        "/exercise-media/STIFF_LEG_DEADLIFT/1.svg"
+      ],
+      "thumb": "/exercise-media/STIFF_LEG_DEADLIFT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P08",
+      "fallbackReason": null
+    },
+    {
+      "code": "LYING_LEG_CURL",
+      "frames": ["/exercise-media/LYING_LEG_CURL/0.svg", "/exercise-media/LYING_LEG_CURL/1.svg"],
+      "thumb": "/exercise-media/LYING_LEG_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P34",
+      "fallbackReason": null
+    },
+    {
+      "code": "SEATED_LEG_CURL",
+      "frames": ["/exercise-media/SEATED_LEG_CURL/0.svg", "/exercise-media/SEATED_LEG_CURL/1.svg"],
+      "thumb": "/exercise-media/SEATED_LEG_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P34",
+      "fallbackReason": null
+    },
+    {
+      "code": "GOOD_MORNING",
+      "frames": ["/exercise-media/GOOD_MORNING/0.svg", "/exercise-media/GOOD_MORNING/1.svg"],
+      "thumb": "/exercise-media/GOOD_MORNING/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P08",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_HIP_THRUST",
+      "frames": [
+        "/exercise-media/BARBELL_HIP_THRUST/0.svg",
+        "/exercise-media/BARBELL_HIP_THRUST/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_HIP_THRUST/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P35",
+      "fallbackReason": null
+    },
+    {
+      "code": "HIP_THRUST_MACHINE",
+      "frames": [
+        "/exercise-media/HIP_THRUST_MACHINE/0.svg",
+        "/exercise-media/HIP_THRUST_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/HIP_THRUST_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P35",
+      "fallbackReason": null
+    },
+    {
+      "code": "GLUTE_BRIDGE",
+      "frames": ["/exercise-media/GLUTE_BRIDGE/0.svg", "/exercise-media/GLUTE_BRIDGE/1.svg"],
+      "thumb": "/exercise-media/GLUTE_BRIDGE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P35",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_GLUTE_KICKBACK",
+      "frames": [
+        "/exercise-media/CABLE_GLUTE_KICKBACK/0.svg",
+        "/exercise-media/CABLE_GLUTE_KICKBACK/1.svg"
+      ],
+      "thumb": "/exercise-media/CABLE_GLUTE_KICKBACK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P36",
+      "fallbackReason": null
+    },
+    {
+      "code": "HIP_ABDUCTION_MACHINE",
+      "frames": [
+        "/exercise-media/HIP_ABDUCTION_MACHINE/0.svg",
+        "/exercise-media/HIP_ABDUCTION_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/HIP_ABDUCTION_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P33",
+      "fallbackReason": null
+    },
+    {
+      "code": "SUMO_DEADLIFT",
+      "frames": ["/exercise-media/SUMO_DEADLIFT/0.svg", "/exercise-media/SUMO_DEADLIFT/1.svg"],
+      "thumb": "/exercise-media/SUMO_DEADLIFT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P07",
+      "fallbackReason": null
+    },
+    {
+      "code": "DUMBBELL_SUMO_SQUAT",
+      "frames": [
+        "/exercise-media/DUMBBELL_SUMO_SQUAT/0.svg",
+        "/exercise-media/DUMBBELL_SUMO_SQUAT/1.svg"
+      ],
+      "thumb": "/exercise-media/DUMBBELL_SUMO_SQUAT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P28",
+      "fallbackReason": null
+    },
+    {
+      "code": "KETTLEBELL_SWING",
+      "frames": [
+        "/exercise-media/KETTLEBELL_SWING/0.svg",
+        "/exercise-media/KETTLEBELL_SWING/1.svg"
+      ],
+      "thumb": "/exercise-media/KETTLEBELL_SWING/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P37",
+      "fallbackReason": null
+    },
+    {
+      "code": "DONKEY_KICK",
+      "frames": ["/exercise-media/DONKEY_KICK/0.svg", "/exercise-media/DONKEY_KICK/1.svg"],
+      "thumb": "/exercise-media/DONKEY_KICK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P36",
+      "fallbackReason": null
+    },
+    {
+      "code": "STANDING_CALF_RAISE_MACHINE",
+      "frames": [
+        "/exercise-media/STANDING_CALF_RAISE_MACHINE/0.svg",
+        "/exercise-media/STANDING_CALF_RAISE_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/STANDING_CALF_RAISE_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P38",
+      "fallbackReason": null
+    },
+    {
+      "code": "SEATED_CALF_RAISE_MACHINE",
+      "frames": [
+        "/exercise-media/SEATED_CALF_RAISE_MACHINE/0.svg",
+        "/exercise-media/SEATED_CALF_RAISE_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/SEATED_CALF_RAISE_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P38",
+      "fallbackReason": null
+    },
+    {
+      "code": "LEG_PRESS_CALF_RAISE",
+      "frames": [
+        "/exercise-media/LEG_PRESS_CALF_RAISE/0.svg",
+        "/exercise-media/LEG_PRESS_CALF_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/LEG_PRESS_CALF_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P38",
+      "fallbackReason": null
+    },
+    {
+      "code": "BODYWEIGHT_CALF_RAISE",
+      "frames": [
+        "/exercise-media/BODYWEIGHT_CALF_RAISE/0.svg",
+        "/exercise-media/BODYWEIGHT_CALF_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/BODYWEIGHT_CALF_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P38",
+      "fallbackReason": null
+    },
+    {
+      "code": "CRUNCH",
+      "frames": ["/exercise-media/CRUNCH/0.svg", "/exercise-media/CRUNCH/1.svg"],
+      "thumb": "/exercise-media/CRUNCH/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P39",
+      "fallbackReason": null
+    },
+    {
+      "code": "SIT_UP",
+      "frames": ["/exercise-media/SIT_UP/0.svg", "/exercise-media/SIT_UP/1.svg"],
+      "thumb": "/exercise-media/SIT_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P39",
+      "fallbackReason": null
+    },
+    {
+      "code": "DECLINE_SIT_UP",
+      "frames": ["/exercise-media/DECLINE_SIT_UP/0.svg", "/exercise-media/DECLINE_SIT_UP/1.svg"],
+      "thumb": "/exercise-media/DECLINE_SIT_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P39",
+      "fallbackReason": null
+    },
+    {
+      "code": "BICYCLE_CRUNCH",
+      "frames": ["/exercise-media/BICYCLE_CRUNCH/0.svg", "/exercise-media/BICYCLE_CRUNCH/1.svg"],
+      "thumb": "/exercise-media/BICYCLE_CRUNCH/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P40",
+      "fallbackReason": null
+    },
+    {
+      "code": "LYING_LEG_RAISE",
+      "frames": ["/exercise-media/LYING_LEG_RAISE/0.svg", "/exercise-media/LYING_LEG_RAISE/1.svg"],
+      "thumb": "/exercise-media/LYING_LEG_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P41",
+      "fallbackReason": null
+    },
+    {
+      "code": "HANGING_LEG_RAISE",
+      "frames": [
+        "/exercise-media/HANGING_LEG_RAISE/0.svg",
+        "/exercise-media/HANGING_LEG_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/HANGING_LEG_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P42",
+      "fallbackReason": null
+    },
+    {
+      "code": "CAPTAINS_CHAIR_KNEE_RAISE",
+      "frames": [
+        "/exercise-media/CAPTAINS_CHAIR_KNEE_RAISE/0.svg",
+        "/exercise-media/CAPTAINS_CHAIR_KNEE_RAISE/1.svg"
+      ],
+      "thumb": "/exercise-media/CAPTAINS_CHAIR_KNEE_RAISE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P42",
+      "fallbackReason": null
+    },
+    {
+      "code": "RUSSIAN_TWIST",
+      "frames": ["/exercise-media/RUSSIAN_TWIST/0.svg", "/exercise-media/RUSSIAN_TWIST/1.svg"],
+      "thumb": "/exercise-media/RUSSIAN_TWIST/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P43",
+      "fallbackReason": null
+    },
+    {
+      "code": "MOUNTAIN_CLIMBER",
+      "frames": [
+        "/exercise-media/MOUNTAIN_CLIMBER/0.svg",
+        "/exercise-media/MOUNTAIN_CLIMBER/1.svg"
+      ],
+      "thumb": "/exercise-media/MOUNTAIN_CLIMBER/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P44",
+      "fallbackReason": null
+    },
+    {
+      "code": "AB_WHEEL_ROLLOUT",
+      "frames": [
+        "/exercise-media/AB_WHEEL_ROLLOUT/0.svg",
+        "/exercise-media/AB_WHEEL_ROLLOUT/1.svg"
+      ],
+      "thumb": "/exercise-media/AB_WHEEL_ROLLOUT/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P45",
+      "fallbackReason": null
+    },
+    {
+      "code": "CABLE_CRUNCH",
+      "frames": ["/exercise-media/CABLE_CRUNCH/0.svg", "/exercise-media/CABLE_CRUNCH/1.svg"],
+      "thumb": "/exercise-media/CABLE_CRUNCH/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P39",
+      "fallbackReason": null
+    },
+    {
+      "code": "AB_CRUNCH_MACHINE",
+      "frames": [
+        "/exercise-media/AB_CRUNCH_MACHINE/0.svg",
+        "/exercise-media/AB_CRUNCH_MACHINE/1.svg"
+      ],
+      "thumb": "/exercise-media/AB_CRUNCH_MACHINE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P39",
+      "fallbackReason": null
+    },
+    {
+      "code": "PLANK",
+      "frames": ["/exercise-media/PLANK/0.svg", "/exercise-media/PLANK/1.svg"],
+      "thumb": "/exercise-media/PLANK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P46",
+      "fallbackReason": null
+    },
+    {
+      "code": "SIDE_PLANK",
+      "frames": ["/exercise-media/SIDE_PLANK/0.svg", "/exercise-media/SIDE_PLANK/1.svg"],
+      "thumb": "/exercise-media/SIDE_PLANK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P46",
+      "fallbackReason": null
+    },
+    {
+      "code": "HOLLOW_BODY_HOLD",
+      "frames": [
+        "/exercise-media/HOLLOW_BODY_HOLD/0.svg",
+        "/exercise-media/HOLLOW_BODY_HOLD/1.svg"
+      ],
+      "thumb": "/exercise-media/HOLLOW_BODY_HOLD/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P46",
+      "fallbackReason": null
+    },
+    {
+      "code": "BURPEE",
+      "frames": ["/exercise-media/BURPEE/0.svg", "/exercise-media/BURPEE/1.svg"],
+      "thumb": "/exercise-media/BURPEE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P47",
+      "fallbackReason": null
+    },
+    {
+      "code": "JUMPING_JACK",
+      "frames": ["/exercise-media/JUMPING_JACK/0.svg", "/exercise-media/JUMPING_JACK/1.svg"],
+      "thumb": "/exercise-media/JUMPING_JACK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P48",
+      "fallbackReason": null
+    },
+    {
+      "code": "POWER_CLEAN",
+      "frames": ["/exercise-media/POWER_CLEAN/0.svg", "/exercise-media/POWER_CLEAN/1.svg"],
+      "thumb": "/exercise-media/POWER_CLEAN/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P49",
+      "fallbackReason": null
+    },
+    {
+      "code": "BARBELL_THRUSTER",
+      "frames": [
+        "/exercise-media/BARBELL_THRUSTER/0.svg",
+        "/exercise-media/BARBELL_THRUSTER/1.svg"
+      ],
+      "thumb": "/exercise-media/BARBELL_THRUSTER/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P49",
+      "fallbackReason": null
+    },
+    {
+      "code": "KETTLEBELL_TURKISH_GET_UP",
+      "frames": [
+        "/exercise-media/KETTLEBELL_TURKISH_GET_UP/0.svg",
+        "/exercise-media/KETTLEBELL_TURKISH_GET_UP/1.svg"
+      ],
+      "thumb": "/exercise-media/KETTLEBELL_TURKISH_GET_UP/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P50",
+      "fallbackReason": null
+    },
+    {
+      "code": "BATTLE_ROPE",
+      "frames": ["/exercise-media/BATTLE_ROPE/0.svg", "/exercise-media/BATTLE_ROPE/1.svg"],
+      "thumb": "/exercise-media/BATTLE_ROPE/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P51",
+      "fallbackReason": null
+    },
+    {
+      "code": "TREADMILL_RUN",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "TREADMILL_WALK",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "TREADMILL_INCLINE_WALK",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "OUTDOOR_RUN",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "STATIONARY_BIKE",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "RECUMBENT_BIKE",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "AIR_BIKE",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "ROWING_MACHINE",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "STAIRMILL",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "ELLIPTICAL",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "JUMP_ROPE",
+      "frames": [],
+      "thumb": null,
+      "source": null,
+      "license": null,
+      "matchedFrom": null,
+      "fallbackReason": "CARDIO_MACHINE"
+    },
+    {
+      "code": "BAND_PULL_APART",
+      "frames": ["/exercise-media/BAND_PULL_APART/0.svg", "/exercise-media/BAND_PULL_APART/1.svg"],
+      "thumb": "/exercise-media/BAND_PULL_APART/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P19",
+      "fallbackReason": null
+    },
+    {
+      "code": "BAND_CURL",
+      "frames": ["/exercise-media/BAND_CURL/0.svg", "/exercise-media/BAND_CURL/1.svg"],
+      "thumb": "/exercise-media/BAND_CURL/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P21",
+      "fallbackReason": null
+    },
+    {
+      "code": "BAND_LATERAL_WALK",
+      "frames": [
+        "/exercise-media/BAND_LATERAL_WALK/0.svg",
+        "/exercise-media/BAND_LATERAL_WALK/1.svg"
+      ],
+      "thumb": "/exercise-media/BAND_LATERAL_WALK/0.svg",
+      "source": "self",
+      "license": "own-work",
+      "matchedFrom": "P52",
+      "fallbackReason": null
+    }
+  ]
+}

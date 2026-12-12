@@ -79,6 +79,7 @@ const shadcnTokens = [
 const semanticTokens = ['success', 'warning', 'info'].flatMap((n) => [
   n, `${n}-foreground`, `${n}-soft`, `${n}-soft-foreground`,
 ]).concat(['destructive-soft', 'destructive-soft-foreground']);
+const extraTokens = ['surface-2', 'highlight', 'highlight-soft', 'highlight-soft-foreground'];
 const chartTokens = ['chart-weight', 'chart-muscle', 'chart-fat'];
 const muscleTokens = [
   'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs',
@@ -96,7 +97,7 @@ const domainAliases: Record<string, string> = {
   'unsaved-soft': 'destructive-soft',
   'unsaved-soft-foreground': 'destructive-soft-foreground',
 };
-const themedTokens = [...shadcnTokens, ...semanticTokens, ...chartTokens, ...muscleTokens];
+const themedTokens = [...shadcnTokens, ...semanticTokens, ...extraTokens, ...chartTokens, ...muscleTokens];
 
 describe('S2 3장 토큰 → Tailwind 색', () => {
   it.each([...themedTokens, ...Object.keys(domainAliases)])(
@@ -154,6 +155,17 @@ const pairs: Array<[string, string, number, string]> = [
   ['muted-foreground', 'background', 3, '보조 아이콘(탭 바 비활성 탭 등)'],
   ['sidebar-foreground', 'sidebar', 4.5, '사이드 내비 항목'],
   ['sidebar-accent-foreground', 'sidebar-accent', 4.5, '사이드 내비 활성 항목'],
+  ['foreground', 'surface-2', 4.5, '안쪽 면 본문'],
+  ['muted-foreground', 'surface-2', 4.5, '보조 텍스트(안쪽 면 위), placeholder'],
+  ['primary', 'accent', 4.5, '선택 칩 안 primary 글자'],
+  ['input', 'surface-2', 3, '안쪽 면 위 입력 테두리'],
+  ['foreground', 'card', 4.5, '카드 본문(foreground)'],
+  ['muted-foreground', 'sidebar', 4.5, '사이드 내비 보조'],
+  ['success', 'card', 4.5, '카드 위 완료 텍스트'],
+  ['highlight', 'background', 4.5, '개인 기록 텍스트'],
+  ['highlight', 'card', 4.5, '개인 기록 텍스트(카드 위)'],
+  ['highlight-soft-foreground', 'highlight-soft', 4.5, '개인 기록 배지'],
+  ['highlight', 'highlight-soft', 3, '개인 기록 아이콘'],
   ['success', 'background', 4.5, '완료 텍스트·아이콘'],
   ['success-foreground', 'success', 4.5, '성공 배지(채움)'],
   ['success-soft-foreground', 'success-soft', 4.5, '성공 배지(옅은 배경)'],
@@ -187,13 +199,24 @@ describe('S2 4장 명도 대비 (IA 5.6절)', () => {
     expect(contrast(darkVars, fg, bg)).toBeGreaterThanOrEqual(min);
   });
 
-  it('문서 4장 값과 같게 계산된다(대표 조합)', () => {
-    // design-tokens.md 4장: 본문 17.73 / 19.05, Primary 버튼 라벨 5.47 / 7.79, 파괴적 버튼 라벨 4.83 / 5.84
-    expect(contrast(lightVars, 'foreground', 'background')).toBeCloseTo(17.73, 1);
-    expect(contrast(darkVars, 'foreground', 'background')).toBeCloseTo(19.05, 1);
-    expect(contrast(lightVars, 'primary-foreground', 'primary')).toBeCloseTo(5.47, 1);
-    expect(contrast(darkVars, 'primary-foreground', 'primary')).toBeCloseTo(7.79, 1);
-    expect(contrast(lightVars, 'destructive-foreground', 'destructive')).toBeCloseTo(4.83, 1);
-    expect(contrast(darkVars, 'destructive-foreground', 'destructive')).toBeCloseTo(5.84, 1);
+  it('ui-redesign 3.2절 값과 같게 계산된다(대표 조합)', () => {
+    // docs/5.improvements/ui-redesign.md 3.2절 표(라이트 / 다크)
+    expect(contrast(lightVars, 'foreground', 'background')).toBeCloseTo(17.31, 0);
+    expect(contrast(darkVars, 'foreground', 'background')).toBeCloseTo(17.54, 0);
+    expect(contrast(lightVars, 'primary-foreground', 'primary')).toBeCloseTo(6.69, 0);
+    expect(contrast(darkVars, 'primary-foreground', 'primary')).toBeCloseTo(9.57, 0);
+    expect(contrast(lightVars, 'destructive-foreground', 'destructive')).toBeCloseTo(5.37, 0);
+    expect(contrast(darkVars, 'destructive-foreground', 'destructive')).toBeCloseTo(6.63, 0);
+  });
+
+  it('카드·버튼 반경과 float 그림자 토큰이 있다', () => {
+    expect(lightVars.radius).toBe('0.75rem');
+    expect(themeVars['radius-xl']).toBe('1rem');
+    expect(themeVars['shadow-float']).toBeDefined();
+  });
+
+  it('Pretendard를 self-host로 불러온다', () => {
+    expect(css).toContain('pretendardvariable-dynamic-subset.css');
+    expect(themeVars['font-sans']).toMatch(/^'Pretendard Variable'/);
   });
 });

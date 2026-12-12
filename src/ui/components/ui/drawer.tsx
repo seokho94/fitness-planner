@@ -25,7 +25,7 @@ function DrawerOverlay({ className, ...props }: ComponentProps<typeof DrawerPrim
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+        'fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[85svh] flex-col rounded-t-xl border-t bg-background pb-[env(safe-area-inset-bottom)] shadow-lg',
+          'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[85svh] flex-col rounded-t-2xl bg-card pb-[env(safe-area-inset-bottom)] shadow-float dark:border-t',
           className,
         )}
         {...props}

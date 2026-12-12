@@ -182,7 +182,7 @@ function WeekBoard({
         failed={completions.status === 'error'}
         onRetry={onRetryCompletions}
       />
-      <ul aria-label="요일 목록" className="divide-y border-y">
+      <ul aria-label="요일 목록" className="mx-4 flex flex-col gap-1">
         {DISPLAY_DAY_ORDER.map((day, index) => {
           const date = dates[index];
           const plan = planOf(day);
@@ -197,8 +197,8 @@ function WeekBoard({
                 aria-current={isToday ? 'date' : undefined}
                 onClick={() => assignment.open(day)}
                 className={cn(
-                  'flex h-14 w-full items-center gap-3 px-4 text-left',
-                  isToday && 'font-bold',
+                  'flex h-14 w-full items-center gap-3 rounded-xl px-3 text-left',
+                  isToday && 'bg-accent font-bold text-accent-foreground',
                 )}
               >
                 <span className="w-5 shrink-0">{DAY_SHORT_NAMES[day]}</span>

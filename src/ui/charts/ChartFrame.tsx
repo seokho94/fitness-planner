@@ -19,7 +19,15 @@ type ChartFrameProps = {
   children: ReactElement<Partial<ChartSize>>;
 };
 
-export function ChartFrame({ ariaLabel, unit, height, size, note, className, children }: ChartFrameProps) {
+export function ChartFrame({
+  ariaLabel,
+  unit,
+  height,
+  size,
+  note,
+  className,
+  children,
+}: ChartFrameProps) {
   return (
     <div data-slot="chart" className={cn('w-full text-xs tabular-nums', className)}>
       <div role="img" aria-label={ariaLabel}>
@@ -49,7 +57,7 @@ export function ChartFrame({ ariaLabel, unit, height, size, note, className, chi
 /** 툴팁 상자 (T7 7.4절). 첫 줄은 제목, 나머지는 값 */
 export function ChartTooltipBox({ title, lines }: { title: string; lines: readonly string[] }) {
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground tabular-nums shadow-lg">
+    <div className="rounded-xl bg-popover px-3 py-2 text-xs text-popover-foreground tabular-nums shadow-float dark:border">
       <p className="font-medium">{title}</p>
       {lines.map((line) => (
         <p key={line}>{line}</p>

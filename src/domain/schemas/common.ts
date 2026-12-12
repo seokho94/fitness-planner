@@ -13,7 +13,10 @@ import {
 /** RFC 9562 UUID, 소문자 (T1 1.1절) */
 export const UuidSchema = z
   .string()
-  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, 'id 형식이 올바르지 않아요');
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    'id 형식이 올바르지 않아요',
+  );
 
 /** UTC ISO 8601 `YYYY-MM-DDTHH:mm:ss.sssZ` (T1 1.2절) */
 export const IsoDateTimeSchema = z.iso.datetime({ precision: 3 });

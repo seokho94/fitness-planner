@@ -1,6 +1,12 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatDuration, formatRecentDate, formatSetCount, formatTime, formatVolume } from '@/domain/format';
+import {
+  formatDuration,
+  formatRecentDate,
+  formatSetCount,
+  formatTime,
+  formatVolume,
+} from '@/domain/format';
 import type { SessionListItem } from '@/domain/stats';
 import type { UUID } from '@/domain/types';
 import { HISTORY_TEXTS as T } from './historyTexts';
@@ -18,7 +24,7 @@ export function SessionCard({ item, now, routineNames }: SessionCardProps) {
   return (
     <Link
       to={`/history/sessions/${session.id}`}
-      className="flex items-center gap-2 border-b px-4 py-3 hover:bg-accent"
+      className="flex items-center gap-2 border-b px-4 py-3 hover:bg-accent/60"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-muted-foreground tabular-nums">
@@ -26,7 +32,7 @@ export function SessionCard({ item, now, routineNames }: SessionCardProps) {
         </span>
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate text-base font-semibold">{name}</span>
-          <span className="shrink-0 tabular-nums">{formatVolume(item.volumeKg)}</span>
+          <span className="shrink-0 text-lg font-bold tabular-nums">{formatVolume(item.volumeKg)}</span>
         </span>
         <span className="text-sm text-muted-foreground tabular-nums">
           {[

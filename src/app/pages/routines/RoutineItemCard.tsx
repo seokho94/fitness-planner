@@ -50,7 +50,7 @@ export function RoutineItemCard({
       data-item-index={index}
       aria-label={name}
       className={cn(
-        'rounded-lg border bg-background py-2 pr-1 pl-1',
+        'rounded-2xl bg-card py-2 pr-1 pl-1',
         lifted && 'relative z-10 shadow-lg ring-2 ring-primary',
       )}
     >
