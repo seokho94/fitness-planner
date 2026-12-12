@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- JS가 꺼진 환경의 기본값(디자인 토큰 9장). 아래 스크립트가 선택값으로 덮어쓴다 -->
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
+    <!-- 첫 화면 깜빡임 방지(T9 5.5.3절). CSS보다 앞에 두고 외부 파일로 빼지 않는다. ES5만 쓴다 -->
+    <script>
+      (function () {
+        var pref = 'system';
+        try {
+          pref = localStorage.getItem('fp.theme') || 'system';
+        } catch (e) {}
+        if (pref !== 'light' && pref !== 'dark') pref = 'system';
+        var dark =
+          pref === 'dark' ||
+          (pref === 'system' &&
+            !!window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < metas.length; i++) {
+          metas[i].removeAttribute('media');
+          metas[i].setAttribute('content', dark ? '#09090B' : '#FFFFFF');
+        }
+      })();
+    </script>
+    <title>헬스 플래너</title>
+    <!-- 정적 스플래시(LC 3.1절). JS 로드 전에 보이고, React가 #root를 그리면 BootGate 스플래시로 바뀐다 -->
+    <style>
+      .fp-static-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #ffffff;
+        color: #09090b;
+        font-family: system-ui, sans-serif;
+      }
+      .dark .fp-static-splash {
+        background: #09090b;
+        color: #fafafa;
+      }
+      .fp-static-splash p {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="fp-static-splash" aria-hidden="true">
+        <svg
+          width="64"
+          height="64"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m6.5 6.5 11 11" />
+          <path d="m21 21-1-1" />
+          <path d="m3 3 1 1" />
+          <path d="m18 22 4-4" />
+          <path d="m2 6 4-4" />
+          <path d="m3 10 7-7" />
+          <path d="m14 21 7-7" />
+        </svg>
+        <p>헬스 플래너</p>
+        <!-- BootGate 스플래시의 상태 문구 자리와 높이를 맞춰 로고 위치가 바뀌지 않게 한다 -->
+        <div style="height: 48px; margin-top: 32px"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
