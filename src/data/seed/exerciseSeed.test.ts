@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_SECONDARY_MUSCLES, SETTINGS_ID } from '../../domain/constants';
 import { EQUIPMENTS, MUSCLE_GROUPS, TRACKING_TYPES } from '../../domain/enums';
-import { isValidExerciseName, normalizeName, sanitizeExerciseName } from '../../domain/exerciseName';
+import {
+  isValidExerciseName,
+  normalizeName,
+  sanitizeExerciseName,
+} from '../../domain/exerciseName';
 import { ExerciseSchema } from '../../domain/schemas';
 import { EXERCISE_SEED, seedExercises } from './exerciseSeed';
 

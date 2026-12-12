@@ -1,6 +1,6 @@
 import { TimerIcon } from 'lucide-react';
 import { formatTimer } from '@/domain/format';
-import { BottomSheet } from '@/ui/components/common';
+import { BottomSheet, ProgressRing } from '@/ui/components/common';
 import { Button } from '@/ui/components/ui/button';
 import { usePrefersReducedMotion } from '@/ui/theme/usePrefersReducedMotion';
 import type { RestTimerView } from './useRestTimer';
@@ -40,26 +40,41 @@ export function RestTimerSheet({
             {REST_TEXTS.nextSet}
           </Button>
         ) : (
-          <div className="grid w-full grid-cols-3 gap-2">
-            <Button type="button" variant="outline" size="lg" onClick={() => void timer.adjust(-1)}>
+          <div className="grid w-full grid-cols-[1fr_1.6fr_1fr] gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={() => void timer.adjust(-1)}
+            >
               {REST_TEXTS.minus}
             </Button>
-            <Button type="button" variant="outline" size="lg" onClick={() => void timer.skip()}>
+            <Button type="button" size="lg" onClick={() => void timer.skip()}>
               {REST_TEXTS.skip}
             </Button>
-            <Button type="button" variant="outline" size="lg" onClick={() => void timer.adjust(1)}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={() => void timer.adjust(1)}
+            >
               {REST_TEXTS.plus}
             </Button>
           </div>
         )
       }
     >
-      <div className="flex flex-col items-center gap-2 py-4">
-        <div className="relative flex size-44 items-center justify-center">
+      <div className="flex flex-col items-center gap-1 py-2">
+        <div className="relative flex size-40 items-center justify-center">
           {!reducedMotion && !timer.finished && totalSec !== null && totalSec > 0 && (
-            <ProgressRing ratio={remaining / totalSec} />
+            <ProgressRing
+              ratio={remaining / totalSec}
+              size={160}
+              strokeWidth={10}
+              className="absolute inset-0"
+            />
           )}
-          <p aria-live="off" className="text-5xl font-semibold tabular-nums">
+          <p aria-live="off" className="text-num-display tabular-nums">
             <span className="sr-only">{REST_TEXTS.remaining} </span>
             {formatTimer(remaining)}
           </p>
@@ -75,37 +90,6 @@ export function RestTimerSheet({
         )}
       </div>
     </BottomSheet>
-  );
-}
-
-const RING_RADIUS = 80;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-
-/** 남은 비율 진행 링. 움직임 줄이기에서는 그리지 않는다(T6 3.2절 #3) */
-function ProgressRing({ ratio }: { ratio: number }) {
-  const clamped = Math.min(1, Math.max(0, ratio));
-  return (
-    <svg aria-hidden="true" viewBox="0 0 176 176" className="absolute inset-0 -rotate-90">
-      <circle
-        cx="88"
-        cy="88"
-        r={RING_RADIUS}
-        fill="none"
-        strokeWidth="8"
-        className="stroke-muted"
-      />
-      <circle
-        cx="88"
-        cy="88"
-        r={RING_RADIUS}
-        fill="none"
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeDasharray={RING_LENGTH}
-        strokeDashoffset={RING_LENGTH * (1 - clamped)}
-        className="stroke-primary transition-[stroke-dashoffset] duration-300 ease-linear"
-      />
-    </svg>
   );
 }
 

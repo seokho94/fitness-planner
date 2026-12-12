@@ -42,7 +42,10 @@ function customExercise(id: UUID, fields: Partial<Exercise>): Exercise {
   };
 }
 
-const ROW = customExercise('0193a000-0000-7000-8000-000000000101', { name: '바벨 로우', primaryMuscle: 'BACK' });
+const ROW = customExercise('0193a000-0000-7000-8000-000000000101', {
+  name: '바벨 로우',
+  primaryMuscle: 'BACK',
+});
 const LEG_EXT = customExercise('0193a000-0000-7000-8000-000000000102', {
   name: '레그 익스텐션',
   primaryMuscle: 'QUADRICEPS',
@@ -111,16 +114,23 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
   it('WEIGHT_REPS는 추정 1RM 탭이 기본이고, 탭을 바꾸면 URL의 metric이 바뀐다', async () => {
     const { router } = await open(`/exercises/${EX.bench}`);
 
-    expect(await screen.findByRole('tab', { name: '추정 1RM' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: '추정 1RM' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(tab('볼륨')).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByText(/^최근/).parentElement).toHaveTextContent('최근 80.0 kg 기간 최고 81.7 kg');
+    expect(screen.getByText(/^최근/).parentElement).toHaveTextContent(
+      '최근 80.0 kg 기간 최고 81.7 kg',
+    );
     expect(screen.getByRole('img', { name: /바벨 벤치프레스 추정 1RM/ })).toBeInTheDocument();
 
     fireEvent.click(tab('볼륨')!);
 
     await waitFor(() => expect(router.state.location.search).toBe('?metric=volume'));
     expect(tab('볼륨')).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText(/^최근/).parentElement).toHaveTextContent('최근 1,830 kg 기간 합계 2,880 kg');
+    expect(screen.getByText(/^최근/).parentElement).toHaveTextContent(
+      '최근 1,830 kg 기간 합계 2,880 kg',
+    );
     expect(screen.getByRole('img', { name: /바벨 벤치프레스 볼륨/ })).toBeInTheDocument();
   });
 
@@ -146,7 +156,9 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
 
     fireEvent.click(tab('총 횟수')!);
     await waitFor(() =>
-      expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent('9월 28일 (월)18회'),
+      expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent(
+        '9월 28일 (월)18회',
+      ),
     );
     const [item] = await sessionItems();
     expect(item).toHaveTextContent('총 18회 최고 10회');
@@ -166,7 +178,9 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
 
     fireEvent.click(tab('총 시간')!);
     await waitFor(() =>
-      expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent('9월 28일 (월)01:45'),
+      expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent(
+        '9월 28일 (월)01:45',
+      ),
     );
     const [item] = await sessionItems();
     expect(item).toHaveTextContent('1 01:00');
@@ -177,7 +191,10 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
     const { router } = await open(`/exercises/${EX.pullup}?metric=e1rm`);
 
     await waitFor(() => expect(router.state.location.search).toBe('?metric=maxReps'));
-    expect(await screen.findByRole('tab', { name: '최고 횟수' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: '최고 횟수' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(screen.getByRole('img', { name: /풀업 최고 횟수/ })).toBeInTheDocument();
   });
 
@@ -193,7 +210,9 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
 
   it('진행 중 세션에서만 한 운동은 기록이 없는 것으로 본다', async () => {
     await open(`/exercises/${ROW.id}`, (db) =>
-      db.workoutSets.add(statsSet(SES.C, ROW.id, 0, { weight: 50, reps: 10 })).then(() => undefined),
+      db.workoutSets
+        .add(statsSet(SES.C, ROW.id, 0, { weight: 50, reps: 10 }))
+        .then(() => undefined),
     );
 
     expect(await screen.findByText('아직 이 운동 기록이 없어요')).toBeInTheDocument();
@@ -229,7 +248,9 @@ describe('S-03 운동별 기록 (T7 4.2.5절)', () => {
 
     expect(await screen.findByText('삭제된 운동')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '더보기' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('img', { name: /케이블 플라이 변형 추정 1RM/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('img', { name: /케이블 플라이 변형 추정 1RM/ }),
+    ).toBeInTheDocument();
     const [item] = await sessionItems();
     expect(item).toHaveTextContent('1 20 kg × 10회 1RM 26.7 kg');
   });
@@ -259,7 +280,9 @@ describe('S-03 추정 1RM (T7 4.4.5절)', () => {
     expect(item).toHaveTextContent('추정 1RM 116.7 kg');
 
     const table = await showTable();
-    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('9월 30일 (수)116.7 kg100 kg × 5회');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
+      '9월 30일 (수)116.7 kg100 kg × 5회',
+    );
   });
 
   it('모든 세트가 12회 초과면 추정 1RM 탭은 빈 상태, 볼륨 탭은 정상', async () => {
@@ -285,6 +308,8 @@ describe('S-03 추정 1RM (T7 4.4.5절)', () => {
   it('점이 하나뿐이면 안내 문구를 보인다', async () => {
     await open(`/exercises/${EX.squat}`);
 
-    expect(await screen.findByText('기록이 2회 이상 쌓이면 추이를 볼 수 있어요')).toBeInTheDocument();
+    expect(
+      await screen.findByText('기록이 2회 이상 쌓이면 추이를 볼 수 있어요'),
+    ).toBeInTheDocument();
   });
 });

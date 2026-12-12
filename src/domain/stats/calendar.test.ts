@@ -1,11 +1,6 @@
 // S-11 캘린더 (T7 5.1절)
 import { describe, expect, it } from 'vitest';
-import {
-  STATS_LOOKUP,
-  STATS_SESSIONS,
-  STATS_SETS,
-  statsSession,
-} from '../../test/statsFixture';
+import { STATS_LOOKUP, STATS_SESSIONS, STATS_SETS, statsSession } from '../../test/statsFixture';
 import { isAggregatedSession } from '../calc';
 import { groupSetsBySession } from './volume';
 import { sessionListItem } from './history';
@@ -34,7 +29,15 @@ describe('월 달력 (T7 5.1절)', () => {
     expect(calendar.weeks).toHaveLength(5);
     expect(calendar.weeks[0]![0]).toBeNull();
     expect(calendar.weeks[0]![1]?.day).toBe(1);
-    expect(calendar.weeks[4]!.map((d) => d?.day ?? null)).toEqual([28, 29, 30, null, null, null, null]);
+    expect(calendar.weeks[4]!.map((d) => d?.day ?? null)).toEqual([
+      28,
+      29,
+      30,
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('5.1절 예시: 9/27·9/28·9/30에 표시, 월 요약 운동 3회 볼륨 6,240 kg', () => {

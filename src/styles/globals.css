@@ -5,52 +5,55 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 글꼴 파일(Pretendard self-host, S2 5.1절)은 아직 넣지 않았다. 넣기 전까지는 대체 글꼴 순서대로 보인다.
- * 넣는 방법: docs/4.issue/pretendard-font-self-host.md (FP-91) */
+/* Pretendard Variable 동적 서브셋 self-host (SIL OFL 1.1, 라이선스 파일은 같은 폴더).
+ * 글자가 필요한 서브셋만 내려받고 font-display: swap이라 시스템 글꼴이 먼저 보인다.
+ * 값 근거: docs/5.improvements/ui-redesign.md 2·3장, docs/3.specification/ui-tokens-v2.md */
+@import '../assets/fonts/pretendard/pretendardvariable-dynamic-subset.css';
 
 /* ---------- 라이트 (S2 3.2~3.5절, 8.2절) ---------- */
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.006 285.9);
+  --background: oklch(0.985 0.004 190);
+  --foreground: oklch(0.20 0.012 200);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.006 285.9);
+  --card-foreground: oklch(0.20 0.012 200);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.006 285.9);
-  --primary: oklch(0.511 0.086 186.4);
+  --surface-2: oklch(0.955 0.006 195);
+  --popover-foreground: oklch(0.20 0.012 200);
+  --primary: oklch(0.46 0.09 195);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.967 0.001 0);
-  --secondary-foreground: oklch(0.21 0.006 285.9);
-  --muted: oklch(0.967 0.001 0);
-  --muted-foreground: oklch(0.478 0.016 285.8);
-  --accent: oklch(0.956 0.015 186.7);
-  --accent-foreground: oklch(0.386 0.059 188.4);
-  --destructive: oklch(0.577 0.215 27.3);
+  --secondary: oklch(0.955 0.006 195);
+  --secondary-foreground: oklch(0.20 0.012 200);
+  --muted: oklch(0.955 0.006 195);
+  --muted-foreground: oklch(0.46 0.015 200);
+  --accent: oklch(0.945 0.03 190);
+  --accent-foreground: oklch(0.35 0.07 195);
+  --destructive: oklch(0.55 0.20 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.92 0.004 286.3);
-  --input: oklch(0.64 0.013 286);
-  --ring: oklch(0.6 0.104 184.7);
+  --border: oklch(0.91 0.006 195);
+  --input: oklch(0.62 0.012 200);
+  --ring: oklch(0.58 0.10 195);
   --chart-1: oklch(0.511 0.086 186.4);
   --chart-2: oklch(0.553 0.174 38.4);
   --chart-3: oklch(0.379 0.138 265.5);
   --chart-4: oklch(0.518 0.226 323.9);
   --chart-5: oklch(0.37 0.012 285.8);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.21 0.006 285.9);
-  --sidebar-primary: oklch(0.511 0.086 186.4);
+  --sidebar: oklch(0.97 0.006 195);
+  --sidebar-foreground: oklch(0.20 0.012 200);
+  --sidebar-primary: oklch(0.46 0.09 195);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.956 0.015 186.7);
-  --sidebar-accent-foreground: oklch(0.386 0.059 188.4);
-  --sidebar-border: oklch(0.92 0.004 286.3);
-  --sidebar-ring: oklch(0.6 0.104 184.7);
+  --sidebar-accent: oklch(0.945 0.03 190);
+  --sidebar-accent-foreground: oklch(0.35 0.07 195);
+  --sidebar-border: oklch(0.91 0.006 195);
+  --sidebar-ring: oklch(0.58 0.10 195);
 
   /* 의미 색 (3.3절) */
-  --success: oklch(0.527 0.137 150.1);
+  --success: oklch(0.50 0.13 145);
   --success-foreground: oklch(1 0 0);
-  --success-soft: oklch(0.962 0.043 156.7);
-  --success-soft-foreground: oklch(0.393 0.09 152.5);
+  --success-soft: oklch(0.955 0.04 150);
+  --success-soft-foreground: oklch(0.37 0.09 150);
   --warning: oklch(0.555 0.146 49);
   --warning-foreground: oklch(1 0 0);
   --warning-soft: oklch(0.962 0.058 95.6);
@@ -61,6 +64,11 @@
   --info-soft-foreground: oklch(0.379 0.138 265.5);
   --destructive-soft: oklch(0.936 0.031 17.7);
   --destructive-soft-foreground: oklch(0.444 0.161 26.9);
+
+  /* 개인 기록·성취 전용(warning과 구분) */
+  --highlight: oklch(0.48 0.11 70);
+  --highlight-soft: oklch(0.955 0.06 90);
+  --highlight-soft-foreground: oklch(0.38 0.09 65);
 
   /* 체성분 차트 (8.2절) */
   --chart-weight: oklch(0.37 0.012 285.8);
@@ -87,43 +95,44 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.141 0.004 285.8);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.9);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.9);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.785 0.133 181.9);
-  --primary-foreground: oklch(0.277 0.045 192.5);
-  --secondary: oklch(0.274 0.005 286);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.005 286);
-  --muted-foreground: oklch(0.712 0.013 286.1);
-  --accent: oklch(0.322 0.046 186.3);
-  --accent-foreground: oklch(0.953 0.05 180.8);
-  --destructive: oklch(0.711 0.166 22.2);
-  --destructive-foreground: oklch(0.258 0.089 26);
-  --border: oklch(0.303 0.009 285.9);
-  --input: oklch(0.569 0.014 286);
-  --ring: oklch(0.785 0.133 181.9);
+  --background: oklch(0.16 0.008 200);
+  --foreground: oklch(0.965 0.004 190);
+  --card: oklch(0.21 0.009 200);
+  --card-foreground: oklch(0.965 0.004 190);
+  --popover: oklch(0.21 0.009 200);
+  --popover-foreground: oklch(0.965 0.004 190);
+  --surface-2: oklch(0.26 0.01 200);
+  --primary: oklch(0.80 0.11 188);
+  --primary-foreground: oklch(0.22 0.04 195);
+  --secondary: oklch(0.26 0.01 200);
+  --secondary-foreground: oklch(0.965 0.004 190);
+  --muted: oklch(0.26 0.01 200);
+  --muted-foreground: oklch(0.72 0.012 200);
+  --accent: oklch(0.30 0.04 192);
+  --accent-foreground: oklch(0.94 0.04 188);
+  --destructive: oklch(0.72 0.16 22);
+  --destructive-foreground: oklch(0.22 0.07 25);
+  --border: oklch(0.30 0.01 200);
+  --input: oklch(0.58 0.012 200);
+  --ring: oklch(0.80 0.11 188);
   --chart-1: oklch(0.785 0.133 181.9);
   --chart-2: oklch(0.758 0.159 55.9);
   --chart-3: oklch(0.87 0.062 274);
   --chart-4: oklch(0.748 0.207 322.2);
   --chart-5: oklch(0.712 0.013 286.1);
-  --sidebar: oklch(0.179 0.004 286);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.785 0.133 181.9);
-  --sidebar-primary-foreground: oklch(0.277 0.045 192.5);
-  --sidebar-accent: oklch(0.322 0.046 186.3);
-  --sidebar-accent-foreground: oklch(0.953 0.05 180.8);
-  --sidebar-border: oklch(0.303 0.009 285.9);
-  --sidebar-ring: oklch(0.785 0.133 181.9);
+  --sidebar: oklch(0.185 0.008 200);
+  --sidebar-foreground: oklch(0.965 0.004 190);
+  --sidebar-primary: oklch(0.80 0.11 188);
+  --sidebar-primary-foreground: oklch(0.22 0.04 195);
+  --sidebar-accent: oklch(0.30 0.04 192);
+  --sidebar-accent-foreground: oklch(0.94 0.04 188);
+  --sidebar-border: oklch(0.30 0.01 200);
+  --sidebar-ring: oklch(0.80 0.11 188);
 
-  --success: oklch(0.8 0.182 151.7);
+  --success: oklch(0.80 0.17 148);
   --success-foreground: oklch(0.266 0.063 152.9);
-  --success-soft: oklch(0.272 0.05 155.4);
-  --success-soft-foreground: oklch(0.925 0.081 156);
+  --success-soft: oklch(0.27 0.05 150);
+  --success-soft-foreground: oklch(0.92 0.08 150);
   --warning: oklch(0.837 0.164 84.4);
   --warning-foreground: oklch(0.279 0.074 45.6);
   --warning-soft: oklch(0.272 0.045 78.4);
@@ -134,6 +143,10 @@
   --info-soft-foreground: oklch(0.882 0.057 254.1);
   --destructive-soft: oklch(0.251 0.061 22.4);
   --destructive-soft-foreground: oklch(0.885 0.059 18.3);
+
+  --highlight: oklch(0.82 0.14 85);
+  --highlight-soft: oklch(0.28 0.05 85);
+  --highlight-soft-foreground: oklch(0.92 0.09 90);
 
   --chart-weight: oklch(0.871 0.005 286.3);
   --chart-muscle: oklch(0.714 0.143 254.6);
@@ -185,6 +198,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-surface-2: var(--surface-2);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-soft-foreground: var(--highlight-soft-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -245,11 +262,14 @@
   --color-muscle-full-body: var(--muscle-full-body);
   --color-muscle-cardio: var(--muscle-cardio);
 
-  /* 라운드 (6.2절). 그림자는 Tailwind 기본 shadow-sm·shadow-lg를 쓴다 */
+  /* 라운드 (ui-redesign 2.5절): 버튼·입력 12px, 카드·시트 16px */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 1rem;
+
+  /* 띄우는 요소(시트·다이얼로그·토스트)만 쓰는 그림자 (ui-redesign 2.6절) */
+  --shadow-float: 0 8px 24px oklch(0.2 0.02 200 / 0.14);
 
   /* 글꼴 (5.1절) */
   --font-sans:

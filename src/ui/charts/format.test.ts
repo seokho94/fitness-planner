@@ -54,9 +54,13 @@ describe('툴팁 내용 (T7 7.4절)', () => {
 
   it('지표 값 표기', () => {
     expect(`${METRICS.volume.tooltipLabel} ${formatKg(3790)}`).toBe('볼륨 3,790 kg');
-    expect(`${METRICS.oneRm.tooltipLabel} ${METRICS.oneRm.formatValue(116.66)}`).toBe('추정 1RM 116.7 kg');
+    expect(`${METRICS.oneRm.tooltipLabel} ${METRICS.oneRm.formatValue(116.66)}`).toBe(
+      '추정 1RM 116.7 kg',
+    );
     expect(`${METRICS.maxReps.tooltipLabel} ${METRICS.maxReps.formatValue(10)}`).toBe('최고 10회');
-    expect(`${METRICS.maxDuration.tooltipLabel} ${METRICS.maxDuration.formatValue(60)}`).toBe('최장 01:00');
+    expect(`${METRICS.maxDuration.tooltipLabel} ${METRICS.maxDuration.formatValue(60)}`).toBe(
+      '최장 01:00',
+    );
   });
 
   it('부위별 세트 수', () => {
@@ -65,6 +69,8 @@ describe('툴팁 내용 (T7 7.4절)', () => {
   });
 
   it('해가 바뀌는 기간은 연도를 붙인다', () => {
-    expect(formatRange('2025-11-01', '2026-10-31')).toBe('2025년 11월 1일부터 2026년 10월 31일까지');
+    expect(formatRange('2025-11-01', '2026-10-31')).toBe(
+      '2025년 11월 1일부터 2026년 10월 31일까지',
+    );
   });
 });

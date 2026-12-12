@@ -64,7 +64,7 @@ export default defineConfig([
   },
   {
     // Playwright 테스트는 Node에서 돈다. fixture의 use()는 React 훅이 아니다.
-    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    files: ['e2e/**/*.ts', 'scripts/ui-audit/**/*.ts', 'playwright.config.ts'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       'react-hooks/rules-of-hooks': 'off',

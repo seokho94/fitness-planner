@@ -65,7 +65,9 @@ describe('빈 데이터 (T7 7.5절)', () => {
 
   it('막대 값이 모두 0이면 빈 데이터와 같게 처리한다', () => {
     const zeros = weeklyBuckets().map((b) => ({ ...b, value: 0, sessionCount: 0 }));
-    render(<BarTrendChart title="주간 볼륨" metric="volume" buckets={zeros} unit="week" size={SIZE} />);
+    render(
+      <BarTrendChart title="주간 볼륨" metric="volume" buckets={zeros} unit="week" size={SIZE} />,
+    );
     expect(screen.getByText('이 기간에는 기록이 없어요')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
@@ -103,7 +105,9 @@ describe('점 1개 (T7 7.5절)', () => {
 
   it('막대 1개도 오류 없이 그린다', () => {
     const [one] = weeklyBuckets().slice(11);
-    render(<BarTrendChart title="주간 볼륨" metric="volume" buckets={[one]} unit="week" size={SIZE} />);
+    render(
+      <BarTrendChart title="주간 볼륨" metric="volume" buckets={[one]} unit="week" size={SIZE} />,
+    );
     expect(screen.getByRole('img')).toHaveAttribute(
       'aria-label',
       '주간 볼륨, 9월 28일부터 10월 4일까지 1주, 최고 9월 28일 주 3,790 kg',
@@ -216,7 +220,13 @@ describe('차트 팔레트 (S2 8장)', () => {
 describe('접근성 요약 (T7 7.2절)', () => {
   it('막대 차트 aria-label에 기간과 지표 요약이 들어 있다', () => {
     render(
-      <BarTrendChart title="주간 볼륨" metric="volume" buckets={weeklyBuckets()} unit="week" size={SIZE} />,
+      <BarTrendChart
+        title="주간 볼륨"
+        metric="volume"
+        buckets={weeklyBuckets()}
+        unit="week"
+        size={SIZE}
+      />,
     );
     expect(screen.getByRole('img')).toHaveAttribute(
       'aria-label',
@@ -266,7 +276,13 @@ describe('접근성 요약 (T7 7.2절)', () => {
 
   it('차트 영역은 tabular-nums', () => {
     const { container } = render(
-      <BarTrendChart title="주간 볼륨" metric="volume" buckets={weeklyBuckets()} unit="week" size={SIZE} />,
+      <BarTrendChart
+        title="주간 볼륨"
+        metric="volume"
+        buckets={weeklyBuckets()}
+        unit="week"
+        size={SIZE}
+      />,
     );
     expect(container.querySelector('[data-slot="chart"]')).toHaveClass('tabular-nums');
   });

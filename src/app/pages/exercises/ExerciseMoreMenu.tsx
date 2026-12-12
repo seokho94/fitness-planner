@@ -18,7 +18,7 @@ export function ExerciseMoreMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="더보기"
-        className="touch-target flex items-center justify-center rounded-md"
+        className="flex touch-target items-center justify-center rounded-md"
       >
         <EllipsisVerticalIcon aria-hidden="true" className="size-6" />
       </DropdownMenuTrigger>

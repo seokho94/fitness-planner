@@ -44,7 +44,7 @@ export type FilterChipGroupProps = FilterChipGroupMultipleProps | FilterChipGrou
 const ALL_VALUE = '__all__';
 
 const chipClass =
-  'hit-area h-9 shrink-0 rounded-full border border-input bg-background px-3.5 text-foreground hover:bg-accent data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
+  'hit-area h-9 shrink-0 rounded-full border border-input bg-background px-3.5 text-foreground hover:bg-accent data-[state=on]:border-transparent data-[state=on]:bg-accent data-[state=on]:text-accent-foreground';
 
 function ChipContent({ label }: { label: string }) {
   return (

@@ -196,7 +196,7 @@ describe('F-WS-10 세션 종료와 S-10 요약 (T6 4.6.7절)', () => {
     fireEvent.click(finishButton());
 
     expect(await screen.findByText('세션 시간', { selector: 'dt' })).toBeInTheDocument();
-    expect(metricLabels()).toEqual(['세션 시간', '볼륨', '세트 수']);
+    expect(metricLabels()).toEqual(['세션 시간', '볼륨', '세트 수', '운동 수']);
   });
 
   it('모든 세트를 완료했으면 확인 없이 종료한다', async () => {

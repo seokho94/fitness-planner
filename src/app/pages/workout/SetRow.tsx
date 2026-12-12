@@ -212,7 +212,10 @@ export function SetRow({
     <li
       data-set-id={set.id}
       aria-label={rowLabel}
-      className={cn('rounded-md px-1 py-1', set.isCompleted && 'bg-set-done-soft')}
+      className={cn(
+        'rounded-xl border-l-4 border-transparent px-1 py-1 motion-safe:transition-colors motion-safe:duration-150',
+        set.isCompleted && 'border-set-done bg-set-done-soft',
+      )}
     >
       <div className={gridClassName}>
         <ItemMenu
@@ -233,7 +236,7 @@ export function SetRow({
             type="button"
             aria-label={`${rowLabel} ${previous.label}`}
             onClick={copyPrevious}
-            className="touch-target truncate rounded-md px-1 text-center text-sm text-muted-foreground tabular-nums transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="touch-target truncate rounded-lg px-1 text-center text-sm text-muted-foreground tabular-nums transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {previous.text}
           </button>
@@ -265,13 +268,21 @@ export function SetRow({
           disabled={busy}
           onClick={() => void toggleComplete()}
           className={cn(
-            'flex touch-target items-center justify-center justify-self-center rounded-md border-2 transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+            'flex size-12 items-center justify-center justify-self-center rounded-full border-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none motion-safe:transition-colors motion-safe:duration-150',
             set.isCompleted
               ? 'border-set-done bg-set-done text-success-foreground'
               : 'border-input bg-background text-transparent',
           )}
         >
-          <CheckIcon aria-hidden="true" className="size-6" strokeWidth={3} />
+          {/* 완료하면 아이콘이 0.75배에서 1배로 커진다. 움직임 줄이기에서는 전환 없이 바로 바뀐다 */}
+          <CheckIcon
+            aria-hidden="true"
+            className={cn(
+              'size-6 motion-safe:transition-transform motion-safe:duration-150',
+              set.isCompleted ? 'scale-100' : 'scale-75',
+            )}
+            strokeWidth={3}
+          />
         </button>
       </div>
       {rpeOpen ? (

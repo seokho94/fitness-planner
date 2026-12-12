@@ -63,13 +63,11 @@ export const ExerciseFormSchema = z
     }
     if (values.equipment === '') add('equipment', M.equipmentRequired);
   })
-  .transform(
-    (values): ExerciseFormOutput => ({
-      name: sanitizeExerciseName(values.name),
-      // superRefine을 통과했으므로 빈 값이 아니다
-      primaryMuscle: values.primaryMuscle as MuscleGroup,
-      secondaryMuscles: [...values.secondaryMuscles],
-      equipment: values.equipment as Equipment,
-      trackingType: values.trackingType,
-    }),
-  );
+  .transform((values): ExerciseFormOutput => ({
+    name: sanitizeExerciseName(values.name),
+    // superRefine을 통과했으므로 빈 값이 아니다
+    primaryMuscle: values.primaryMuscle as MuscleGroup,
+    secondaryMuscles: [...values.secondaryMuscles],
+    equipment: values.equipment as Equipment,
+    trackingType: values.trackingType,
+  }));
